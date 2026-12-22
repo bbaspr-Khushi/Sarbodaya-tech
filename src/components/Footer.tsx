@@ -1,5 +1,6 @@
 import { OnlineStatusState } from '../hooks/useOnlineStatus';
 import { NetworkStatusBadge } from './pwa/NetworkStatusBar';
+import { AiBrandMark } from './AiBrandMark';
 
 interface FooterProps {
   onOpenLegal: (type: 'privacy' | 'terms') => void;
@@ -23,27 +24,15 @@ export function Footer({
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 sm:gap-8 pb-6 sm:pb-8 border-b border-white/12">
           <div className="space-y-2.5 max-w-md">
-            <div className="flex items-center gap-2.5">
-              <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-                <defs>
-                  <linearGradient id="aisikauFooterGrad" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
-                    <stop stopColor="#2563EB" />
-                    <stop offset="0.6" stopColor="#0EA5E9" />
-                    <stop offset="1" stopColor="#8B5CF6" />
-                  </linearGradient>
-                </defs>
-                <rect width="32" height="32" rx="9" fill="url(#aisikauFooterGrad)" />
-                <path
-                  d="M9.5 21.5L16 9.5L22.5 21.5M12 17.5H20"
-                  stroke="#FFFFFF"
-                  strokeWidth="2.2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-              <p className="font-display text-lg font-bold text-white leading-snug">
-                Sarbodaya Tech – Ai Sikau
-              </p>
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <span className="font-display text-base font-medium text-slate-300 leading-snug">
+                Sarbodaya Tech –
+              </span>
+              <span className="inline-flex items-center gap-1 font-display text-lg font-bold text-white leading-snug">
+                <AiBrandMark surface="dark" className="h-6 w-auto" />
+                <span className="sr-only">Ai </span>
+                <span>Sikau</span>
+              </span>
             </div>
             <p className="text-sm text-slate-300 leading-relaxed">
               Learn AI. Understand AI. Apply AI. — सबैका लागि सरल, जिम्मेवार र व्यावहारिक नेपाली AI

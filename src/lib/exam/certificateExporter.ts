@@ -116,12 +116,70 @@ export async function exportCertificateAsPng(
   // Bottom-Right
   ctx.strokeRect(width - 34 - cornerSize, height - 34 - cornerSize, cornerSize, cornerSize);
 
+  // Flat geometric Ai brand mark (light surface: deep navy A + glowing sky i)
+  ctx.save();
+  const markScale = 1.18;
+  const markCenterX = width / 2;
+  // Geometric center of mark spans x: 3.2..33.0 (mid 18.1), y: 3.8..27.5
+  const markOriginX = markCenterX - 18.1 * markScale;
+  const markOriginY = 39 - 3.8 * markScale;
+  ctx.translate(markOriginX, markOriginY);
+  ctx.scale(markScale, markScale);
+
+  // Subtle sky glow behind the spark dot
+  const dotGlow = ctx.createRadialGradient(30.2, 6.6, 0.4, 30.2, 6.6, 7.2);
+  dotGlow.addColorStop(0, 'rgba(56, 189, 248, 0.48)');
+  dotGlow.addColorStop(0.55, 'rgba(14, 165, 233, 0.14)');
+  dotGlow.addColorStop(1, 'rgba(14, 165, 233, 0)');
+  ctx.fillStyle = dotGlow;
+  ctx.beginPath();
+  ctx.arc(30.2, 6.6, 7.2, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Geometric "A" (deep navy with evenodd inner triangle cutout)
+  const aGrad = ctx.createLinearGradient(3.2, 4.5, 23.8, 27.5);
+  aGrad.addColorStop(0, '#0D1B3E');
+  aGrad.addColorStop(1, '#1E3A5F');
+  ctx.fillStyle = aGrad;
+  ctx.beginPath();
+  ctx.moveTo(3.2, 27.5);
+  ctx.lineTo(11.2, 4.5);
+  ctx.lineTo(15.8, 4.5);
+  ctx.lineTo(23.8, 27.5);
+  ctx.lineTo(18.9, 27.5);
+  ctx.lineTo(17.3, 22.5);
+  ctx.lineTo(9.7, 22.5);
+  ctx.lineTo(8.1, 27.5);
+  ctx.closePath();
+  ctx.moveTo(10.8, 18.4);
+  ctx.lineTo(16.2, 18.4);
+  ctx.lineTo(13.5, 10.6);
+  ctx.closePath();
+  ctx.fill('evenodd');
+
+  // Lowercase "i" stem (sky blue gradient)
+  const iGrad = ctx.createLinearGradient(27.8, 11.8, 32.6, 27.5);
+  iGrad.addColorStop(0, '#38BDF8');
+  iGrad.addColorStop(0.5, '#0EA5E9');
+  iGrad.addColorStop(1, '#0284C7');
+  ctx.fillStyle = iGrad;
+  ctx.beginPath();
+  ctx.roundRect(27.8, 11.8, 4.8, 15.7, 1.2);
+  ctx.fill();
+
+  // Spark dot above "i"
+  ctx.fillStyle = '#38BDF8';
+  ctx.beginPath();
+  ctx.arc(30.2, 6.6, 2.8, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
   // Organization Title
   ctx.textAlign = 'center';
-  ctx.fillStyle = '#0F766E';
+  ctx.fillStyle = '#0D1B3E';
   ctx.font = 'bold 15px system-ui, -apple-system, sans-serif';
   ctx.letterSpacing = '3px';
-  ctx.fillText('SARBODAYA TECH – AI SIKAU PLATFORM', width / 2, 85);
+  ctx.fillText('SARBODAYA TECH – AI SIKAU PLATFORM', width / 2, 91);
   ctx.letterSpacing = '0px';
 
   // Badge pill
@@ -129,7 +187,7 @@ export async function exportCertificateAsPng(
   const badgeWidth = 420;
   const badgeHeight = 28;
   const badgeX = (width - badgeWidth) / 2;
-  const badgeY = 105;
+  const badgeY = 108;
   ctx.beginPath();
   ctx.roundRect(badgeX, badgeY, badgeWidth, badgeHeight, 14);
   ctx.fill();

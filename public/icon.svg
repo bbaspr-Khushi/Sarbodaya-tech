@@ -1,12 +1,27 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 32 32" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 64 64" fill="none">
   <defs>
-    <linearGradient id="aisikauIconGrad" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#2563EB"/>
-      <stop offset="0.6" stop-color="#0EA5E9"/>
-      <stop offset="1" stop-color="#8B5CF6"/>
+    <radialGradient id="bgGlow" cx="32" cy="30" r="30" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0EA5E9" stop-opacity="0.28"/>
+      <stop offset="55%" stop-color="#0D1B3E" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#080E1C" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="dotGlow" cx="46.2" cy="20.6" r="11" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7DD3FC" stop-opacity="0.72"/>
+      <stop offset="55%" stop-color="#38BDF8" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#0EA5E9" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="skyText" x1="12" y1="16" x2="52" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#BAE6FD"/>
+      <stop offset="48%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#0EA5E9"/>
     </linearGradient>
   </defs>
-  <rect width="32" height="32" rx="9" fill="url(#aisikauIconGrad)"/>
-  <path d="M9.5 21.5L16 9.5L22.5 21.5M12 17.5H20" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="16" cy="9.5" r="1.8" fill="#E0F2FE"/>
+  <rect width="64" height="64" rx="14" fill="#080E1C"/>
+  <rect width="64" height="64" rx="14" fill="url(#bgGlow)"/>
+  <circle cx="46.2" cy="20.6" r="11" fill="url(#dotGlow)"/>
+  <g transform="translate(9 12.2) scale(1.22)">
+    <path fill-rule="evenodd" clip-rule="evenodd" d="M3.2 27.5L11.2 4.5H15.8L23.8 27.5H18.9L17.3 22.5H9.7L8.1 27.5H3.2ZM10.8 18.4H16.2L13.5 10.6L10.8 18.4Z" fill="url(#skyText)"/>
+    <rect x="27.8" y="11.8" width="4.8" height="15.7" rx="1.2" fill="url(#skyText)"/>
+    <circle cx="30.2" cy="6.6" r="2.8" fill="#BAE6FD"/>
+  </g>
 </svg>

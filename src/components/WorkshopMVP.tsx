@@ -73,6 +73,7 @@ import {
   saveLocalCertificate,
 } from '../lib/exam/localCertificateStore';
 import { CertificateQrCode } from './CertificateQrCode';
+import { AiBrandMark } from './AiBrandMark';
 
 export interface WorkshopParticipantSessionState {
   uid: string;
@@ -2667,12 +2668,12 @@ export function WorkshopMVP({
                               />
 
                               <div className="relative z-10 rounded-2xl border border-[#CBD5E1] bg-white/95 p-4 sm:p-10 space-y-6">
-                                {/* Award Crest & Header */}
+                                {/* Flat Typographic Ai Brand Crest & Header */}
                                 <div className="space-y-2.5">
-                                  <div className="mx-auto w-14 h-14 rounded-2xl bg-gradient-to-br from-[#F59E0B] via-[#FBBF24] to-[#D97706] text-white flex items-center justify-center shadow-md">
-                                    <Award className="w-8 h-8" aria-hidden="true" />
+                                  <div className="flex items-center justify-center gap-2 pb-1">
+                                    <AiBrandMark surface="light" className="h-10 sm:h-12 w-auto" />
                                   </div>
-                                  <p className="font-display text-xs uppercase tracking-[0.18em] font-bold text-[#2563EB]">
+                                  <p className="font-display text-xs uppercase tracking-[0.18em] font-bold text-[#0D1B3E]">
                                     Sarbodaya Tech – Ai Sikau Platform
                                   </p>
                                   <h3 className="font-display text-2xl sm:text-4xl font-extrabold text-[#172033]">
@@ -2716,8 +2717,11 @@ export function WorkshopMVP({
                                       size={96}
                                     />
                                     <div className="text-center sm:text-right">
-                                      <div className="font-display font-bold text-base text-[#172033]">
-                                        Sarbodaya Tech – Ai Sikau
+                                      <div className="font-display font-bold text-base text-[#172033] inline-flex items-center justify-center sm:justify-end gap-1.5">
+                                        <span>Sarbodaya Tech –</span>
+                                        <AiBrandMark surface="light" className="h-5 w-auto" />
+                                        <span className="sr-only">Ai </span>
+                                        <span>Sikau</span>
                                       </div>
                                       <p>प्रशिक्षक तथा प्रमाणपत्र संयोजक</p>
                                     </div>

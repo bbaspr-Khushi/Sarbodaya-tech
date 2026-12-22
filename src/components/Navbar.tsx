@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { LogIn, LogOut, Menu, X } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { PWAInstallButton } from './pwa/PWAInstallButton';
+import { AiBrandMark } from './AiBrandMark';
 
 export type HomeSectionTarget = 'home' | 'about' | 'courses' | 'levels' | 'contact';
 
@@ -122,37 +123,20 @@ export function Navbar({
               : 'text-[#172033] focus-visible:ring-[#2563EB]'
           }`}
         >
-          <svg
-            width="28"
-            height="28"
-            viewBox="0 0 32 32"
-            fill="none"
-            aria-hidden="true"
-            className="shrink-0 sm:w-8 sm:h-8"
-          >
-            <defs>
-              <linearGradient id="aisikauLogoGrad" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
-                <stop stopColor="#2563EB" />
-                <stop offset="0.6" stopColor="#0EA5E9" />
-                <stop offset="1" stopColor="#8B5CF6" />
-              </linearGradient>
-            </defs>
-            <rect width="32" height="32" rx="9" fill="url(#aisikauLogoGrad)" />
-            <path
-              d="M9.5 21.5L16 9.5L22.5 21.5M12 17.5H20"
-              stroke="#FFFFFF"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-            <circle cx="16" cy="9.5" r="1.8" fill="#E0F2FE" />
-          </svg>
           <span
-            className={`font-display text-base sm:text-lg font-bold leading-snug tracking-tight truncate ${
+            className={`font-display text-base sm:text-lg font-bold leading-snug tracking-tight truncate inline-flex items-center gap-1.5 ${
               isDarkHeroHeader ? 'text-white' : 'text-[#172033]'
             }`}
           >
-            <span className="hidden sm:inline">Sarbodaya Tech – </span>Ai Sikau
+            <span className="hidden sm:inline font-semibold opacity-90">Sarbodaya Tech –</span>
+            <span className="inline-flex items-center gap-1">
+              <AiBrandMark
+                surface={isDarkHeroHeader ? 'dark' : 'light'}
+                className="h-[22px] sm:h-6 w-auto"
+              />
+              <span className="sr-only">Ai </span>
+              <span>Sikau</span>
+            </span>
           </span>
         </a>
 

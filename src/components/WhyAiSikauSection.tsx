@@ -1,5 +1,6 @@
 import { ArrowRight, Award, ShieldCheck } from 'lucide-react';
 import { WHY_AI_SIKAU_PILLARS } from '../data/platformContent';
+import { AiBrandMark } from './AiBrandMark';
 
 interface WhyAiSikauSectionProps {
   onOpenCertificate?: () => void;
@@ -89,10 +90,10 @@ export function WhyAiSikauSection({ onOpenCertificate, onOpenVerify }: WhyAiSika
 
             <div className="lg:col-span-5">
               <div className="rounded-2xl bg-white border border-[#E5EAF2] p-5 sm:p-6 shadow-md text-center space-y-2">
-                <div className="mx-auto w-12 h-12 rounded-2xl bg-gradient-to-br from-[#2563EB] via-[#0EA5E9] to-[#8B5CF6] text-white flex items-center justify-center shadow-sm">
-                  <Award className="w-6 h-6" aria-hidden="true" />
+                <div className="mx-auto flex items-center justify-center py-1">
+                  <AiBrandMark surface="light" className="h-9 w-auto" />
                 </div>
-                <p className="font-display text-xs font-semibold text-[#2563EB] tracking-wider">
+                <p className="font-display text-xs font-semibold text-[#0D1B3E] tracking-wider">
                   SARBODAYA TECH · AI SIKAU
                 </p>
                 <p className="font-display text-lg sm:text-xl font-bold text-[#172033]">
