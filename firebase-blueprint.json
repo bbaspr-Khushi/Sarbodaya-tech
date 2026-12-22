@@ -1,0 +1,374 @@
+{
+  "entities": {
+    "LearnerProfile": {
+      "title": "LearnerProfile",
+      "description": "Public-safe learner preferences and active path stored for a registered Ai Sikau user.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the learner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Display name shown in the learner workspace and certificate confirmation.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "photoURL": {
+          "type": "string",
+          "description": "Optional profile avatar URL from Google Sign-In.",
+          "maxLength": 500
+        },
+        "learnerGroup": {
+          "type": "string",
+          "description": "Selected learner category.",
+          "enum": ["students", "teachers", "entrepreneurs", "professionals", "community"]
+        },
+        "activeLevel": {
+          "type": "string",
+          "description": "Currently selected learning level.",
+          "enum": ["basic", "intermediate", "advanced"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was last updated."
+        }
+      },
+      "required": ["uid", "displayName", "learnerGroup", "activeLevel", "createdAt", "updatedAt"]
+    },
+    "LevelEnrollment": {
+      "title": "LevelEnrollment",
+      "description": "Tracks a learner's enrollment and 5-stage learning method progress for a specific Ai Sikau level.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the learner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "levelId": {
+          "type": "string",
+          "description": "Learning level identifier.",
+          "enum": ["basic", "intermediate", "advanced"]
+        },
+        "status": {
+          "type": "string",
+          "description": "Current learning status for this level.",
+          "enum": ["enrolled", "in_progress", "completed"]
+        },
+        "completedSteps": {
+          "type": "array",
+          "description": "Completed stages from the 5-step Ai Sikau learning method (learn, watch, practice, test, apply)."
+        },
+        "savedNotes": {
+          "type": "string",
+          "description": "Personal study note or learning goal for this level.",
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the enrollment was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the enrollment was last updated."
+        }
+      },
+      "required": ["userId", "levelId", "status", "completedSteps", "createdAt", "updatedAt"]
+    },
+    "ContactInquiry": {
+      "title": "ContactInquiry",
+      "description": "Learner or institution inquiry for online/offline training submitted by an authenticated user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the submitter.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "senderName": {
+          "type": "string",
+          "description": "Name of the person submitting the inquiry.",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "audienceRole": {
+          "type": "string",
+          "description": "Learner group or role of the inquirer.",
+          "enum": ["students", "teachers", "entrepreneurs", "professionals", "community"]
+        },
+        "interestedLevel": {
+          "type": "string",
+          "description": "Course level of interest.",
+          "enum": ["basic", "intermediate", "advanced"]
+        },
+        "trainingMode": {
+          "type": "string",
+          "description": "Preferred learning format.",
+          "enum": ["online", "offline", "hybrid"]
+        },
+        "message": {
+          "type": "string",
+          "description": "Inquiry message or training request details.",
+          "minLength": 10,
+          "maxLength": 800
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the inquiry was created."
+        }
+      },
+      "required": ["userId", "senderName", "audienceRole", "interestedLevel", "trainingMode", "message", "createdAt"]
+    },
+    "AdminRegistryEntry": {
+      "title": "AdminRegistryEntry",
+      "description": "Owner-managed allowlist entry authorizing a verified Trainer/Admin UID without client writes.",
+      "type": "object",
+      "properties": {
+        "role": {
+          "type": "string",
+          "description": "Assigned staff role label.",
+          "enum": ["admin", "trainer"]
+        },
+        "assignedBy": {
+          "type": "string",
+          "description": "Origin of authorization grant."
+        }
+      }
+    },
+    "MasterExamAttempt": {
+      "title": "MasterExamAttempt",
+      "description": "Immutable record of a learner's level-based or 30-question Master Examination attempt.",
+      "type": "object",
+      "properties": {
+        "attemptId": {
+          "type": "string",
+          "description": "Unique identifier for this exam attempt.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the examinee.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "learnerName": {
+          "type": "string",
+          "description": "Confirmed display name of the examinee.",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "assessmentLevel": {
+          "type": "string",
+          "description": "Cumulative assessment level attempted (basic, intermediate, or advanced).",
+          "enum": ["basic", "intermediate", "advanced"]
+        },
+        "totalQuestions": {
+          "type": "integer",
+          "description": "Total question count for the level (10 for basic, 20 for intermediate, 30 for advanced)."
+        },
+        "totalCorrect": {
+          "type": "integer",
+          "description": "Total correct answers."
+        },
+        "scorePercent": {
+          "type": "integer",
+          "description": "Overall percentage score (0 to 100)."
+        },
+        "basicScore": {
+          "type": "integer",
+          "description": "Correct answers in Basic level (0 to 10)."
+        },
+        "intermediateScore": {
+          "type": "integer",
+          "description": "Correct answers in Intermediate level (0 to 10)."
+        },
+        "advancedScore": {
+          "type": "integer",
+          "description": "Correct answers in Advanced level (0 to 10)."
+        },
+        "passed": {
+          "type": "boolean",
+          "description": "Whether the learner met the 60% passing threshold."
+        },
+        "submittedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the attempt was submitted."
+        }
+      },
+      "required": [
+        "attemptId",
+        "userId",
+        "learnerName",
+        "assessmentLevel",
+        "totalQuestions",
+        "totalCorrect",
+        "scorePercent",
+        "basicScore",
+        "intermediateScore",
+        "advancedScore",
+        "passed",
+        "submittedAt"
+      ]
+    },
+    "WorkshopCertificate": {
+      "title": "WorkshopCertificate",
+      "description": "Private participant certificate record (Owner & Admin/Trainer only) storing phoneNumber and level without numerical marks.",
+      "type": "object",
+      "properties": {
+        "certificateId": {
+          "type": "string",
+          "description": "Unique identifier for the certificate.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the certificate earner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "attemptId": {
+          "type": "string",
+          "description": "Reference ID of the passing MasterExamAttempt document.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "learnerName": {
+          "type": "string",
+          "description": "Confirmed learner name displayed on the certificate.",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "phoneNumber": {
+          "type": "string",
+          "description": "Private validated Nepal mobile phone number (Owner & Admin/Trainer only).",
+          "minLength": 10,
+          "maxLength": 14,
+          "pattern": "^(\\+977)?9[678][0-9]{8}$"
+        },
+        "certificateLevel": {
+          "type": "string",
+          "description": "Certificate level earned (basic, intermediate, or advanced).",
+          "enum": ["basic", "intermediate", "advanced"]
+        },
+        "status": {
+          "type": "string",
+          "description": "Verification status of the certificate.",
+          "enum": ["valid", "revoked"]
+        },
+        "issuedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the certificate was issued."
+        }
+      },
+      "required": [
+        "certificateId",
+        "userId",
+        "attemptId",
+        "learnerName",
+        "phoneNumber",
+        "certificateLevel",
+        "status",
+        "issuedAt"
+      ]
+    },
+    "PublicCertificateVerification": {
+      "title": "PublicCertificateVerification",
+      "description": "Publicly verifiable certificate projection containing zero PII and zero examination marks.",
+      "type": "object",
+      "properties": {
+        "certificateId": {
+          "type": "string",
+          "description": "Public verification ID for the certificate.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "learnerName": {
+          "type": "string",
+          "description": "Confirmed learner name displayed during verification.",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "certificateLevel": {
+          "type": "string",
+          "description": "Certificate level earned (basic, intermediate, or advanced).",
+          "enum": ["basic", "intermediate", "advanced"]
+        },
+        "status": {
+          "type": "string",
+          "description": "Verification status of the certificate.",
+          "enum": ["valid", "revoked"]
+        },
+        "issuedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the certificate was issued."
+        }
+      },
+      "required": [
+        "certificateId",
+        "learnerName",
+        "certificateLevel",
+        "status",
+        "issuedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/LearnerProfile" },
+      "description": "Owner-scoped learner profile preferences without sensitive PII."
+    },
+    "/users/{userId}/enrollments/{levelId}": {
+      "schema": { "$ref": "#/entities/LevelEnrollment" },
+      "description": "Owner-scoped course level enrollments and 5-step learning method progress."
+    },
+    "/contactInquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/ContactInquiry" },
+      "description": "Authenticated learner inquiries for Sarbodaya Tech – Ai Sikau training programs."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminRegistryEntry" },
+      "description": "Owner-provisioned Trainer/Admin UID allowlist (client writes strictly blocked)."
+    },
+    "/masterExamAttempts/{attemptId}": {
+      "schema": { "$ref": "#/entities/MasterExamAttempt" },
+      "description": "Immutable level-based and Master Exam attempts scoped to the learner and authorized Trainers/Admins."
+    },
+    "/certificates/{certificateId}": {
+      "schema": { "$ref": "#/entities/WorkshopCertificate" },
+      "description": "Private participant certificate records (including Nepal phone number, excluding marks) readable only by the owner and authorized Trainers/Admins."
+    },
+    "/certificateVerifications/{certificateId}": {
+      "schema": { "$ref": "#/entities/PublicCertificateVerification" },
+      "description": "PII-free, mark-free public single-ID certificate verification projection without collection listing."
+    }
+  }
+}

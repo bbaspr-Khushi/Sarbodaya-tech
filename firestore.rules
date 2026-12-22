@@ -1,0 +1,438 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Reusable Hardened Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    // Trusted Trainer/Admin authorization backed by a client-write-locked collection.
+    // Only the project owner via Firebase Console or a trusted Admin SDK service can write /admins/{uid}.
+    function isAdmin() {
+      return isVerifiedUser() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    function isNonBlankString(val, minLen, maxLen) {
+      return val is string
+        && val.size() >= minLen
+        && val.size() <= maxLen
+        && val.trim().size() >= minLen
+        && !val.matches('^\\s*$');
+    }
+
+    function isValidHttpsUrl(url) {
+      return url is string
+        && url.size() >= 12
+        && url.size() <= 500
+        && url.matches('^https://[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}([/?#][^\\s]*)?$');
+    }
+
+    function isValidLearnerGroup(group) {
+      return group is string && group in ['students', 'teachers', 'entrepreneurs', 'professionals', 'community'];
+    }
+
+    function isValidLevelId(levelId) {
+      return levelId is string && levelId in ['basic', 'intermediate', 'advanced'];
+    }
+
+    function isValidEnrollmentStatus(status) {
+      return status is string && status in ['enrolled', 'in_progress', 'completed'];
+    }
+
+    function isValidTrainingMode(mode) {
+      return mode is string && mode in ['online', 'offline', 'hybrid'];
+    }
+
+    function isValidStatusForSteps(status, steps) {
+      return (status == 'enrolled' && steps.size() <= 1)
+        || (status == 'in_progress' && steps.size() >= 1 && steps.size() < 5)
+        || (status == 'completed' && steps.toSet().size() == 5);
+    }
+
+    function isValidCertificateStatus(status) {
+      return status is string && status in ['valid', 'revoked'];
+    }
+
+    function isValidNepalPhone(phone) {
+      return phone is string
+        && phone.size() >= 10
+        && phone.size() <= 14
+        && phone.matches('^(\\+977)?9[678][0-9]{8}$');
+    }
+
+    function isValidLearnerProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'learnerGroup', 'activeLevel', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'photoURL', 'learnerGroup', 'activeLevel', 'createdAt', 'updatedAt'])
+        && data.uid is string
+        && data.uid.size() >= 1
+        && data.uid.size() <= 128
+        && data.uid.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.uid == request.auth.uid
+        && data.uid == userId
+        && isNonBlankString(data.displayName, 1, 80)
+        && (!('photoURL' in data) || isValidHttpsUrl(data.photoURL))
+        && isValidLearnerGroup(data.learnerGroup)
+        && isValidLevelId(data.activeLevel)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidLevelEnrollment(data, userId, levelId) {
+      return data.keys().hasAll(['userId', 'levelId', 'status', 'completedSteps', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'levelId', 'status', 'completedSteps', 'savedNotes', 'createdAt', 'updatedAt'])
+        && data.userId is string
+        && data.userId.size() >= 1
+        && data.userId.size() <= 128
+        && data.userId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.userId == request.auth.uid
+        && data.userId == userId
+        && isValidLevelId(data.levelId)
+        && data.levelId == levelId
+        && isValidEnrollmentStatus(data.status)
+        && data.completedSteps is list
+        && data.completedSteps.size() <= 5
+        && data.completedSteps.hasOnly(['learn', 'watch', 'practice', 'test', 'apply'])
+        && data.completedSteps.toSet().size() == data.completedSteps.size()
+        && (data.completedSteps.size() == 0 || data.completedSteps[0] is string)
+        && isValidStatusForSteps(data.status, data.completedSteps)
+        && (!('savedNotes' in data) || (data.savedNotes is string && data.savedNotes.size() <= 500))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidContactInquiry(data) {
+      return data.keys().hasAll(['userId', 'senderName', 'audienceRole', 'interestedLevel', 'trainingMode', 'message', 'createdAt'])
+        && data.keys().hasOnly(['userId', 'senderName', 'audienceRole', 'interestedLevel', 'trainingMode', 'message', 'createdAt'])
+        && data.userId is string
+        && data.userId.size() >= 1
+        && data.userId.size() <= 128
+        && data.userId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.userId == request.auth.uid
+        && isNonBlankString(data.senderName, 2, 80)
+        && isValidLearnerGroup(data.audienceRole)
+        && isValidLevelId(data.interestedLevel)
+        && isValidTrainingMode(data.trainingMode)
+        && isNonBlankString(data.message, 10, 800)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidMasterExamAttempt(data, attemptId) {
+      return data.keys().hasAll([
+          'attemptId',
+          'userId',
+          'learnerName',
+          'assessmentLevel',
+          'totalQuestions',
+          'totalCorrect',
+          'scorePercent',
+          'basicScore',
+          'intermediateScore',
+          'advancedScore',
+          'passed',
+          'submittedAt'
+        ])
+        && data.keys().hasOnly([
+          'attemptId',
+          'userId',
+          'learnerName',
+          'assessmentLevel',
+          'totalQuestions',
+          'totalCorrect',
+          'scorePercent',
+          'basicScore',
+          'intermediateScore',
+          'advancedScore',
+          'passed',
+          'submittedAt'
+        ])
+        && isValidId(data.attemptId)
+        && data.attemptId == attemptId
+        && isValidId(data.userId)
+        && data.userId == request.auth.uid
+        && isNonBlankString(data.learnerName, 2, 80)
+        && isValidLevelId(data.assessmentLevel)
+        && data.totalQuestions is int
+        && data.basicScore is int
+        && data.intermediateScore is int
+        && data.advancedScore is int
+        && data.totalCorrect is int
+        && data.totalCorrect == (data.basicScore + data.intermediateScore + data.advancedScore)
+        && data.scorePercent is int
+        && data.scorePercent >= 0
+        && data.scorePercent <= 100
+        && data.passed is bool
+        && ((data.passed && data.scorePercent >= 60) || (!data.passed && data.scorePercent < 60))
+        && (
+          (
+            data.assessmentLevel == 'basic'
+            && data.totalQuestions == 10
+            && data.basicScore >= 0 && data.basicScore <= 10
+            && data.intermediateScore == 0
+            && data.advancedScore == 0
+            && data.passed == (data.totalCorrect >= 6)
+          )
+          || (
+            data.assessmentLevel == 'intermediate'
+            && data.totalQuestions == 20
+            && data.basicScore >= 0 && data.basicScore <= 10
+            && data.intermediateScore >= 0 && data.intermediateScore <= 10
+            && data.advancedScore == 0
+            && data.passed == (data.totalCorrect >= 12)
+          )
+          || (
+            data.assessmentLevel == 'advanced'
+            && data.totalQuestions == 30
+            && data.basicScore >= 0 && data.basicScore <= 10
+            && data.intermediateScore >= 0 && data.intermediateScore <= 10
+            && data.advancedScore >= 0 && data.advancedScore <= 10
+            && data.passed == (data.totalCorrect >= 18)
+          )
+        )
+        && data.submittedAt is timestamp;
+    }
+
+    function isValidPrivateCertificate(data, certificateId) {
+      return data.keys().hasAll([
+          'certificateId',
+          'userId',
+          'attemptId',
+          'learnerName',
+          'phoneNumber',
+          'certificateLevel',
+          'status',
+          'issuedAt'
+        ])
+        && data.keys().hasOnly([
+          'certificateId',
+          'userId',
+          'attemptId',
+          'learnerName',
+          'phoneNumber',
+          'certificateLevel',
+          'status',
+          'issuedAt'
+        ])
+        && isValidId(data.certificateId)
+        && data.certificateId == certificateId
+        && isValidId(data.userId)
+        && isValidId(data.attemptId)
+        && isNonBlankString(data.learnerName, 2, 80)
+        && isValidNepalPhone(data.phoneNumber)
+        && isValidLevelId(data.certificateLevel)
+        && isValidCertificateStatus(data.status)
+        && data.issuedAt is timestamp;
+    }
+
+    function isValidPublicCertificateVerification(data, certificateId) {
+      return data.keys().hasAll([
+          'certificateId',
+          'learnerName',
+          'certificateLevel',
+          'status',
+          'issuedAt'
+        ])
+        && data.keys().hasOnly([
+          'certificateId',
+          'learnerName',
+          'certificateLevel',
+          'status',
+          'issuedAt'
+        ])
+        && isValidId(data.certificateId)
+        && data.certificateId == certificateId
+        && isNonBlankString(data.learnerName, 2, 80)
+        && isValidLevelId(data.certificateLevel)
+        && isValidCertificateStatus(data.status)
+        && data.issuedAt is timestamp;
+    }
+
+    // Owner-managed Trainer/Admin allowlist.
+    // A verified user can check only their own entry; listing and all client writes are denied.
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && isOwner(adminId);
+      allow list: if false;
+      allow create, update, delete: if false;
+    }
+
+    // Learner Profiles (Owner-only access, no listing)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidLearnerProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidLearnerProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'learnerGroup', 'activeLevel', 'updatedAt']);
+
+      allow delete: if false;
+
+      // Level Enrollments Subcollection (Master Gate checks parent profile exists)
+      match /enrollments/{levelId} {
+        allow get: if isValidId(userId) && isValidId(levelId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && existing().userId == request.auth.uid;
+
+        allow create: if isValidId(userId)
+          && isValidId(levelId)
+          && isOwner(userId)
+          && isValidLevelEnrollment(incoming(), userId, levelId)
+          && incoming().status == 'enrolled'
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+
+        allow update: if isValidId(userId)
+          && isValidId(levelId)
+          && isOwner(userId)
+          && isValidLevelEnrollment(incoming(), userId, levelId)
+          && incoming().userId == existing().userId
+          && incoming().levelId == existing().levelId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && (
+            (
+              existing().status != 'completed'
+              && !(existing().status == 'enrolled' && incoming().status == 'completed')
+              && !(existing().status == 'in_progress' && incoming().status == 'enrolled' && incoming().completedSteps.size() > 0)
+              && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'completedSteps', 'savedNotes', 'updatedAt'])
+            )
+            || (existing().status == 'completed' && incoming().status == 'completed' && incoming().completedSteps == existing().completedSteps && incoming().diff(existing()).affectedKeys().hasOnly(['savedNotes', 'updatedAt']))
+          );
+
+        allow delete: if false;
+      }
+    }
+
+    // Authenticated Contact & Training Inquiries
+    match /contactInquiries/{inquiryId} {
+      allow get: if isValidId(inquiryId) && ((isVerifiedUser() && existing().userId == request.auth.uid) || isAdmin());
+      allow list: if (isVerifiedUser() && existing().userId == request.auth.uid) || isAdmin();
+
+      allow create: if isValidId(inquiryId)
+        && isVerifiedUser()
+        && isValidContactInquiry(incoming())
+        && incoming().createdAt == request.time;
+
+      allow update, delete: if false;
+    }
+
+    // Immutable Level-Based & Master Exam Attempts (Owner-created, readable by Owner or Admin)
+    match /masterExamAttempts/{attemptId} {
+      allow get: if isValidId(attemptId) && ((isVerifiedUser() && existing().userId == request.auth.uid) || isAdmin());
+      allow list: if (isVerifiedUser() && existing().userId == request.auth.uid) || isAdmin();
+
+      allow create: if isValidId(attemptId)
+        && isVerifiedUser()
+        && isValidMasterExamAttempt(incoming(), attemptId)
+        && incoming().submittedAt == request.time;
+
+      allow update, delete: if false;
+    }
+
+    // Private Participant Certificate Records (Owner & Admin/Trainer only — no public reads, no marks)
+    match /certificates/{certificateId} {
+      allow get: if isValidId(certificateId) && ((isVerifiedUser() && existing().userId == request.auth.uid) || isAdmin());
+      allow list: if (isVerifiedUser() && existing().userId == request.auth.uid) || isAdmin();
+
+      allow create: if isValidId(certificateId)
+        && isVerifiedUser()
+        && isValidPrivateCertificate(incoming(), certificateId)
+        && incoming().userId == request.auth.uid
+        && incoming().status == 'valid'
+        && incoming().issuedAt == request.time
+        && exists(/databases/$(database)/documents/masterExamAttempts/$(incoming().attemptId))
+        && get(/databases/$(database)/documents/masterExamAttempts/$(incoming().attemptId)).data.userId == request.auth.uid
+        && get(/databases/$(database)/documents/masterExamAttempts/$(incoming().attemptId)).data.passed == true
+        && get(/databases/$(database)/documents/masterExamAttempts/$(incoming().attemptId)).data.assessmentLevel == incoming().certificateLevel
+        && existsAfter(/databases/$(database)/documents/certificateVerifications/$(certificateId))
+        && getAfter(/databases/$(database)/documents/certificateVerifications/$(certificateId)).data.certificateId == incoming().certificateId
+        && getAfter(/databases/$(database)/documents/certificateVerifications/$(certificateId)).data.learnerName == incoming().learnerName
+        && getAfter(/databases/$(database)/documents/certificateVerifications/$(certificateId)).data.certificateLevel == incoming().certificateLevel
+        && getAfter(/databases/$(database)/documents/certificateVerifications/$(certificateId)).data.status == incoming().status
+        && getAfter(/databases/$(database)/documents/certificateVerifications/$(certificateId)).data.issuedAt == incoming().issuedAt;
+
+      // Only authorized Trainers/Admins can update certificate verification status, atomically with /certificateVerifications.
+      allow update: if isValidId(certificateId)
+        && isAdmin()
+        && isValidPrivateCertificate(incoming(), certificateId)
+        && incoming().certificateId == existing().certificateId
+        && incoming().userId == existing().userId
+        && incoming().attemptId == existing().attemptId
+        && incoming().learnerName == existing().learnerName
+        && incoming().phoneNumber == existing().phoneNumber
+        && incoming().certificateLevel == existing().certificateLevel
+        && incoming().issuedAt == existing().issuedAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status'])
+        && existsAfter(/databases/$(database)/documents/certificateVerifications/$(certificateId))
+        && getAfter(/databases/$(database)/documents/certificateVerifications/$(certificateId)).data.status == incoming().status;
+
+      allow delete: if false;
+    }
+
+    // PII-Free & Mark-Free Public Certificate Verification Projection (Single-ID get only)
+    match /certificateVerifications/{certificateId} {
+      allow get: if isValidId(certificateId);
+      allow list: if false;
+
+      allow create: if isValidId(certificateId)
+        && isVerifiedUser()
+        && isValidPublicCertificateVerification(incoming(), certificateId)
+        && incoming().status == 'valid'
+        && incoming().issuedAt == request.time
+        && existsAfter(/databases/$(database)/documents/certificates/$(certificateId))
+        && getAfter(/databases/$(database)/documents/certificates/$(certificateId)).data.userId == request.auth.uid
+        && getAfter(/databases/$(database)/documents/certificates/$(certificateId)).data.learnerName == incoming().learnerName
+        && getAfter(/databases/$(database)/documents/certificates/$(certificateId)).data.certificateLevel == incoming().certificateLevel
+        && getAfter(/databases/$(database)/documents/certificates/$(certificateId)).data.status == incoming().status
+        && getAfter(/databases/$(database)/documents/certificates/$(certificateId)).data.issuedAt == incoming().issuedAt;
+
+      // Only authorized Trainers/Admins can update public status atomically with /certificates.
+      allow update: if isValidId(certificateId)
+        && isAdmin()
+        && isValidPublicCertificateVerification(incoming(), certificateId)
+        && incoming().certificateId == existing().certificateId
+        && incoming().learnerName == existing().learnerName
+        && incoming().certificateLevel == existing().certificateLevel
+        && incoming().issuedAt == existing().issuedAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status'])
+        && existsAfter(/databases/$(database)/documents/certificates/$(certificateId))
+        && getAfter(/databases/$(database)/documents/certificates/$(certificateId)).data.status == incoming().status;
+
+      allow delete: if false;
+    }
+  }
+}

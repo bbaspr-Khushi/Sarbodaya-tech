@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560" width="800" height="560" role="img" aria-labelledby="title-adv desc-adv">
+  <title id="title-adv">शिक्षा क्षेत्रमा जिम्मेवार र नैतिक AI प्रयोग — शिक्षक निरीक्षण ढाँचा</title>
+  <desc id="desc-adv">शिक्षकले AI-सहयोगी शिक्षण प्रणालीको निरीक्षण गरिरहेको चित्र र त्यसका चार मुख्य शैक्षिक सिद्धान्तहरू: विद्यार्थी गोपनीयता, निष्पक्षता र समावेशिता, मानवीय निगरानी, र शैक्षिक गुणस्तर।</desc>
+
+  <defs>
+    <linearGradient id="bgGradAdv" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F8FAFC" />
+      <stop offset="50%" stop-color="#F0FDFA" />
+      <stop offset="100%" stop-color="#EEF2FF" />
+    </linearGradient>
+    <filter id="cardShadowAdv" x="-8%" y="-8%" width="116%" height="120%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#142B4A" flood-opacity="0.08" />
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="800" height="560" rx="24" fill="url(#bgGradAdv)" />
+  <circle cx="715" cy="95" r="55" fill="#0F766E" opacity="0.06" />
+  <circle cx="85" cy="485" r="65" fill="#142B4A" opacity="0.05" />
+
+  <!-- Top Header Banner -->
+  <rect x="40" y="24" width="720" height="58" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5" filter="url(#cardShadowAdv)" />
+  <text x="400" y="50" text-anchor="middle" font-family="system-ui, -apple-system, 'Noto Sans Devanagari', sans-serif" font-size="18.5" font-weight="700" fill="#142B4A">
+    शिक्षामा जिम्मेवार र नैतिक AI अभ्यास (Human-Centred AI in Education)
+  </text>
+  <text x="400" y="71" text-anchor="middle" font-family="system-ui, -apple-system, 'Noto Sans Devanagari', sans-serif" font-size="12" font-weight="500" fill="#0F766E">
+    शिक्षक र विद्यालय प्रशासनका लागि ४ मुख्य नैतिक शासन स्तम्भहरू
+  </text>
+
+  <!-- Connectors from Teacher Hub to 4 Cards -->
+  <path d="M 330 262 C 265 232, 248 205, 225 186" fill="none" stroke="#2563EB" stroke-width="2.5" stroke-dasharray="6 4" />
+  <path d="M 470 262 C 535 232, 552 205, 575 186" fill="none" stroke="#0F766E" stroke-width="2.5" stroke-dasharray="6 4" />
+  <path d="M 330 356 C 265 384, 248 405, 225 424" fill="none" stroke="#D97706" stroke-width="2.5" stroke-dasharray="6 4" />
+  <path d="M 470 356 C 535 384, 552 405, 575 424" fill="none" stroke="#15803D" stroke-width="2.5" stroke-dasharray="6 4" />
+
+  <circle cx="225" cy="186" r="5" fill="#2563EB" />
+  <circle cx="575" cy="186" r="5" fill="#0F766E" />
+  <circle cx="225" cy="424" r="5" fill="#D97706" />
+  <circle cx="575" cy="424" r="5" fill="#15803D" />
+
+  <!-- Central Hub: Teacher Supervising AI-Assisted Lesson & Quality Review -->
+  <circle cx="400" cy="312" r="110" fill="#FFFFFF" stroke="#142B4A" stroke-width="2" stroke-opacity="0.25" filter="url(#cardShadowAdv)" />
+  <circle cx="400" cy="312" r="99" fill="#F8FAFC" />
+
+  <!-- Classroom Board behind Teacher -->
+  <rect x="336" y="252" width="128" height="72" rx="8" fill="#142B4A" />
+  <rect x="342" y="258" width="116" height="60" rx="5" fill="#1E3A5F" />
+  <!-- Checklist lines on board -->
+  <path d="M 353 272 L 357 276 L 364 269" fill="none" stroke="#F4A62A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <line x1="372" y1="273" x2="444" y2="273" stroke="#E2E8F0" stroke-width="2.5" stroke-linecap="round" />
+  <path d="M 353 289 L 357 293 L 364 286" fill="none" stroke="#F4A62A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <line x1="372" y1="290" x2="438" y2="290" stroke="#E2E8F0" stroke-width="2.5" stroke-linecap="round" />
+  <path d="M 353 306 L 357 310 L 364 303" fill="none" stroke="#34D399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <line x1="372" y1="307" x2="430" y2="307" stroke="#94A3B8" stroke-width="2.5" stroke-linecap="round" />
+
+  <!-- Teacher Figure (Foreground) -->
+  <path d="M 366 364 C 366 334, 434 334, 434 364 Z" fill="#0F766E" />
+  <circle cx="400" cy="316" r="19" fill="#FCD5B5" stroke="#142B4A" stroke-width="2" />
+  <!-- Glasses (Educator Cue) -->
+  <rect x="389" y="312" width="9" height="6" rx="1.5" fill="none" stroke="#142B4A" stroke-width="1.5" />
+  <rect x="402" y="312" width="9" height="6" rx="1.5" fill="none" stroke="#142B4A" stroke-width="1.5" />
+  <line x1="398" y1="315" x2="402" y2="315" stroke="#142B4A" stroke-width="1.5" />
+  <!-- Hair -->
+  <path d="M 381 312 C 381 294, 419 294, 419 312 C 412 303, 388 303, 381 312 Z" fill="#142B4A" />
+  <!-- Tablet / Lesson Review -->
+  <rect x="372" y="346" width="56" height="22" rx="4" fill="#FFFFFF" stroke="#142B4A" stroke-width="1.8" />
+  <text x="400" y="361" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="9.5" font-weight="700" fill="#0F766E">
+    AI + REVIEW
+  </text>
+
+  <rect x="322" y="378" width="156" height="24" rx="12" fill="#142B4A" />
+  <text x="400" y="394" text-anchor="middle" font-family="system-ui, -apple-system, 'Noto Sans Devanagari', sans-serif" font-size="11.5" font-weight="600" fill="#FFFFFF">
+    निरीक्षक शिक्षक (Educator)
+  </text>
+
+  <!-- Card 1 (Top Left): Student Privacy -->
+  <rect x="40" y="108" width="232" height="122" rx="16" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.8" filter="url(#cardShadowAdv)" />
+  <rect x="56" y="124" width="40" height="40" rx="10" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.2" />
+  <!-- Privacy Shield & Lock Icon -->
+  <path d="M 76 131 L 87 135 V 144 C 87 151 82 155 76 157 C 70 155 65 151 65 144 V 135 Z" fill="none" stroke="#2563EB" stroke-width="2" />
+  <rect x="72" y="142" width="8" height="7" rx="1.5" fill="#2563EB" />
+  <text x="108" y="140" font-family="system-ui, -apple-system, 'Noto Sans Devanagari', sans-serif" font-size="14" font-weight="700" fill="#142B4A">
+    १. विद्यार्थी गोपनीयता
+  </text>
+  <text x="108" y="157" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="600" fill="#2563EB">
+    Student Privacy
+  </text>
+  <text x="56" y="184" font-family="system-ui, -apple-system, 'Noto Sans Devanagari', sans-serif" font-size="12" fill="#334155">
+    न्यूनतम डेटा र पहिचान
+  </text>
+  <text x="56" y="203" font-family="system-ui, -apple-system, 'Noto Sans Devanagari', sans-serif" font-size="12" fill="#334155">
+    गोप्य (Anonymization) राख्ने।
+  </text>
+
+  <!-- Card 2 (Top Right): Fairness & Inclusion -->
+  <rect x="528" y="108" width="232" height="122" rx="16" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.8" filter="url(#cardShadowAdv)" />
+  <rect x="544" y="124" width="40" height="40" rx="10" fill="#F0FDFA" stroke="#0F766E" stroke-width="1.2" />
+  <!-- Balance / Fairness Scale Icon -->
+  <line x1="564" y1="133" x2="564" y2="155" stroke="#0F766E" stroke-width="2" />
+  <line x1="552" y1="138" x2="576" y2="138" stroke="#0F766E" stroke-width="2" />
+  <path d="M 550 148 H 558 L 554 138 Z" fill="#0F766E" opacity="0.8" />
+  <path d="M 570 148 H 578 L 574 138 Z" fill="#0F766E" opacity="0.8" />
+  <line x1="557" y1="155" x2="571" y2="155" stroke="#0F766E" stroke-width="2.2" stroke-linecap="round" />
+  <text x="596" y="140" font-family="system-ui, -apple-system, 'Noto Sans Devanagari', sans-serif" font-size="14" font-weight="700" fill="#142B4A">
+    २. निष्पक्षता र समावेशिता
+  </text>
+  <text x="596" y="157" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="600" fill="#0F766E">
+    Fairness &amp; Inclusion
+  </text>
+  <text x="544" y="184" font-family="system-ui, -apple-system, 'Noto Sans Devanagari', sans-serif" font-size="12" fill="#334155">
+    पूर्वाग्रह हटाई सबै तहका
+  </text>
+  <text x="544" y="203" font-family="system-ui, -apple-system, 'Noto Sans Devanagari', sans-serif" font-size="12" fill="#334155">
+    विद्यार्थी समेट्ने।
+  </text>
+
+  <!-- Card 3 (Bottom Left): Human Oversight -->
+  <rect x="40" y="396" width="232" height="122" rx="16" fill="#FFFFFF" stroke="#D97706" stroke-width="1.8" filter="url(#cardShadowAdv)" />
+  <rect x="56" y="412" width="40" height="40" rx="10" fill="#FFFBEB" stroke="#D97706" stroke-width="1.2" />
+  <!-- Eye / Human Oversight Icon -->
+  <path d="M 62 432 Q 76 420 90 432 Q 76 444 62 432 Z" fill="none" stroke="#D97706" stroke-width="2.1" />
+  <circle cx="76" cy="432" r="4.5" fill="#D97706" />
+  <text x="108" y="428" font-family="system-ui, -apple-system, 'Noto Sans Devanagari', sans-serif" font-size="14" font-weight="700" fill="#142B4A">
+    ३. मानवीय निगरानी
+  </text>
+  <text x="108" y="445" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="600" fill="#D97706">
+    Human Oversight
+  </text>
+  <text x="56" y="472" font-family="system-ui, -apple-system, 'Noto Sans Devanagari', sans-serif" font-size="12" fill="#334155">
+    कक्षा, मूल्याङ्कन र अन्तिम
+  </text>
+  <text x="56" y="491" font-family="system-ui, -apple-system, 'Noto Sans Devanagari', sans-serif" font-size="12" fill="#334155">
+    निर्णय सधैँ शिक्षकको अधीनमा।
+  </text>
+
+  <!-- Card 4 (Bottom Right): Educational Quality -->
+  <rect x="528" y="396" width="232" height="122" rx="16" fill="#FFFFFF" stroke="#15803D" stroke-width="1.8" filter="url(#cardShadowAdv)" />
+  <rect x="544" y="412" width="40" height="40" rx="10" fill="#F0FDF4" stroke="#15803D" stroke-width="1.2" />
+  <!-- Document Quality Check Icon -->
+  <rect x="554" y="421" width="20" height="24" rx="3" fill="none" stroke="#15803D" stroke-width="2" />
+  <path d="M 559 433 L 563 437 L 570 429" fill="none" stroke="#15803D" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="596" y="428" font-family="system-ui, -apple-system, 'Noto Sans Devanagari', sans-serif" font-size="14" font-weight="700" fill="#142B4A">
+    ४. शैक्षिक गुणस्तर र शुद्धता
+  </text>
+  <text x="596" y="445" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="600" fill="#15803D">
+    Educational Quality
+  </text>
+  <text x="544" y="472" font-family="system-ui, -apple-system, 'Noto Sans Devanagari', sans-serif" font-size="12" fill="#334155">
+    पाठ्यक्रम सन्तुलन, वैधता र
+  </text>
+  <text x="544" y="491" font-family="system-ui, -apple-system, 'Noto Sans Devanagari', sans-serif" font-size="12" fill="#334155">
+    पारदर्शिताको नियमित समीक्षा।
+  </text>
+</svg>

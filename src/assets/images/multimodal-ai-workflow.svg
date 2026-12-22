@@ -1,0 +1,192 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 540" width="880" height="540" role="img" aria-labelledby="title-inter desc-inter">
+  <title id="title-inter">मल्टिमोडेल शैक्षिक कार्यप्रवाह — Image, Audio र Video उपकरणहरू</title>
+  <desc id="desc-inter">Text Prompt बाट Image, Audio, Video हुँदै अन्तिम Learning Material तयार पार्ने पाँच-चरणीय मल्टिमिडिया शैक्षिक कार्यप्रवाहको इन्फोग्राफिक।</desc>
+
+  <defs>
+    <linearGradient id="bgGradInter" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F8FAFC" />
+      <stop offset="50%" stop-color="#EFF6FF" />
+      <stop offset="100%" stop-color="#F0FDFA" />
+    </linearGradient>
+    <filter id="cardShadowInter" x="-6%" y="-6%" width="112%" height="118%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#142B4A" flood-opacity="0.08" />
+    </filter>
+    <marker id="arrowRight" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F766E" />
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="880" height="540" rx="24" fill="url(#bgGradInter)" />
+  <circle cx="80" cy="480" r="65" fill="#2563EB" opacity="0.06" />
+  <circle cx="810" cy="80" r="60" fill="#0F766E" opacity="0.06" />
+
+  <!-- Top Title Card -->
+  <rect x="36" y="24" width="808" height="60" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5" filter="url(#cardShadowInter)" />
+  <text x="440" y="51" text-anchor="middle" font-family="system-ui, -apple-system, 'Noto Sans Devanagari', sans-serif" font-size="19" font-weight="700" fill="#142B4A">
+    मल्टिमिडिया AI कार्यप्रवाह (Multimodal Educational Workflow)
+  </text>
+  <text x="440" y="72" text-anchor="middle" font-family="system-ui, -apple-system, 'Noto Sans Devanagari', sans-serif" font-size="12" font-weight="500" fill="#0F766E">
+    Text Prompt → Image → Audio → Video → Learning Material
+  </text>
+
+  <!-- 5-Step Connected Flow Row -->
+  <!-- Step 1: Text Prompt -->
+  <rect x="36" y="132" width="144" height="220" rx="16" fill="#FFFFFF" stroke="#142B4A" stroke-width="1.8" filter="url(#cardShadowInter)" />
+  <rect x="36" y="132" width="144" height="32" rx="16" fill="#142B4A" />
+  <rect x="36" y="148" width="144" height="16" fill="#142B4A" />
+  <text x="108" y="153" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="700" fill="#F4A62A">
+    STEP 01
+  </text>
+  <rect x="80" y="180" width="56" height="56" rx="12" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5" />
+  <!-- Text Lines Icon -->
+  <line x1="92" y1="196" x2="124" y2="196" stroke="#142B4A" stroke-width="2.4" stroke-linecap="round" />
+  <line x1="92" y1="206" x2="118" y2="206" stroke="#0F766E" stroke-width="2.4" stroke-linecap="round" />
+  <line x1="92" y1="216" x2="122" y2="216" stroke="#142B4A" stroke-width="2.4" stroke-linecap="round" />
+  <text x="108" y="258" text-anchor="middle" font-family="system-ui, -apple-system, 'Noto Sans Devanagari', sans-serif" font-size="14" font-weight="700" fill="#142B4A">
+    Text Prompt
+  </text>
+  <text x="108" y="276" text-anchor="middle" font-family="system-ui, -apple-system, 'Noto Sans Devanagari', sans-serif" font-size="11.5" font-weight="600" fill="#0F766E">
+    स्पष्ट निर्देशन र स्क्रिप्ट
+  </text>
+  <text x="108" y="302" text-anchor="middle" font-family="system-ui, -apple-system, 'Noto Sans Devanagari', sans-serif" font-size="11" fill="#475569">
+    शैक्षिक लक्ष्य, भाषा र
+  </text>
+  <text x="108" y="318" text-anchor="middle" font-family="system-ui, -apple-system, 'Noto Sans Devanagari', sans-serif" font-size="11" fill="#475569">
+    Storyboard तय गर्ने।
+  </text>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="184" y1="242" x2="199" y2="242" stroke="#0F766E" stroke-width="2.4" marker-end="url(#arrowRight)" />
+
+  <!-- Step 2: Image -->
+  <rect x="202" y="132" width="144" height="220" rx="16" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.8" filter="url(#cardShadowInter)" />
+  <rect x="202" y="132" width="144" height="32" rx="16" fill="#0F766E" />
+  <rect x="202" y="148" width="144" height="16" fill="#0F766E" />
+  <text x="274" y="153" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="700" fill="#FFFFFF">
+    STEP 02
+  </text>
+  <rect x="246" y="180" width="56" height="56" rx="12" fill="#F0FDFA" stroke="#0F766E" stroke-width="1.4" />
+  <!-- Mountain Image Icon -->
+  <rect x="256" y="191" width="36" height="34" rx="4" fill="none" stroke="#0F766E" stroke-width="2" />
+  <circle cx="266" cy="201" r="3" fill="#F4A62A" />
+  <path d="M 258 221 L 269 209 L 276 216 L 282 208 L 290 221 Z" fill="#0F766E" opacity="0.85" />
+  <text x="274" y="258" text-anchor="middle" font-family="system-ui, -apple-system, 'Noto Sans Devanagari', sans-serif" font-size="14" font-weight="700" fill="#142B4A">
+    Image
+  </text>
+  <text x="274" y="276" text-anchor="middle" font-family="system-ui, -apple-system, 'Noto Sans Devanagari', sans-serif" font-size="11.5" font-weight="600" fill="#0F766E">
+    दृश्य र चित्र निर्माण
+  </text>
+  <text x="274" y="302" text-anchor="middle" font-family="system-ui, -apple-system, 'Noto Sans Devanagari', sans-serif" font-size="11" fill="#475569">
+    विषय, शैली र रङ खुलाई
+  </text>
+  <text x="274" y="318" text-anchor="middle" font-family="system-ui, -apple-system, 'Noto Sans Devanagari', sans-serif" font-size="11" fill="#475569">
+    सफा चित्र बनाउने।
+  </text>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="350" y1="242" x2="365" y2="242" stroke="#0F766E" stroke-width="2.4" marker-end="url(#arrowRight)" />
+
+  <!-- Step 3: Audio -->
+  <rect x="368" y="132" width="144" height="220" rx="16" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.8" filter="url(#cardShadowInter)" />
+  <rect x="368" y="132" width="144" height="32" rx="16" fill="#2563EB" />
+  <rect x="368" y="148" width="144" height="16" fill="#2563EB" />
+  <text x="440" y="153" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="700" fill="#FFFFFF">
+    STEP 03
+  </text>
+  <rect x="412" y="180" width="56" height="56" rx="12" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.4" />
+  <!-- Sound Wave Icon -->
+  <line x1="424" y1="204" x2="424" y2="212" stroke="#2563EB" stroke-width="3" stroke-linecap="round" />
+  <line x1="432" y1="196" x2="432" y2="220" stroke="#2563EB" stroke-width="3" stroke-linecap="round" />
+  <line x1="440" y1="190" x2="440" y2="226" stroke="#2563EB" stroke-width="3" stroke-linecap="round" />
+  <line x1="448" y1="197" x2="448" y2="219" stroke="#2563EB" stroke-width="3" stroke-linecap="round" />
+  <line x1="456" y1="203" x2="456" y2="213" stroke="#2563EB" stroke-width="3" stroke-linecap="round" />
+  <text x="440" y="258" text-anchor="middle" font-family="system-ui, -apple-system, 'Noto Sans Devanagari', sans-serif" font-size="14" font-weight="700" fill="#142B4A">
+    Audio
+  </text>
+  <text x="440" y="276" text-anchor="middle" font-family="system-ui, -apple-system, 'Noto Sans Devanagari', sans-serif" font-size="11.5" font-weight="600" fill="#2563EB">
+    आवाज र वाचन (TTS)
+  </text>
+  <text x="440" y="302" text-anchor="middle" font-family="system-ui, -apple-system, 'Noto Sans Devanagari', sans-serif" font-size="11" fill="#475569">
+    पाठलाई स्पष्ट वाचन र
+  </text>
+  <text x="440" y="318" text-anchor="middle" font-family="system-ui, -apple-system, 'Noto Sans Devanagari', sans-serif" font-size="11" fill="#475569">
+    अडियो सारांशमा बदल्ने।
+  </text>
+
+  <!-- Arrow 3 -> 4 -->
+  <line x1="516" y1="242" x2="531" y2="242" stroke="#0F766E" stroke-width="2.4" marker-end="url(#arrowRight)" />
+
+  <!-- Step 4: Video -->
+  <rect x="534" y="132" width="144" height="220" rx="16" fill="#FFFFFF" stroke="#D97706" stroke-width="1.8" filter="url(#cardShadowInter)" />
+  <rect x="534" y="132" width="144" height="32" rx="16" fill="#D97706" />
+  <rect x="534" y="148" width="144" height="16" fill="#D97706" />
+  <text x="606" y="153" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="700" fill="#FFFFFF">
+    STEP 04
+  </text>
+  <rect x="578" y="180" width="56" height="56" rx="12" fill="#FFFBEB" stroke="#D97706" stroke-width="1.4" />
+  <!-- Video Play Frame Icon -->
+  <rect x="588" y="193" width="36" height="30" rx="5" fill="none" stroke="#D97706" stroke-width="2" />
+  <polygon points="602,201 614,208 602,215" fill="#D97706" />
+  <text x="606" y="258" text-anchor="middle" font-family="system-ui, -apple-system, 'Noto Sans Devanagari', sans-serif" font-size="14" font-weight="700" fill="#142B4A">
+    Video
+  </text>
+  <text x="606" y="276" text-anchor="middle" font-family="system-ui, -apple-system, 'Noto Sans Devanagari', sans-serif" font-size="11.5" font-weight="600" fill="#D97706">
+    दृश्य-श्रव्य संयोजन
+  </text>
+  <text x="606" y="302" text-anchor="middle" font-family="system-ui, -apple-system, 'Noto Sans Devanagari', sans-serif" font-size="11" fill="#475569">
+    स्लाइड, चित्र र आवाजलाई
+  </text>
+  <text x="606" y="318" text-anchor="middle" font-family="system-ui, -apple-system, 'Noto Sans Devanagari', sans-serif" font-size="11" fill="#475569">
+    छोटो भिडियोमा जोड्ने।
+  </text>
+
+  <!-- Arrow 4 -> 5 -->
+  <line x1="682" y1="242" x2="697" y2="242" stroke="#0F766E" stroke-width="2.4" marker-end="url(#arrowRight)" />
+
+  <!-- Step 5: Learning Material -->
+  <rect x="700" y="132" width="144" height="220" rx="16" fill="#FFFFFF" stroke="#15803D" stroke-width="1.8" filter="url(#cardShadowInter)" />
+  <rect x="700" y="132" width="144" height="32" rx="16" fill="#15803D" />
+  <rect x="700" y="148" width="144" height="16" fill="#15803D" />
+  <text x="772" y="153" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="700" fill="#FFFFFF">
+    STEP 05
+  </text>
+  <rect x="744" y="180" width="56" height="56" rx="12" fill="#F0FDF4" stroke="#15803D" stroke-width="1.4" />
+  <!-- Open Book & Check Icon -->
+  <path d="M 754 197 C 760 194 767 195 772 199 C 777 195 784 194 790 197 V 222 C 784 219 777 220 772 224 C 767 220 760 219 754 222 Z" fill="none" stroke="#15803D" stroke-width="2" stroke-linejoin="round" />
+  <line x1="772" y1="199" x2="772" y2="224" stroke="#15803D" stroke-width="2" />
+  <text x="772" y="258" text-anchor="middle" font-family="system-ui, -apple-system, 'Noto Sans Devanagari', sans-serif" font-size="13.5" font-weight="700" fill="#142B4A">
+    Learning Material
+  </text>
+  <text x="772" y="276" text-anchor="middle" font-family="system-ui, -apple-system, 'Noto Sans Devanagari', sans-serif" font-size="11.5" font-weight="600" fill="#15803D">
+    अन्तिम सिकाइ सामग्री
+  </text>
+  <text x="772" y="302" text-anchor="middle" font-family="system-ui, -apple-system, 'Noto Sans Devanagari', sans-serif" font-size="11" fill="#475569">
+    समीक्षा र तथ्य जाँचपछि
+  </text>
+  <text x="772" y="318" text-anchor="middle" font-family="system-ui, -apple-system, 'Noto Sans Devanagari', sans-serif" font-size="11" fill="#475569">
+    कक्षामा प्रस्तुत गर्ने।
+  </text>
+
+  <!-- Bottom Quality & Ethics Guardrail Bar -->
+  <rect x="36" y="388" width="808" height="122" rx="16" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.6" filter="url(#cardShadowInter)" />
+  <rect x="56" y="405" width="768" height="30" rx="8" fill="#F0FDFA" />
+  <text x="440" y="425" text-anchor="middle" font-family="system-ui, -apple-system, 'Noto Sans Devanagari', sans-serif" font-size="13" font-weight="700" fill="#0F766E">
+    प्रत्येक चरणमा अनिवार्य मानवीय समीक्षा र नैतिक मापदण्ड (Ethics &amp; Quality Check)
+  </text>
+
+  <g font-family="system-ui, -apple-system, 'Noto Sans Devanagari', sans-serif" font-size="12" fill="#1E293B">
+    <circle cx="80" cy="462" r="5" fill="#142B4A" />
+    <text x="93" y="466"><tspan font-weight="700">प्रतिलिपि अधिकार (Copyright):</tspan> स्रोत र इजाजत जाँच</text>
+
+    <circle cx="348" cy="462" r="5" fill="#2563EB" />
+    <text x="361" y="466"><tspan font-weight="700">सहमति (Consent):</tspan> अनुहार र आवाज अनुमति</text>
+
+    <circle cx="622" cy="462" r="5" fill="#D97706" />
+    <text x="635" y="466"><tspan font-weight="700">पारदर्शिता (Transparency):</tspan> AI प्रयोग खुलाउने</text>
+
+    <text x="440" y="494" text-anchor="middle" font-size="11.5" fill="#64748B">
+      अन्तिम सिकाइ सामग्री प्रयोग गर्नुअघि भाषा, सांस्कृतिक उपयुक्तता र वैज्ञानिक शुद्धता मानिसले प्रमाणित गर्नुपर्छ।
+    </text>
+  </g>
+</svg>

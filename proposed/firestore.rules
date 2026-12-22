@@ -1,0 +1,210 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Reusable Hardened Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    // Trusted staff/admin authorization backed by a client-locked collection.
+    // Only Firebase Console or a trusted Admin SDK backend can write /admins/{uid}.
+    function isAdmin() {
+      return isVerifiedUser() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    function isNonBlankString(val, minLen, maxLen) {
+      return val is string
+        && val.size() >= minLen
+        && val.size() <= maxLen
+        && val.trim().size() >= minLen
+        && !val.matches('^\\s*$');
+    }
+
+    function isValidHttpsUrl(url) {
+      return url is string
+        && url.size() >= 12
+        && url.size() <= 500
+        && url.matches('^https://[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}([/?#][^\\s]*)?$');
+    }
+
+    function isValidLearnerGroup(group) {
+      return group is string && group in ['students', 'teachers', 'entrepreneurs', 'professionals', 'community'];
+    }
+
+    function isValidLevelId(levelId) {
+      return levelId is string && levelId in ['basic', 'intermediate', 'advanced'];
+    }
+
+    function isValidEnrollmentStatus(status) {
+      return status is string && status in ['enrolled', 'in_progress', 'completed'];
+    }
+
+    function isValidTrainingMode(mode) {
+      return mode is string && mode in ['online', 'offline', 'hybrid'];
+    }
+
+    function isValidStatusForSteps(status, steps) {
+      return (status == 'enrolled' && steps.size() <= 1)
+        || (status == 'in_progress' && steps.size() >= 1 && steps.size() < 5)
+        || (status == 'completed' && steps.toSet().size() == 5);
+    }
+
+    function isValidLearnerProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'learnerGroup', 'activeLevel', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'photoURL', 'learnerGroup', 'activeLevel', 'createdAt', 'updatedAt'])
+        && data.uid is string
+        && data.uid.size() >= 1
+        && data.uid.size() <= 128
+        && data.uid.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.uid == request.auth.uid
+        && data.uid == userId
+        && isNonBlankString(data.displayName, 1, 80)
+        && (!('photoURL' in data) || isValidHttpsUrl(data.photoURL))
+        && isValidLearnerGroup(data.learnerGroup)
+        && isValidLevelId(data.activeLevel)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidLevelEnrollment(data, userId, levelId) {
+      return data.keys().hasAll(['userId', 'levelId', 'status', 'completedSteps', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'levelId', 'status', 'completedSteps', 'savedNotes', 'createdAt', 'updatedAt'])
+        && data.userId is string
+        && data.userId.size() >= 1
+        && data.userId.size() <= 128
+        && data.userId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.userId == request.auth.uid
+        && data.userId == userId
+        && isValidLevelId(data.levelId)
+        && data.levelId == levelId
+        && isValidEnrollmentStatus(data.status)
+        && data.completedSteps is list
+        && data.completedSteps.size() <= 5
+        && data.completedSteps.hasOnly(['learn', 'watch', 'practice', 'test', 'apply'])
+        && data.completedSteps.toSet().size() == data.completedSteps.size()
+        && (data.completedSteps.size() == 0 || data.completedSteps[0] is string)
+        && isValidStatusForSteps(data.status, data.completedSteps)
+        && (!('savedNotes' in data) || (data.savedNotes is string && data.savedNotes.size() <= 500))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidContactInquiry(data) {
+      return data.keys().hasAll(['userId', 'senderName', 'audienceRole', 'interestedLevel', 'trainingMode', 'message', 'createdAt'])
+        && data.keys().hasOnly(['userId', 'senderName', 'audienceRole', 'interestedLevel', 'trainingMode', 'message', 'createdAt'])
+        && data.userId is string
+        && data.userId.size() >= 1
+        && data.userId.size() <= 128
+        && data.userId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.userId == request.auth.uid
+        && isNonBlankString(data.senderName, 2, 80)
+        && isValidLearnerGroup(data.audienceRole)
+        && isValidLevelId(data.interestedLevel)
+        && isValidTrainingMode(data.trainingMode)
+        && isNonBlankString(data.message, 10, 800)
+        && data.createdAt is timestamp;
+    }
+
+    // Locked Admin Registry (Cannot be read or modified via Client SDKs)
+    match /admins/{adminId} {
+      allow read, write: if false;
+    }
+
+    // Learner Profiles (Private, owner-only access, no listing)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidLearnerProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidLearnerProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'learnerGroup', 'activeLevel', 'updatedAt']);
+
+      allow delete: if false;
+
+      // Level Enrollments & Study Notes Subcollection
+      match /enrollments/{levelId} {
+        allow get: if isValidId(userId) && isValidId(levelId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && existing().userId == request.auth.uid;
+
+        allow create: if isValidId(userId)
+          && isValidId(levelId)
+          && isOwner(userId)
+          && isValidLevelEnrollment(incoming(), userId, levelId)
+          && incoming().status == 'enrolled'
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+
+        allow update: if isValidId(userId)
+          && isValidId(levelId)
+          && isOwner(userId)
+          && isValidLevelEnrollment(incoming(), userId, levelId)
+          && incoming().userId == existing().userId
+          && incoming().levelId == existing().levelId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && (
+            (
+              existing().status != 'completed'
+              && !(existing().status == 'enrolled' && incoming().status == 'completed')
+              && !(existing().status == 'in_progress' && incoming().status == 'enrolled' && incoming().completedSteps.size() > 0)
+              && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'completedSteps', 'savedNotes', 'updatedAt'])
+            )
+            || (existing().status == 'completed' && incoming().status == 'completed' && incoming().completedSteps == existing().completedSteps && incoming().diff(existing()).affectedKeys().hasOnly(['savedNotes', 'updatedAt']))
+          );
+
+        allow delete: if false;
+      }
+    }
+
+    // Authenticated Contact & Training Inquiries
+    // Learners can create and read only their own submissions; trusted admins can review.
+    match /contactInquiries/{inquiryId} {
+      allow get: if isValidId(inquiryId) && ((isVerifiedUser() && existing().userId == request.auth.uid) || isAdmin());
+      allow list: if (isVerifiedUser() && existing().userId == request.auth.uid) || isAdmin();
+
+      allow create: if isValidId(inquiryId)
+        && isVerifiedUser()
+        && isValidContactInquiry(incoming())
+        && incoming().createdAt == request.time;
+
+      allow update, delete: if false;
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Sarbodaya Tech – Ai Sikau",
+  "description": "AI सिकौँ, बुझौँ र प्रयोग गरौँ — नेपाली भाषामा व्यावहारिक कृत्रिम बुद्धिमत्ता (AI) सिकाइ प्लेटफर्म।",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

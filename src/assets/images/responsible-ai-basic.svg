@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560" width="800" height="560" role="img" aria-labelledby="title-basic desc-basic">
+  <title id="title-basic">जिम्मेवार र सुरक्षित AI प्रयोग — विद्यार्थी मार्गदर्शक चित्र</title>
+  <desc id="desc-basic">एक विद्यार्थीले जिम्मेवारीपूर्वक AI प्रयोग गरिरहेको दृश्य र त्यससँग जोडिएका चार मुख्य सिद्धान्तहरू: तथ्य जाँच, व्यक्तिगत गोपनीयता, मानवीय सोच र जिम्मेवार AI प्रयोग।</desc>
+
+  <defs>
+    <linearGradient id="bgGradBasic" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F8FAFC" />
+      <stop offset="50%" stop-color="#F0FDFA" />
+      <stop offset="100%" stop-color="#EFF6FF" />
+    </linearGradient>
+    <linearGradient id="navyGradBasic" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#142B4A" />
+      <stop offset="100%" stop-color="#1E3A5F" />
+    </linearGradient>
+    <filter id="cardShadowBasic" x="-8%" y="-8%" width="116%" height="120%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#142B4A" flood-opacity="0.08" />
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="800" height="560" rx="24" fill="url(#bgGradBasic)" />
+  <circle cx="95" cy="85" r="55" fill="#0F766E" opacity="0.06" />
+  <circle cx="715" cy="485" r="70" fill="#F4A62A" opacity="0.09" />
+
+  <!-- Top Title Banner -->
+  <rect x="40" y="24" width="720" height="58" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5" filter="url(#cardShadowBasic)" />
+  <text x="400" y="50" text-anchor="middle" font-family="system-ui, -apple-system, 'Noto Sans Devanagari', sans-serif" font-size="19" font-weight="700" fill="#142B4A">
+    जिम्मेवार र सुरक्षित AI प्रयोग (Responsible &amp; Safe AI Use)
+  </text>
+  <text x="400" y="71" text-anchor="middle" font-family="system-ui, -apple-system, 'Noto Sans Devanagari', sans-serif" font-size="12" font-weight="500" fill="#0F766E">
+    विद्यार्थीका लागि ४ आधारभूत सुरक्षा र विवेकका स्तम्भहरू
+  </text>
+
+  <!-- Connecting Lines from Center to 4 Pillars -->
+  <path d="M 335 265 C 265 235, 250 205, 225 185" fill="none" stroke="#0F766E" stroke-width="2.5" stroke-dasharray="6 4" />
+  <path d="M 465 265 C 535 235, 550 205, 575 185" fill="none" stroke="#2563EB" stroke-width="2.5" stroke-dasharray="6 4" />
+  <path d="M 335 355 C 265 385, 250 405, 225 425" fill="none" stroke="#D97706" stroke-width="2.5" stroke-dasharray="6 4" />
+  <path d="M 465 355 C 535 385, 550 405, 575 425" fill="none" stroke="#15803D" stroke-width="2.5" stroke-dasharray="6 4" />
+
+  <!-- Connection Nodes -->
+  <circle cx="225" cy="185" r="5" fill="#0F766E" />
+  <circle cx="575" cy="185" r="5" fill="#2563EB" />
+  <circle cx="225" cy="425" r="5" fill="#D97706" />
+  <circle cx="575" cy="425" r="5" fill="#15803D" />
+
+  <!-- Center Illustration: Student Responsibly Using AI on Laptop -->
+  <circle cx="400" cy="312" r="106" fill="#FFFFFF" stroke="#0F766E" stroke-width="2" stroke-opacity="0.3" filter="url(#cardShadowBasic)" />
+  <circle cx="400" cy="312" r="96" fill="#F0FDFA" />
+
+  <!-- Desk -->
+  <rect x="322" y="358" width="156" height="10" rx="5" fill="#142B4A" />
+  <!-- Student Torso -->
+  <path d="M 358 358 C 358 322, 442 322, 442 358 Z" fill="#0F766E" />
+  <!-- Student Head -->
+  <circle cx="400" cy="285" r="24" fill="#FCD5B5" stroke="#142B4A" stroke-width="2" />
+  <!-- Hair -->
+  <path d="M 376 282 C 376 260, 424 260, 424 282 C 416 271, 384 271, 376 282 Z" fill="#142B4A" />
+  <!-- Eyes & Smile -->
+  <circle cx="392" cy="286" r="2.2" fill="#142B4A" />
+  <circle cx="408" cy="286" r="2.2" fill="#142B4A" />
+  <path d="M 393 295 Q 400 301 407 295" fill="none" stroke="#142B4A" stroke-width="2" stroke-linecap="round" />
+
+  <!-- Laptop -->
+  <rect x="355" y="318" width="90" height="40" rx="6" fill="url(#navyGradBasic)" stroke="#FFFFFF" stroke-width="2" />
+  <!-- AI Shield on Laptop Screen -->
+  <path d="M 400 326 L 411 330 V 338 C 411 344 406 348 400 350 C 394 348 389 344 389 338 V 330 Z" fill="#F4A62A" />
+  <path d="M 396 338 L 399 341 L 405 335" fill="none" stroke="#142B4A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+
+  <!-- Center Caption -->
+  <rect x="336" y="378" width="128" height="24" rx="12" fill="#142B4A" />
+  <text x="400" y="394" text-anchor="middle" font-family="system-ui, -apple-system, 'Noto Sans Devanagari', sans-serif" font-size="11.5" font-weight="600" fill="#FFFFFF">
+    सचेत विद्यार्थी
+  </text>
+
+  <!-- Card 1 (Top Left): Fact Checking -->
+  <rect x="40" y="108" width="230" height="122" rx="16" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.8" filter="url(#cardShadowBasic)" />
+  <rect x="56" y="124" width="40" height="40" rx="10" fill="#F0FDFA" stroke="#0F766E" stroke-width="1.2" />
+  <!-- Magnifying Glass & Checkmark Icon -->
+  <circle cx="74" cy="142" r="10" fill="none" stroke="#0F766E" stroke-width="2.2" />
+  <line x1="81" y1="149" x2="88" y2="156" stroke="#0F766E" stroke-width="2.4" stroke-linecap="round" />
+  <path d="M 70 142 L 73 145 L 78 139" fill="none" stroke="#0F766E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="108" y="140" font-family="system-ui, -apple-system, 'Noto Sans Devanagari', sans-serif" font-size="14" font-weight="700" fill="#142B4A">
+    १. तथ्य जाँच
+  </text>
+  <text x="108" y="157" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="600" fill="#0F766E">
+    Fact Checking
+  </text>
+  <text x="56" y="184" font-family="system-ui, -apple-system, 'Noto Sans Devanagari', sans-serif" font-size="12" fill="#334155">
+    AI उत्तरलाई पाठ्यपुस्तक र
+  </text>
+  <text x="56" y="203" font-family="system-ui, -apple-system, 'Noto Sans Devanagari', sans-serif" font-size="12" fill="#334155">
+    आधिकारिक स्रोतसँग रुजु गर्ने।
+  </text>
+
+  <!-- Card 2 (Top Right): Personal Privacy -->
+  <rect x="530" y="108" width="230" height="122" rx="16" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.8" filter="url(#cardShadowBasic)" />
+  <rect x="546" y="124" width="40" height="40" rx="10" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.2" />
+  <!-- Lock Icon -->
+  <rect x="557" y="142" width="18" height="14" rx="3" fill="none" stroke="#2563EB" stroke-width="2.2" />
+  <path d="M 561 142 V 137 C 561 134 571 134 571 137 V 142" fill="none" stroke="#2563EB" stroke-width="2.2" />
+  <circle cx="566" cy="149" r="1.8" fill="#2563EB" />
+  <text x="598" y="140" font-family="system-ui, -apple-system, 'Noto Sans Devanagari', sans-serif" font-size="14" font-weight="700" fill="#142B4A">
+    २. व्यक्तिगत गोपनीयता
+  </text>
+  <text x="598" y="157" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="600" fill="#2563EB">
+    Personal Privacy
+  </text>
+  <text x="546" y="184" font-family="system-ui, -apple-system, 'Noto Sans Devanagari', sans-serif" font-size="12" fill="#334155">
+    पासवर्ड, फोन नम्बर र निजी
+  </text>
+  <text x="546" y="203" font-family="system-ui, -apple-system, 'Noto Sans Devanagari', sans-serif" font-size="12" fill="#334155">
+    विवरण च्याटमा नराख्ने।
+  </text>
+
+  <!-- Card 3 (Bottom Left): Human Thinking -->
+  <rect x="40" y="396" width="230" height="122" rx="16" fill="#FFFFFF" stroke="#D97706" stroke-width="1.8" filter="url(#cardShadowBasic)" />
+  <rect x="56" y="412" width="40" height="40" rx="10" fill="#FFFBEB" stroke="#D97706" stroke-width="1.2" />
+  <!-- Lightbulb / Thinking Icon -->
+  <path d="M 76 421 C 70 421 67 425 67 430 C 67 433 69 435 71 437 V 440 H 81 V 437 C 83 435 85 433 85 430 C 85 425 82 421 76 421 Z" fill="none" stroke="#D97706" stroke-width="2.1" stroke-linejoin="round" />
+  <line x1="72" y1="444" x2="80" y2="444" stroke="#D97706" stroke-width="2.2" stroke-linecap="round" />
+  <text x="108" y="428" font-family="system-ui, -apple-system, 'Noto Sans Devanagari', sans-serif" font-size="14" font-weight="700" fill="#142B4A">
+    ३. मानवीय सोच र विवेक
+  </text>
+  <text x="108" y="445" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="600" fill="#D97706">
+    Human Thinking
+  </text>
+  <text x="56" y="472" font-family="system-ui, -apple-system, 'Noto Sans Devanagari', sans-serif" font-size="12" fill="#334155">
+    हुबहु नक्कल नगरी आफ्नै
+  </text>
+  <text x="56" y="491" font-family="system-ui, -apple-system, 'Noto Sans Devanagari', sans-serif" font-size="12" fill="#334155">
+    विवेक र मौलिक शब्द थप्ने।
+  </text>
+
+  <!-- Card 4 (Bottom Right): Responsible AI Use -->
+  <rect x="530" y="396" width="230" height="122" rx="16" fill="#FFFFFF" stroke="#15803D" stroke-width="1.8" filter="url(#cardShadowBasic)" />
+  <rect x="546" y="412" width="40" height="40" rx="10" fill="#F0FDF4" stroke="#15803D" stroke-width="1.2" />
+  <!-- Shield Check Icon -->
+  <path d="M 566 420 L 577 424 V 433 C 577 440 572 444 566 446 C 560 444 555 440 555 433 V 424 Z" fill="none" stroke="#15803D" stroke-width="2.1" />
+  <path d="M 561 433 L 564.5 436.5 L 571.5 429.5" fill="none" stroke="#15803D" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="598" y="428" font-family="system-ui, -apple-system, 'Noto Sans Devanagari', sans-serif" font-size="14" font-weight="700" fill="#142B4A">
+    ४. जिम्मेवार AI प्रयोग
+  </text>
+  <text x="598" y="445" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="600" fill="#15803D">
+    Responsible AI Use
+  </text>
+  <text x="546" y="472" font-family="system-ui, -apple-system, 'Noto Sans Devanagari', sans-serif" font-size="12" fill="#334155">
+    स्रोत उल्लेख र नैतिक नियम
+  </text>
+  <text x="546" y="491" font-family="system-ui, -apple-system, 'Noto Sans Devanagari', sans-serif" font-size="12" fill="#334155">
+    पालना गरी सिकाइमा सघाउने।
+  </text>
+</svg>
