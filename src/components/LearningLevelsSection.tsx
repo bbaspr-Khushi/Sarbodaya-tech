@@ -75,6 +75,8 @@ export function LearningLevelsSection({ onSelectLevel }: LearningLevelsSectionPr
                       src={REDESIGN_ASSETS.levelCardImage[level.id]}
                       alt={level.imageAlt}
                       fallbackTitle={level.englishTitle}
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                     />
                   </div>

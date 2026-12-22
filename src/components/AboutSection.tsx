@@ -11,6 +11,8 @@ export function AboutSection() {
                 src="/src/assets/images/about_practical_ai_1797523234458.jpg"
                 alt="नोटबुक र डिजिटल ट्याब्लेटमार्फत व्यावहारिक AI सिकाइको वातावरण"
                 fallbackTitle="Ai Sikau — सरल र व्यावहारिक दृष्टिकोण"
+                loading="lazy"
+                decoding="async"
                 className="w-full h-full lg:min-h-[260px] object-cover"
               />
             </div>

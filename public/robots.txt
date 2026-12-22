@@ -1,0 +1,33 @@
+# Robots.txt for Sarbodaya Tech – Ai Sikau
+# Official production domain: https://www.sarbodaya.com.np/
+# Note: Hash-fragment app views (#dashboard, #quiz, #practice, #workshop, #verify)
+# are not sent to servers; they are protected client-side with <meta name="robots" content="noindex, nofollow">.
+
+# Standard Search Crawlers
+User-agent: Googlebot
+Allow: /
+Disallow: /__/
+Disallow: /api/
+
+User-agent: Bingbot
+Allow: /
+Disallow: /__/
+Disallow: /api/
+
+# OpenAI Search Discovery (ChatGPT Search) — ALLOWED
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /__/
+Disallow: /api/
+
+# OpenAI Model Training Crawler — DISALLOWED (kept separate from OAI-SearchBot)
+User-agent: GPTBot
+Disallow: /
+
+# Default Policy for Other Crawlers
+User-agent: *
+Allow: /
+Disallow: /__/
+Disallow: /api/
+
+Sitemap: https://www.sarbodaya.com.np/sitemap.xml

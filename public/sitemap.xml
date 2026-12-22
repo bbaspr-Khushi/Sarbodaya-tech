@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <!--
+    Only genuine, publicly accessible canonical URLs are listed.
+    Hash-based routes (#about, #courses, #contact, #dashboard, #quiz, #verify, etc.)
+    are intentionally excluded because search engines do not treat fragments as
+    independent canonical pages and private workspaces must not be indexed.
+  -->
+  <url>
+    <loc>https://www.sarbodaya.com.np/</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+</urlset>

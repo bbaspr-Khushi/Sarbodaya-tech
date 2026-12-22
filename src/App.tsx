@@ -27,6 +27,8 @@ import { WorkshopMVP } from './components/WorkshopMVP';
 import { AILessonPlanner } from './components/AILessonPlanner';
 import { CertificateVerificationView } from './components/CertificateVerificationView';
 import { buildCertificateVerificationHash } from './lib/exam/workshopFirestore';
+import { FaqSection } from './components/FaqSection';
+import { syncDocumentSeo } from './lib/seo';
 
 function parseLevelId(raw?: string): LevelId | null {
   if (raw === 'basic' || raw === 'intermediate' || raw === 'advanced') {
@@ -109,6 +111,7 @@ function isKnownHomeHash(hash: string): boolean {
     hash === '#about' ||
     hash === '#courses' ||
     hash === '#levels' ||
+    hash === '#faq' ||
     hash === '#contact'
   );
 }
@@ -221,6 +224,11 @@ function HomePageContent() {
     typeof window !== 'undefined' ? window.location.hash : ''
   );
   const isVerifiedUser = Boolean(user && user.emailVerified);
+
+  // Sync document title, description, robots directive, and canonical metadata per view
+  useEffect(() => {
+    syncDocumentSeo(viewMode);
+  }, [viewMode]);
 
   // Open dashboard automatically when a user completes Google Sign-In from home view
   useEffect(() => {
@@ -541,7 +549,7 @@ function HomePageContent() {
         onNavigateAiPlanner={navigateToAiPlanner}
       />
 
-      <NetworkStatusBar onlineState={onlineState} pwaState={pwaState} />
+      <NetworkStatusBar onlineState={onlineState} pwaState={pwaState} hasBottomNav={showBottomNav} />
 
       <main className="flex-1">
         {viewMode === 'unavailable' ? (
@@ -692,6 +700,15 @@ function HomePageContent() {
             <WhyAiSikauSection
               onOpenCertificate={() => navigateToWorkshop()}
               onOpenVerify={() => navigateToVerify()}
+            />
+            <FaqSection
+              onExploreLevels={scrollToLevels}
+              onOpenVerify={() => navigateToVerify()}
+              onOpenContact={() => {
+                const el = document.getElementById('contact');
+                if (el) el.scrollIntoView({ behavior: 'smooth' });
+              }}
+              onOpenLegal={(type) => setLegalType(type)}
             />
             <CtaAndContactSection onExploreCourses={scrollToLevels} />
           </>

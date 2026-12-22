@@ -140,6 +140,9 @@ export function HeroSection({ onStartLearning, onSelectLevel }: HeroSectionProps
                 src={REDESIGN_ASSETS.heroCompanion}
                 alt="Ai Sikau को आधुनिक AI सिकाइ साथी र ज्ञान नेटवर्क"
                 fallbackTitle="Ai Sikau — Learn AI. Understand AI. Apply AI."
+                loading="eager"
+                decoding="sync"
+                fetchPriority="high"
                 className="w-full h-full sm:min-h-[340px] lg:min-h-[380px] object-cover"
               />
               <div

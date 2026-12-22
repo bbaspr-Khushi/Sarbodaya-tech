@@ -25,6 +25,7 @@ import {
   PlayCircle,
   RefreshCw,
   Save,
+  Share2,
   ShieldCheck,
   Video,
   X,
@@ -49,6 +50,8 @@ import { ActivityRunner } from './practice/ActivityRunner';
 import { SyncStatusIndicator } from './practice/SyncStatusIndicator';
 import { NetworkStatusBadge } from './pwa/NetworkStatusBar';
 import { ModuleApplyPanel } from './course/ModuleApplyPanel';
+import { LessonShareModal } from './course/LessonShareModal';
+import { buildLessonSharePayload } from '../lib/lessonShareCard';
 import {
   coursePlayerService,
   getModuleWatchAvailability,
@@ -216,6 +219,7 @@ export function CoursePlayer({
   const [biteCheckMap, setBiteCheckMap] = useState<BiteCheckMap>({});
   const [resumedNotice, setResumedNotice] = useState<string | null>(null);
   const [videoEmbedFailed, setVideoEmbedFailed] = useState(false);
+  const [shareModalOpen, setShareModalOpen] = useState(false);
 
   const [enrollBusy, setEnrollBusy] = useState(false);
   const [enrollFeedback, setEnrollFeedback] = useState<string | null>(null);
@@ -849,6 +853,34 @@ export function CoursePlayer({
   const moduleProgressPercent = currentModuleSummary.progressPercent;
   const completedStagesInModule = currentModuleSummary.completedStagesCount;
 
+  const lessonSharePayload = useMemo(
+    () =>
+      buildLessonSharePayload({
+        levelId: level.id,
+        levelLabel: level.englishTitle.split('–')[0].trim(),
+        moduleIndex: currentLesson.moduleIndex,
+        lessonIndexInModule: currentLesson.lessonIndexInModule,
+        lessonId: currentLesson.id,
+        lessonTitle: currentLesson.title,
+        moduleTitle: currentModule.title,
+        summary: enriched?.introduction?.nepaliText ?? currentModule.summary ?? currentModule.detail,
+        isModuleCompleted: currentModuleSummary.status === 'completed',
+      }),
+    [
+      level.id,
+      level.englishTitle,
+      currentLesson.moduleIndex,
+      currentLesson.lessonIndexInModule,
+      currentLesson.id,
+      currentLesson.title,
+      currentModule.title,
+      currentModule.summary,
+      currentModule.detail,
+      enriched?.introduction?.nepaliText,
+      currentModuleSummary.status,
+    ]
+  );
+
   const stageSubLabel = (stepId: MethodStepId): string => {
     const st = currentModuleSummary.stages[stepId];
     switch (stepId) {
@@ -1456,24 +1488,34 @@ export function CoursePlayer({
                   &ldquo;{currentModule.title}&rdquo; का Learn, Watch, Practice, Test र Apply सबै चरण पूरा भयो।
                 </p>
               </div>
-              {nextIncompleteModuleIndex !== null &&
-                nextIncompleteModuleIndex !== currentLesson.moduleIndex && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const nextModLesson = lessons.find(
-                        (item) => item.moduleIndex === nextIncompleteModuleIndex
-                      );
-                      if (nextModLesson) {
-                        selectLesson(nextModLesson.globalIndex, 'learn');
-                      }
-                    }}
-                    className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] text-xs sm:text-sm font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] rounded-xl whitespace-nowrap cursor-pointer shrink-0"
-                  >
-                    <span>अर्को मोड्युल सुरु गर्नुहोस्</span>
-                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                  </button>
-                )}
+              <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setShareModalOpen(true)}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] text-xs sm:text-sm font-semibold text-[#172033] bg-white hover:bg-[#F7F9FC] border border-[#15803D]/35 rounded-xl whitespace-nowrap cursor-pointer shrink-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#15803D]"
+                >
+                  <Share2 className="w-4 h-4 text-[#15803D]" aria-hidden="true" />
+                  <span>सेयर गर्नुहोस् (Share)</span>
+                </button>
+                {nextIncompleteModuleIndex !== null &&
+                  nextIncompleteModuleIndex !== currentLesson.moduleIndex && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const nextModLesson = lessons.find(
+                          (item) => item.moduleIndex === nextIncompleteModuleIndex
+                        );
+                        if (nextModLesson) {
+                          selectLesson(nextModLesson.globalIndex, 'learn');
+                        }
+                      }}
+                      className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] text-xs sm:text-sm font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] rounded-xl whitespace-nowrap cursor-pointer shrink-0"
+                    >
+                      <span>अर्को मोड्युल सुरु गर्नुहोस्</span>
+                      <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                    </button>
+                  )}
+              </div>
             </div>
           )}
 
@@ -3028,20 +3070,30 @@ export function CoursePlayer({
                   <ArrowLeft className="w-4 h-4 text-[#2563EB]" aria-hidden="true" />
                   <span>अघिल्लो चरण: Test (परीक्षण गर्नुहोस्)</span>
                 </button>
-                {hasNext ? (
+                <div className="flex flex-wrap items-center justify-end gap-2.5">
                   <button
                     type="button"
-                    onClick={() => selectLesson(selectedLessonIndex + 1, 'learn')}
-                    className="inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[44px] text-xs sm:text-sm font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] rounded-xl transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
+                    onClick={() => setShareModalOpen(true)}
+                    className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] text-xs sm:text-sm font-semibold text-[#172033] bg-[#F7F9FC] hover:bg-[#EFF6FF] border border-[#E5EAF2] rounded-xl transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
                   >
-                    <span>अर्को पाठ सुरु गर्नुहोस्</span>
-                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                    <Share2 className="w-4 h-4 text-[#2563EB]" aria-hidden="true" />
+                    <span>पाठ सेयर गर्नुहोस्</span>
                   </button>
-                ) : (
-                  <span className="text-xs font-semibold text-[#15803D] text-center sm:text-right">
-                    यो तहको अन्तिम पाठको Apply चरण
-                  </span>
-                )}
+                  {hasNext ? (
+                    <button
+                      type="button"
+                      onClick={() => selectLesson(selectedLessonIndex + 1, 'learn')}
+                      className="inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[44px] text-xs sm:text-sm font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] rounded-xl transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
+                    >
+                      <span>अर्को पाठ सुरु गर्नुहोस्</span>
+                      <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                    </button>
+                  ) : (
+                    <span className="text-xs font-semibold text-[#15803D] text-center sm:text-right px-1">
+                      यो तहको अन्तिम पाठको Apply चरण
+                    </span>
+                  )}
+                </div>
               </div>
             </div>
             )}
@@ -3059,9 +3111,20 @@ export function CoursePlayer({
               <span>अघिल्लो पाठ (Previous)</span>
             </button>
 
-            <span className="text-xs font-medium text-[#64748B] text-center tabular-nums">
-              पाठ {selectedLessonIndex + 1} / {lessons.length}
-            </span>
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <span className="text-xs font-medium text-[#64748B] text-center tabular-nums">
+                पाठ {selectedLessonIndex + 1} / {lessons.length}
+              </span>
+              <button
+                type="button"
+                onClick={() => setShareModalOpen(true)}
+                aria-label="यो पाठ सोसल मिडियामा सेयर गर्नुहोस्"
+                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 min-h-[40px] text-xs font-semibold text-[#2563EB] bg-[#EFF6FF] hover:bg-[#DBEAFE] border border-[#BFDBFE] rounded-xl transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+              >
+                <Share2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>Share Lesson</span>
+              </button>
+            </div>
 
             <button
               type="button"
@@ -3077,6 +3140,12 @@ export function CoursePlayer({
           </div>
         </div>
       </div>
+
+      <LessonShareModal
+        isOpen={shareModalOpen}
+        payload={lessonSharePayload}
+        onClose={() => setShareModalOpen(false)}
+      />
     </section>
   );
 }
