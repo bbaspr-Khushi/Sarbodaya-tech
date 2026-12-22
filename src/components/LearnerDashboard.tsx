@@ -17,18 +17,19 @@ import {
   RefreshCw,
   Save,
   Share2,
+  ShieldCheck,
   User as UserIcon,
 } from 'lucide-react';
 import {
   AUDIENCE_GROUPS,
   BLUEPRINT_LIMITS,
-  COURSE_LEVELS,
   LearnerGroupId,
   LevelId,
   MethodStepId,
   TrainingMode,
 } from '../data/platformContent';
 import { useAuth } from '../contexts/AuthContext';
+import { useCmsContent } from '../contexts/CmsContentContext';
 import { Timestamp } from 'firebase/firestore';
 import { SyncStatusIndicator } from './practice/SyncStatusIndicator';
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
@@ -55,6 +56,7 @@ interface LearnerDashboardProps {
   onOpenCoursePlayer: (levelId: LevelId, lessonId?: string, stageId?: MethodStepId) => void;
   onOpenPractice: (levelId: LevelId) => void;
   onNavigateHome: (sectionId?: 'home' | 'courses' | 'levels' | 'contact') => void;
+  onOpenAdminCms?: () => void;
 }
 
 const TRAINING_MODE_LABELS: Record<TrainingMode, string> = {
@@ -110,7 +112,9 @@ export function LearnerDashboard({
   onOpenCoursePlayer,
   onOpenPractice,
   onNavigateHome,
+  onOpenAdminCms,
 }: LearnerDashboardProps) {
+  const { isAdmin, levels } = useCmsContent();
   const {
     profileLoading,
     profileError,
@@ -284,7 +288,7 @@ export function LearnerDashboard({
   const spotlightLevelId: LevelId =
     isVerifiedSignedIn && profile?.activeLevel ? profile.activeLevel : continueTarget.levelId;
   const spotlightLevelObj =
-    COURSE_LEVELS.find((l) => l.id === spotlightLevelId) ?? COURSE_LEVELS[0];
+    levels.find((l) => l.id === spotlightLevelId) ?? levels[0];
   const spotlightLevelSummary = platformSummary.levels[spotlightLevelObj.id];
   const spotlightContinueTarget = resolveLevelContinueTarget({
     levelSummary: spotlightLevelSummary,
@@ -433,6 +437,16 @@ export function LearnerDashboard({
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 shrink-0">
+          {isAdmin && onOpenAdminCms && (
+            <button
+              type="button"
+              onClick={onOpenAdminCms}
+              className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] text-sm font-semibold text-white bg-[#0284C7] hover:bg-[#0369A1] rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0EA5E9]"
+            >
+              <ShieldCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>Admin CMS</span>
+            </button>
+          )}
           <button
             type="button"
             onClick={() => onNavigateHome('courses')}
@@ -962,7 +976,7 @@ export function LearnerDashboard({
                 </div>
 
                 <div className="divide-y divide-[#E5EAF2]">
-                  {COURSE_LEVELS.map((level) => {
+                  {levels.map((level) => {
                     const lvlSummary = platformSummary.levels[level.id];
                     const lvlTarget = resolveLevelContinueTarget({
                       levelSummary: lvlSummary,
@@ -1083,7 +1097,7 @@ export function LearnerDashboard({
               )}
 
               <div className="space-y-6">
-                {COURSE_LEVELS.map((level) => {
+                {levels.map((level) => {
                   const enrollment = enrollments[level.id];
                   const lvlSummary = platformSummary.levels[level.id];
                   const lvlTarget = resolveLevelContinueTarget({
@@ -1301,7 +1315,7 @@ export function LearnerDashboard({
               <div className="rounded-2xl bg-white border border-[#E5EAF2] shadow-xs p-6 sm:p-8 space-y-6">
                 {/* Level Selector Tabs */}
                 <div className="flex flex-wrap items-center gap-2">
-                  {COURSE_LEVELS.map((level) => {
+                  {levels.map((level) => {
                     const selected = notesLevel === level.id;
                     const existingNote = (enrollments[level.id]?.savedNotes ?? '').trim();
                     return (
@@ -1327,7 +1341,7 @@ export function LearnerDashboard({
                       htmlFor="dashboard-study-notes"
                       className="text-sm font-semibold text-[#172033]"
                     >
-                      {COURSE_LEVELS.find((l) => l.id === notesLevel)?.englishTitle} — अध्ययन नोट
+                      {levels.find((l) => l.id === notesLevel)?.englishTitle} — अध्ययन नोट
                     </label>
                     <span className="text-xs text-[#64748B] tabular-nums">
                       {draftNotes.length}/{BLUEPRINT_LIMITS.SAVED_NOTES_MAX} अक्षर
@@ -1391,7 +1405,7 @@ export function LearnerDashboard({
                     तहअनुसार सुरक्षित नोटहरू
                   </h3>
                   <div className="divide-y divide-[#E5EAF2]">
-                    {COURSE_LEVELS.map((level) => {
+                    {levels.map((level) => {
                       const saved = (enrollments[level.id]?.savedNotes ?? '').trim();
                       return (
                         <div
@@ -1493,7 +1507,7 @@ export function LearnerDashboard({
               ) : (
                 <div className="rounded-2xl bg-white border border-[#E5EAF2] shadow-xs divide-y divide-[#E5EAF2]">
                   {inquiries.map((inq) => {
-                    const levelObj = COURSE_LEVELS.find((l) => l.id === inq.interestedLevel);
+                    const levelObj = levels.find((l) => l.id === inq.interestedLevel);
                     const groupObj = AUDIENCE_GROUPS.find((g) => g.id === inq.audienceRole);
                     return (
                       <article key={inq.id} className="p-6 space-y-3">
@@ -1606,7 +1620,7 @@ export function LearnerDashboard({
                       }
                       className="w-full px-3.5 py-2.5 min-h-[44px] text-base sm:text-sm rounded-xl bg-[#F7F9FC] border border-[#E5EAF2] text-[#172033] focus:outline-none focus:border-[#2563EB] focus-visible:ring-2 focus-visible:ring-[#2563EB] focus:bg-white disabled:opacity-60"
                     >
-                      {COURSE_LEVELS.map((lvl) => (
+                      {levels.map((lvl) => (
                         <option key={lvl.id} value={lvl.id}>
                           {lvl.englishTitle}
                         </option>

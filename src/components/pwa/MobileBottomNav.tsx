@@ -12,7 +12,8 @@ export type MobileNavView =
   | 'unavailable'
   | 'workshop'
   | 'ai_planner'
-  | 'verify';
+  | 'verify'
+  | 'admin';
 
 interface MobileBottomNavProps {
   activeView: MobileNavView;

@@ -13,11 +13,11 @@ import {
   Rocket,
 } from 'lucide-react';
 import {
-  COURSE_LEVELS,
   LEARNING_METHOD_STEPS,
   LevelId,
   MethodStepId,
 } from '../data/platformContent';
+import { useCmsContent } from '../contexts/CmsContentContext';
 import { REDESIGN_ASSETS } from '../lib/visualAssets';
 import { NeuralNetworkCanvas } from './NeuralNetworkCanvas';
 import { ResilientImage } from './ResilientImage';
@@ -36,10 +36,12 @@ const HERO_STEP_ICONS: Record<MethodStepId, typeof BookOpenCheck> = {
 };
 
 export function HeroSection({ onStartLearning, onSelectLevel }: HeroSectionProps) {
+  const { levels, siteSettings } = useCmsContent();
   const [heroStepIndex, setHeroStepIndex] = useState(0);
   const totalSteps = LEARNING_METHOD_STEPS.length;
   const activeStep = LEARNING_METHOD_STEPS[heroStepIndex] ?? LEARNING_METHOD_STEPS[0];
   const ActiveStepIcon = HERO_STEP_ICONS[activeStep.id];
+  const heroVisualUrl = siteSettings.heroImageUrl?.trim() || REDESIGN_ASSETS.heroCompanion;
 
   const handlePrevStep = () => {
     setHeroStepIndex((prev) => (prev === 0 ? totalSteps - 1 : prev - 1));
@@ -86,22 +88,19 @@ export function HeroSection({ onStartLearning, onSelectLevel }: HeroSectionProps
           {/* Left Content Column */}
           <div className="lg:col-span-6 flex flex-col justify-center space-y-4 sm:space-y-6">
             <p className="text-xs sm:text-sm font-medium text-[#7DD3FC] tracking-wide">
-              Sarbodaya Tech · Ai Sikau Learning Platform
+              {siteSettings.heroTagline}
             </p>
 
             <h1 className="font-display text-[2rem] sm:text-5xl lg:text-[3.5rem] font-extrabold tracking-tight text-white leading-[1.12]">
-              Learn AI. Understand AI.{' '}
-              <span className="bg-gradient-to-r from-[#38BDF8] via-[#60A5FA] to-[#A78BFA] bg-clip-text text-transparent">
-                Apply AI.
-              </span>
+              {siteSettings.heroHeadline}
             </h1>
 
             <div className="space-y-1.5 sm:space-y-2.5 max-w-xl">
               <p className="font-display text-base sm:text-xl font-medium text-slate-200 tracking-wide">
-                Build AI Skills. Transform Learning. Create the Future.
+                {siteSettings.heroSubheadline}
               </p>
               <p className="text-sm sm:text-lg font-medium text-[#BAE6FD] leading-relaxed">
-                AI सिकौँ, बुझौँ र प्रयोग गरौँ — कृत्रिम बुद्धिमत्तालाई बुझौँ, दैनिक जीवनमा प्रयोग गरौँ र भविष्यका अवसरका लागि तयार बनौँ।
+                {siteSettings.heroNepaliLead}
               </p>
             </div>
 
@@ -137,7 +136,7 @@ export function HeroSection({ onStartLearning, onSelectLevel }: HeroSectionProps
           <div className="lg:col-span-6 flex items-center justify-center">
             <div className="relative w-full aspect-[16/10] sm:aspect-auto overflow-hidden rounded-2xl border border-white/15 bg-[#080E1C]/60 shadow-2xl shadow-[#0EA5E9]/15 backdrop-blur-xs">
               <ResilientImage
-                src={REDESIGN_ASSETS.heroCompanion}
+                src={heroVisualUrl}
                 alt="Ai Sikau को आधुनिक AI सिकाइ साथी र ज्ञान नेटवर्क"
                 fallbackTitle="Ai Sikau — Learn AI. Understand AI. Apply AI."
                 loading="eager"
@@ -257,7 +256,7 @@ export function HeroSection({ onStartLearning, onSelectLevel }: HeroSectionProps
 
         {/* 3-Level Quick Access: Hairline-grouped rows on mobile, 3-column glass cards on tablet/desktop */}
         <div className="mt-4 sm:mt-6 rounded-2xl border border-white/12 bg-white/[0.05] divide-y divide-white/10 md:rounded-none md:border-0 md:bg-transparent md:divide-y-0 md:grid md:grid-cols-3 md:gap-4 overflow-hidden">
-          {COURSE_LEVELS.map((level) => {
+          {levels.map((level) => {
             const accentText =
               level.id === 'basic'
                 ? 'text-[#7DD3FC]'

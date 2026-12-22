@@ -339,6 +339,449 @@
         "status",
         "issuedAt"
       ]
+    },
+    "CmsSiteSettings": {
+      "title": "CmsSiteSettings",
+      "description": "Admin-managed public site branding, homepage hero/about/CTA copy, announcement banner, contact info, and feature flags.",
+      "type": "object",
+      "properties": {
+        "settingId": {
+          "type": "string",
+          "description": "Fixed document identifier ('main').",
+          "enum": ["main"]
+        },
+        "announcementEnabled": {
+          "type": "boolean",
+          "description": "Whether the platform announcement bar is visible."
+        },
+        "announcementBanner": {
+          "type": "string",
+          "description": "Public announcement banner message.",
+          "maxLength": 300
+        },
+        "heroTagline": {
+          "type": "string",
+          "description": "Hero eyebrow tagline.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "heroHeadline": {
+          "type": "string",
+          "description": "Hero main heading.",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "heroSubheadline": {
+          "type": "string",
+          "description": "Hero secondary English subtitle.",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "heroNepaliLead": {
+          "type": "string",
+          "description": "Hero Nepali lead paragraph.",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "heroImageUrl": {
+          "type": "string",
+          "description": "Optional HTTPS override URL for hero companion visual.",
+          "maxLength": 500
+        },
+        "aboutHeading": {
+          "type": "string",
+          "description": "About section heading.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "aboutPrimaryText": {
+          "type": "string",
+          "description": "About section primary paragraph.",
+          "minLength": 1,
+          "maxLength": 800
+        },
+        "aboutSecondaryText": {
+          "type": "string",
+          "description": "About section secondary paragraph.",
+          "minLength": 1,
+          "maxLength": 800
+        },
+        "ctaHeading": {
+          "type": "string",
+          "description": "CTA banner heading.",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "ctaDescription": {
+          "type": "string",
+          "description": "CTA banner description.",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "contactEmail": {
+          "type": "string",
+          "description": "Public contact email displayed in contact section.",
+          "minLength": 5,
+          "maxLength": 120
+        },
+        "trainingLocationNote": {
+          "type": "string",
+          "description": "Training format and location description.",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "footerTagline": {
+          "type": "string",
+          "description": "Footer brand tagline.",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "aiPlannerEnabled": {
+          "type": "boolean",
+          "description": "Feature flag for the AI Lesson Planner tool."
+        },
+        "certificatePortalEnabled": {
+          "type": "boolean",
+          "description": "Feature flag for the Certificate Portal visibility."
+        },
+        "updatedBy": {
+          "type": "string",
+          "description": "UID of the verified admin who last saved settings.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last update."
+        }
+      },
+      "required": [
+        "settingId",
+        "announcementEnabled",
+        "announcementBanner",
+        "heroTagline",
+        "heroHeadline",
+        "heroSubheadline",
+        "heroNepaliLead",
+        "aboutHeading",
+        "aboutPrimaryText",
+        "aboutSecondaryText",
+        "ctaHeading",
+        "ctaDescription",
+        "contactEmail",
+        "trainingLocationNote",
+        "footerTagline",
+        "aiPlannerEnabled",
+        "certificatePortalEnabled",
+        "updatedBy",
+        "updatedAt"
+      ]
+    },
+    "CmsCourseLevel": {
+      "title": "CmsCourseLevel",
+      "description": "Admin-managed override metadata for a course learning level (basic, intermediate, or advanced).",
+      "type": "object",
+      "properties": {
+        "levelId": {
+          "type": "string",
+          "description": "Course level identifier.",
+          "enum": ["basic", "intermediate", "advanced"]
+        },
+        "code": {
+          "type": "string",
+          "description": "Display level code.",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "nepaliTitle": {
+          "type": "string",
+          "description": "Nepali level title.",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "englishTitle": {
+          "type": "string",
+          "description": "English level title.",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "audienceNote": {
+          "type": "string",
+          "description": "Optional target audience highlight.",
+          "maxLength": 240
+        },
+        "shortDescription": {
+          "type": "string",
+          "description": "Card short description.",
+          "minLength": 2,
+          "maxLength": 500
+        },
+        "detailedSummary": {
+          "type": "string",
+          "description": "Detailed level summary.",
+          "minLength": 2,
+          "maxLength": 1000
+        },
+        "formatLabel": {
+          "type": "string",
+          "description": "Course format subtitle.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "practicalOutcome": {
+          "type": "string",
+          "description": "Expected practical learning outcome.",
+          "minLength": 2,
+          "maxLength": 500
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "Optional HTTPS override URL for level cover image.",
+          "maxLength": 500
+        },
+        "isPublished": {
+          "type": "boolean",
+          "description": "Whether this level override is publicly active."
+        },
+        "updatedBy": {
+          "type": "string",
+          "description": "UID of the verified admin who saved this override.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last update."
+        }
+      },
+      "required": [
+        "levelId",
+        "code",
+        "nepaliTitle",
+        "englishTitle",
+        "shortDescription",
+        "detailedSummary",
+        "formatLabel",
+        "practicalOutcome",
+        "isPublished",
+        "updatedBy",
+        "updatedAt"
+      ]
+    },
+    "CmsModule": {
+      "title": "CmsModule",
+      "description": "Admin-managed override or addition for a course module including video URL, topics, and external resources.",
+      "type": "object",
+      "properties": {
+        "moduleDocId": {
+          "type": "string",
+          "description": "Document ID matching '{levelId}-m{moduleIndex}'.",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "levelId": {
+          "type": "string",
+          "description": "Parent course level identifier.",
+          "enum": ["basic", "intermediate", "advanced"]
+        },
+        "moduleIndex": {
+          "type": "integer",
+          "description": "Zero-based order index of the module within the level (0..19)."
+        },
+        "title": {
+          "type": "string",
+          "description": "Module title.",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "detail": {
+          "type": "string",
+          "description": "Module short detail description.",
+          "minLength": 2,
+          "maxLength": 500
+        },
+        "summary": {
+          "type": "string",
+          "description": "Optional extended module summary.",
+          "maxLength": 800
+        },
+        "activityNote": {
+          "type": "string",
+          "description": "Optional practical activity guidance note.",
+          "maxLength": 400
+        },
+        "videoUrl": {
+          "type": "string",
+          "description": "Optional HTTPS YouTube, Vimeo, or direct video URL.",
+          "maxLength": 500
+        },
+        "topics": {
+          "type": "array",
+          "description": "Bounded list of up to 15 lesson topic titles."
+        },
+        "objectives": {
+          "type": "array",
+          "description": "Bounded list of up to 15 learning objectives."
+        },
+        "examples": {
+          "type": "array",
+          "description": "Bounded list of up to 15 real-world examples."
+        },
+        "resources": {
+          "type": "array",
+          "description": "Bounded list of up to 6 external HTTPS resource objects."
+        },
+        "isPublished": {
+          "type": "boolean",
+          "description": "Whether this module override is active for learners."
+        },
+        "updatedBy": {
+          "type": "string",
+          "description": "UID of the verified admin who saved this module.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last update."
+        }
+      },
+      "required": [
+        "moduleDocId",
+        "levelId",
+        "moduleIndex",
+        "title",
+        "detail",
+        "topics",
+        "objectives",
+        "examples",
+        "resources",
+        "isPublished",
+        "updatedBy",
+        "updatedAt"
+      ]
+    },
+    "CmsLesson": {
+      "title": "CmsLesson",
+      "description": "Admin-managed override for enriched lesson content, lesson video URL, notes, objectives, and practical tasks.",
+      "type": "object",
+      "properties": {
+        "lessonId": {
+          "type": "string",
+          "description": "Lesson identifier matching '{levelId}-m{moduleIndex}-l{lessonIndex}'.",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "levelId": {
+          "type": "string",
+          "description": "Parent course level identifier.",
+          "enum": ["basic", "intermediate", "advanced"]
+        },
+        "moduleIndex": {
+          "type": "integer",
+          "description": "Zero-based module index (0..19)."
+        },
+        "title": {
+          "type": "string",
+          "description": "Lesson title.",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "videoUrl": {
+          "type": "string",
+          "description": "Optional lesson-specific HTTPS YouTube, Vimeo, or direct video URL.",
+          "maxLength": 500
+        },
+        "illustrationUrl": {
+          "type": "string",
+          "description": "Optional HTTPS override URL for lesson illustration.",
+          "maxLength": 500
+        },
+        "illustrationCaption": {
+          "type": "string",
+          "description": "Optional illustration caption.",
+          "maxLength": 300
+        },
+        "introNepaliText": {
+          "type": "string",
+          "description": "Lesson overview Nepali text.",
+          "maxLength": 1500
+        },
+        "introImportance": {
+          "type": "string",
+          "description": "Why this lesson matters.",
+          "maxLength": 800
+        },
+        "introRealWorldContext": {
+          "type": "string",
+          "description": "Real-world context explanation.",
+          "maxLength": 800
+        },
+        "introOpeningScenario": {
+          "type": "string",
+          "description": "Opening scenario story.",
+          "maxLength": 800
+        },
+        "objectives": {
+          "type": "array",
+          "description": "Bounded list of up to 15 lesson objectives."
+        },
+        "detailedNotesMarkdown": {
+          "type": "string",
+          "description": "Detailed lesson markdown notes.",
+          "maxLength": 15000
+        },
+        "applyTitle": {
+          "type": "string",
+          "description": "Practical apply task title.",
+          "maxLength": 200
+        },
+        "applyInstructions": {
+          "type": "string",
+          "description": "Practical apply task instructions.",
+          "maxLength": 1500
+        },
+        "nextActivity": {
+          "type": "string",
+          "description": "Further learning next activity pointer.",
+          "maxLength": 300
+        },
+        "isPublished": {
+          "type": "boolean",
+          "description": "Whether this lesson override is active for learners."
+        },
+        "updatedBy": {
+          "type": "string",
+          "description": "UID of the verified admin who saved this lesson.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last update."
+        }
+      },
+      "required": [
+        "lessonId",
+        "levelId",
+        "moduleIndex",
+        "title",
+        "objectives",
+        "detailedNotesMarkdown",
+        "isPublished",
+        "updatedBy",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -369,6 +812,22 @@
     "/certificateVerifications/{certificateId}": {
       "schema": { "$ref": "#/entities/PublicCertificateVerification" },
       "description": "PII-free, mark-free public single-ID certificate verification projection without collection listing."
+    },
+    "/cmsSiteSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/CmsSiteSettings" },
+      "description": "Publicly readable, admin-managed site branding, hero/about/CTA copy, announcement banner, and feature flags."
+    },
+    "/cmsCourseLevels/{levelId}": {
+      "schema": { "$ref": "#/entities/CmsCourseLevel" },
+      "description": "Publicly readable, admin-managed course level metadata overrides."
+    },
+    "/cmsModules/{moduleDocId}": {
+      "schema": { "$ref": "#/entities/CmsModule" },
+      "description": "Publicly readable (when published), admin-managed module content, video URLs, topics, and resource links."
+    },
+    "/cmsLessons/{lessonId}": {
+      "schema": { "$ref": "#/entities/CmsLesson" },
+      "description": "Publicly readable (when published), admin-managed lesson content, videos, notes, and apply tasks."
     }
   }
 }

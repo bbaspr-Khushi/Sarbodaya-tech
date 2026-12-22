@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -82,6 +82,7 @@ import {
   buildCertificateSharePayload,
   LessonSharePayload,
 } from '../lib/lessonShareCard';
+import { QuestionAnswerReviewList } from './exam/QuestionAnswerReviewList';
 
 export interface WorkshopParticipantSessionState {
   uid: string;
@@ -103,6 +104,7 @@ interface WorkshopMVPProps {
   onOpenQuiz: (levelId: LevelId, returnFromAssessmentLevel?: LevelId) => void;
   onOpenVerify: (certificateId?: string) => void;
   onExamActiveChange?: (active: boolean) => void;
+  onOpenAdminCms?: () => void;
 }
 
 const LEVEL_ORDER: LevelId[] = ['basic', 'intermediate', 'advanced'];
@@ -158,6 +160,7 @@ export function WorkshopMVP({
   onOpenQuiz,
   onOpenVerify,
   onExamActiveChange,
+  onOpenAdminCms,
 }: WorkshopMVPProps) {
   const { user, profile, enrollments, signInWithGoogle, signOutUser, authBusy } = useAuth();
   const isVerifiedUser = Boolean(user && user.emailVerified);
@@ -173,6 +176,7 @@ export function WorkshopMVP({
     (level: LevelId) => {
       setSelectedLevel(level);
       onSelectedLevelChange?.(level);
+      setPortalReviewLevel(level);
       setExamStarted(false);
       setConfirmSubmitOpen(false);
       setExamError(null);
@@ -338,7 +342,7 @@ export function WorkshopMVP({
     setCloudNotice(null);
     setCloudSyncSuccessNotice(null);
     const [adminRes, historyRes] = await Promise.all([
-      checkUserAdminStatus(user.uid),
+      checkUserAdminStatus(user.uid, user.email, user.emailVerified),
       loadLearnerExamRecords(user.uid).catch((err) => ({ error: err })),
     ]);
 
@@ -458,6 +462,9 @@ export function WorkshopMVP({
   } | null>(null);
   const [saveAttemptWarning, setSaveAttemptWarning] = useState<string | null>(null);
   const [showAnswerReview, setShowAnswerReview] = useState(false);
+  const [portalReviewOpen, setPortalReviewOpen] = useState(false);
+  const [portalReviewLevel, setPortalReviewLevel] = useState<LevelId>(initialLevel);
+  const [expandedHistoryAttemptId, setExpandedHistoryAttemptId] = useState<string | null>(null);
   const [copiedLink, setCopiedLink] = useState(false);
   const [isDownloadingCert, setIsDownloadingCert] = useState(false);
   const [downloadNotice, setDownloadNotice] = useState<string | null>(null);
@@ -688,6 +695,8 @@ export function WorkshopMVP({
     setLatestResult(null);
     setSaveAttemptWarning(null);
     setShowAnswerReview(false);
+    setPortalReviewOpen(false);
+    setExpandedHistoryAttemptId(null);
     setAnswers({});
 
     // Start directly from the new level questions when advancing from previous level
@@ -917,6 +926,17 @@ export function WorkshopMVP({
     }
   };
 
+  const handleOpenPortalQuestionReview = (levelToOpen: LevelId = selectedLevel) => {
+    setPortalReviewLevel(levelToOpen);
+    setPortalReviewOpen(true);
+    if (typeof document !== 'undefined') {
+      const el = document.getElementById('certificate-qa-review-section');
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+  };
+
   const handleOpenCertificateShare = (
     targetLevel: LevelId,
     cert?: WorkshopCertificateRecord | null
@@ -1109,7 +1129,17 @@ export function WorkshopMVP({
                       प्रत्येक तहका परीक्षा प्रयास, सर्वोत्कृष्ट नतिजा र निजी प्रमाणपत्र अभिलेख (नेपाल फोन नम्बर सहित) केवल अधिकृत प्रशिक्षकका लागि मात्र देखाइन्छ।
                     </p>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    {onOpenAdminCms && (
+                      <button
+                        type="button"
+                        onClick={onOpenAdminCms}
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold px-3.5 py-2 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white cursor-pointer shadow-xs"
+                      >
+                        <ShieldCheck className="w-4 h-4" aria-hidden="true" />
+                        <span>पूर्ण Admin CMS (Courses, Videos, Site)</span>
+                      </button>
+                    )}
                     <button
                       type="button"
                       onClick={() => void loadAdminData()}
@@ -2128,6 +2158,15 @@ export function WorkshopMVP({
 
                       <button
                         type="button"
+                        onClick={() => handleOpenPortalQuestionReview(selectedLevel)}
+                        className="inline-flex items-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#2563EB] bg-white hover:bg-[#EFF6FF] border border-[#2563EB]/35 rounded-xl cursor-pointer whitespace-nowrap"
+                      >
+                        <HelpCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+                        <span>प्रश्नोत्तर समीक्षा</span>
+                      </button>
+
+                      <button
+                        type="button"
                         onClick={() => handleStartAssessment(selectedLevel, true)}
                         className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-[#D97706] hover:bg-[#B45309] rounded-xl shadow-xs cursor-pointer whitespace-nowrap"
                       >
@@ -2518,67 +2557,13 @@ export function WorkshopMVP({
                           <h4 className="font-bold text-sm text-[#172033]">
                             सबै {latestResult.grade.totalQuestions} प्रश्नको उत्तर र व्याख्या समीक्षा
                           </h4>
-                          <div className="space-y-3 max-h-[520px] overflow-y-auto pr-1">
-                            {getQuestionsForCertificateLevel(latestResult.level).map((q, idx) => {
-                              const res = latestResult.grade.questionResults[idx];
-                              if (!res) return null;
-                              return (
-                                <div
-                                  key={q.id}
-                                  className={`p-4 rounded-xl border text-xs sm:text-sm space-y-2 bg-white ${
-                                    res.isCarriedOver || res.isCorrect
-                                      ? 'border-[#86EFAC]'
-                                      : 'border-[#FECACA]'
-                                  }`}
-                                >
-                                  <div className="flex items-center justify-between gap-2">
-                                    <span className="font-bold text-[#172033]">
-                                      प्रश्न {idx + 1} · {q.moduleTitle}
-                                    </span>
-                                    <span
-                                      className={`inline-flex items-center gap-1 font-bold ${
-                                        res.isCarriedOver || res.isCorrect
-                                          ? 'text-[#15803D]'
-                                          : 'text-[#B91C1C]'
-                                      }`}
-                                    >
-                                      {res.isCarriedOver ? (
-                                        <>
-                                          <CheckCircle2 className="w-4 h-4" /> अघिल्लो उत्तीर्ण (स्वतः मान्य)
-                                        </>
-                                      ) : res.isCorrect ? (
-                                        <>
-                                          <CheckCircle2 className="w-4 h-4" /> सही
-                                        </>
-                                      ) : (
-                                        <>
-                                          <XCircle className="w-4 h-4" /> गलत
-                                        </>
-                                      )}
-                                    </span>
-                                  </div>
-                                  <p className="font-semibold text-[#172033]">{q.prompt}</p>
-                                  {res.isCarriedOver ? (
-                                    <p className="text-xs text-[#166534] bg-[#F0FDF4] p-2.5 rounded-lg">
-                                      यो खण्ड पहिले नै उत्तीर्ण गरिसकिएकाले पुनः उत्तर दिनु परेन र अघिल्लो उत्तीर्ण अङ्क स्वतः गणना गरिएको छ।
-                                    </p>
-                                  ) : (
-                                    <>
-                                      <p className="text-xs text-[#475569]">
-                                        सही उत्तर:{' '}
-                                        <span className="font-semibold text-[#172033]">
-                                          {q.correctOptionIndices.map((i) => q.options[i]).join(' · ')}
-                                        </span>
-                                      </p>
-                                      <p className="text-xs text-[#334155] bg-[#F8FAFC] p-2.5 rounded-lg">
-                                        व्याख्या: {q.explanation}
-                                      </p>
-                                    </>
-                                  )}
-                                </div>
-                              );
-                            })}
-                          </div>
+                          <QuestionAnswerReviewList
+                            level={latestResult.level}
+                            questions={getQuestionsForCertificateLevel(latestResult.level)}
+                            questionResults={latestResult.grade.questionResults}
+                            introNote="तल हरेक प्रश्नका सबै विकल्पसहित तपाईँले छान्नुभएको उत्तर र आधिकारिक सही उत्तर देखाइएको छ।"
+                            listMaxHeightClass="max-h-[560px] overflow-y-auto pr-1"
+                          />
                         </div>
                       )}
                     </div>
@@ -2921,8 +2906,8 @@ export function WorkshopMVP({
               </div>
             )}
 
-            {/* 4. Preserved Attempt History (Official Assessments Only) */}
-            {isVerifiedUser && myAttempts.length > 0 && (
+            {/* 4. Preserved Attempt History (Official Assessments Only — hidden during active exam) */}
+            {!examStarted && isVerifiedUser && myAttempts.length > 0 && (
               <div className="bg-white rounded-2xl border border-[#E5EAF2] p-6 sm:p-8 shadow-xs space-y-4 print:hidden">
                 <div className="flex items-center gap-3 pb-3 border-b border-[#E5EAF2]">
                   <div className="w-9 h-9 rounded-xl bg-[#2563EB]/10 flex items-center justify-center text-[#172033]">
@@ -2943,6 +2928,8 @@ export function WorkshopMVP({
                   {myAttempts.map((att) => {
                     const isBest = bestAttemptIdsSet.has(att.attemptId);
                     const lvlInfo = getCertificateLevelDisplayInfo(att.assessmentLevel);
+                    const isExpanded = expandedHistoryAttemptId === att.attemptId;
+                    const includedLevels = getIncludedLevelsForCertificateLevel(att.assessmentLevel);
                     return (
                       <div
                         key={att.attemptId}
@@ -2976,6 +2963,47 @@ export function WorkshopMVP({
                             {formatTimestampNepali(att.submittedAt)}
                           </span>
                         </div>
+                        <div className="pt-1 flex justify-end">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setExpandedHistoryAttemptId((prev) =>
+                                prev === att.attemptId ? null : att.attemptId
+                              )
+                            }
+                            aria-expanded={isExpanded}
+                            className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] text-xs font-semibold text-[#2563EB] bg-white hover:bg-[#EFF6FF] border border-[#2563EB]/30 rounded-xl cursor-pointer whitespace-nowrap"
+                          >
+                            <span>प्रश्नोत्तर समीक्षा</span>
+                            {isExpanded ? (
+                              <ChevronUp className="w-3.5 h-3.5" aria-hidden="true" />
+                            ) : (
+                              <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
+                            )}
+                          </button>
+                        </div>
+                        {isExpanded && (
+                          <div className="pt-3 mt-2 border-t border-[#E5EAF2] space-y-3">
+                            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#334155] tabular-nums bg-white border border-[#E5EAF2] rounded-xl px-3 py-2">
+                              <span className="font-semibold text-[#172033]">खण्डगत अङ्क:</span>
+                              {includedLevels.includes('basic') && (
+                                <span>Basic: {att.basicScore}/10</span>
+                              )}
+                              {includedLevels.includes('intermediate') && (
+                                <span>Intermediate: {att.intermediateScore}/10</span>
+                              )}
+                              {includedLevels.includes('advanced') && (
+                                <span>Advanced: {att.advancedScore}/10</span>
+                              )}
+                            </div>
+                            <QuestionAnswerReviewList
+                              level={att.assessmentLevel}
+                              questions={getQuestionsForCertificateLevel(att.assessmentLevel)}
+                              introNote="बचाइएको प्रयासका लागि आधिकारिक सन्दर्भ प्रश्न, सबै विकल्प र नेपाली व्याख्या देखाइएको छ।"
+                              listMaxHeightClass="max-h-[460px] overflow-y-auto pr-1"
+                            />
+                          </div>
+                        )}
                       </div>
                     );
                   })}
@@ -2990,47 +3018,188 @@ export function WorkshopMVP({
                         <th className="p-3">अङ्क</th>
                         <th className="p-3">नतिजा</th>
                         <th className="p-3">मिति</th>
+                        <th className="p-3 text-right">समीक्षा</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[#E5EAF2]">
                       {myAttempts.map((att) => {
                         const isBest = bestAttemptIdsSet.has(att.attemptId);
                         const lvlInfo = getCertificateLevelDisplayInfo(att.assessmentLevel);
+                        const isExpanded = expandedHistoryAttemptId === att.attemptId;
+                        const includedLevels = getIncludedLevelsForCertificateLevel(att.assessmentLevel);
                         return (
-                          <tr key={att.attemptId}>
-                            <td className="p-3 font-semibold text-[#172033]">
-                              <span>{lvlInfo.englishLabel}</span>
-                              {isBest && (
-                                <span className="ml-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-[#FEF3C7] text-[#92400E]">
-                                  <Trophy className="w-3 h-3" aria-hidden="true" />
-                                  सर्वोत्कृष्ट
+                          <Fragment key={att.attemptId}>
+                            <tr>
+                              <td className="p-3 font-semibold text-[#172033]">
+                                <span>{lvlInfo.englishLabel}</span>
+                                {isBest && (
+                                  <span className="ml-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-[#FEF3C7] text-[#92400E]">
+                                    <Trophy className="w-3 h-3" aria-hidden="true" />
+                                    सर्वोत्कृष्ट
+                                  </span>
+                                )}
+                              </td>
+                              <td className="p-3 font-semibold tabular-nums">
+                                {att.scorePercent}% ({att.totalCorrect}/{att.totalQuestions})
+                              </td>
+                              <td className="p-3">
+                                <span
+                                  className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${
+                                    att.passed
+                                      ? 'bg-[#DCFCE7] text-[#15803D]'
+                                      : 'bg-[#FEE2E2] text-[#B91C1C]'
+                                  }`}
+                                >
+                                  {att.passed ? 'उत्तीर्ण' : 'अनुत्तीर्ण'}
                                 </span>
-                              )}
-                            </td>
-                            <td className="p-3 font-semibold">
-                              {att.scorePercent}% ({att.totalCorrect}/{att.totalQuestions})
-                            </td>
-                            <td className="p-3">
-                              <span
-                                className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${
-                                  att.passed
-                                    ? 'bg-[#DCFCE7] text-[#15803D]'
-                                    : 'bg-[#FEE2E2] text-[#B91C1C]'
-                                }`}
-                              >
-                                {att.passed ? 'उत्तीर्ण' : 'अनुत्तीर्ण'}
-                              </span>
-                            </td>
-                            <td className="p-3 text-xs text-[#64748B]">
-                              {formatTimestampNepali(att.submittedAt)}
-                            </td>
-                          </tr>
+                              </td>
+                              <td className="p-3 text-xs text-[#64748B]">
+                                {formatTimestampNepali(att.submittedAt)}
+                              </td>
+                              <td className="p-3 text-right">
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setExpandedHistoryAttemptId((prev) =>
+                                      prev === att.attemptId ? null : att.attemptId
+                                    )
+                                  }
+                                  aria-expanded={isExpanded}
+                                  className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] text-xs font-semibold text-[#2563EB] bg-white hover:bg-[#EFF6FF] border border-[#2563EB]/30 rounded-lg cursor-pointer whitespace-nowrap"
+                                >
+                                  <span>{isExpanded ? 'समीक्षा लुकाउनुहोस्' : 'प्रश्नोत्तर समीक्षा'}</span>
+                                  {isExpanded ? (
+                                    <ChevronUp className="w-3.5 h-3.5" aria-hidden="true" />
+                                  ) : (
+                                    <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
+                                  )}
+                                </button>
+                              </td>
+                            </tr>
+                            {isExpanded && (
+                              <tr className="bg-[#F8FAFC]">
+                                <td colSpan={5} className="p-4 sm:p-5 space-y-4">
+                                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#334155] tabular-nums bg-white border border-[#E5EAF2] rounded-xl px-4 py-2.5">
+                                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                                      <span className="font-semibold text-[#172033]">
+                                        {lvlInfo.englishLabel} खण्डगत अङ्क:
+                                      </span>
+                                      {includedLevels.includes('basic') && (
+                                        <span>Basic: {att.basicScore}/10</span>
+                                      )}
+                                      {includedLevels.includes('intermediate') && (
+                                        <span>Intermediate: {att.intermediateScore}/10</span>
+                                      )}
+                                      {includedLevels.includes('advanced') && (
+                                        <span>Advanced: {att.advancedScore}/10</span>
+                                      )}
+                                    </div>
+                                    <span className="text-[#64748B]">
+                                      सन्दर्भ प्रश्नोत्तर उत्तर कुञ्जी
+                                    </span>
+                                  </div>
+                                  <QuestionAnswerReviewList
+                                    level={att.assessmentLevel}
+                                    questions={getQuestionsForCertificateLevel(att.assessmentLevel)}
+                                    introNote="बचाइएको प्रयासका लागि आधिकारिक सन्दर्भ प्रश्न, सबै विकल्प र नेपाली व्याख्या देखाइएको छ।"
+                                    listMaxHeightClass="max-h-[520px] overflow-y-auto pr-1"
+                                  />
+                                </td>
+                              </tr>
+                            )}
+                          </Fragment>
                         );
                       })}
                     </tbody>
                   </table>
                 </div>
               </div>
+            )}
+
+            {/* Dedicated Certificate Portal Question & Answer Review Panel (Always Available Outside Active Exam) */}
+            {!examStarted && (
+            <div
+              id="certificate-qa-review-section"
+              className="bg-white rounded-2xl border border-[#E5EAF2] p-6 sm:p-8 shadow-xs space-y-5 print:hidden"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#E5EAF2]">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-[#2563EB]/10 flex items-center justify-center text-[#2563EB]">
+                    <HelpCircle className="w-5 h-5" aria-hidden="true" />
+                  </div>
+                  <div>
+                    <h2 className="font-display text-lg sm:text-xl font-bold text-[#172033]">
+                      प्रश्नोत्तर समीक्षा र उत्तर कुञ्जी (Question &amp; Answer Review)
+                    </h2>
+                    <p className="text-xs sm:text-sm text-[#475569]">
+                      Basic, Intermediate र Advanced प्रमाणपत्र मूल्याङ्कनका सबै सन्दर्भ प्रश्न, सही/गलत विकल्प र नेपाली व्याख्या जुनसुकै बेला हेर्नुहोस्।
+                    </p>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setPortalReviewOpen((open) => !open)}
+                  aria-expanded={portalReviewOpen}
+                  className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2.5 text-xs sm:text-sm font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] rounded-xl transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <span>
+                    {portalReviewOpen ? 'प्रश्नोत्तर समीक्षा लुकाउनुहोस्' : 'प्रश्नोत्तर समीक्षा हेर्नुहोस्'}
+                  </span>
+                  {portalReviewOpen ? (
+                    <ChevronUp className="w-4 h-4" aria-hidden="true" />
+                  ) : (
+                    <ChevronDown className="w-4 h-4" aria-hidden="true" />
+                  )}
+                </button>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div
+                  role="group"
+                  aria-label="प्रमाणपत्र तहको प्रश्नोत्तर समीक्षा छान्नुहोस्"
+                  className="flex flex-wrap items-center gap-1.5 p-1 bg-[#F1F5F9] rounded-xl border border-[#E2E8F0]"
+                >
+                  {LEVEL_ORDER.map((lvlId) => {
+                    const meta = getCertificateLevelDisplayInfo(lvlId);
+                    const totalQs = getQuestionsForCertificateLevel(lvlId).length;
+                    const active = portalReviewLevel === lvlId;
+                    return (
+                      <button
+                        key={lvlId}
+                        type="button"
+                        onClick={() => {
+                          setPortalReviewLevel(lvlId);
+                          setPortalReviewOpen(true);
+                        }}
+                        className={`px-3.5 py-2 min-h-[40px] text-xs font-semibold rounded-lg transition-colors whitespace-nowrap cursor-pointer tabular-nums ${
+                          active
+                            ? 'bg-white text-[#2563EB] shadow-2xs'
+                            : 'text-[#475569] hover:text-[#172033]'
+                        }`}
+                      >
+                        {meta.englishLabel.split(' ')[0]} ({totalQs} प्रश्न)
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {!portalReviewOpen && (
+                  <p className="text-xs text-[#64748B] tabular-nums">
+                    हाल छानिएको: {getCertificateLevelDisplayInfo(portalReviewLevel).englishLabel} ·{' '}
+                    {getQuestionsForCertificateLevel(portalReviewLevel).length} प्रश्न
+                  </p>
+                )}
+              </div>
+
+              {portalReviewOpen && (
+                <QuestionAnswerReviewList
+                  level={portalReviewLevel}
+                  questions={getQuestionsForCertificateLevel(portalReviewLevel)}
+                  introNote={`${getCertificateLevelDisplayInfo(portalReviewLevel).englishLabel} का सबै आधिकारिक सन्दर्भ प्रश्न, सही/गलत विकल्प चिन्ह र व्याख्या तल प्रस्तुत गरिएको छ।`}
+                />
+              )}
+            </div>
             )}
 
             {/* 5. Online Revision Portal — All 3 Levels Always Accessible */}

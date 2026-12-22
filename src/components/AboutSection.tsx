@@ -1,6 +1,9 @@
+import { useCmsContent } from '../contexts/CmsContentContext';
 import { ResilientImage } from './ResilientImage';
 
 export function AboutSection() {
+  const { siteSettings } = useCmsContent();
+
   return (
     <section id="about" className="py-12 sm:py-24 border-b border-[#E5EAF2] bg-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -22,22 +25,16 @@ export function AboutSection() {
             <div className="space-y-2.5">
               <p className="text-sm font-semibold text-[#2563EB]">प्लेटफर्मको परिचय</p>
               <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#172033] leading-tight">
-                Ai Sikau के हो?
+                {siteSettings.aboutHeading}
               </h2>
             </div>
 
             <p className="text-base sm:text-lg text-[#334155] leading-relaxed">
-              <strong className="text-[#172033] font-semibold">Ai Sikau</strong> Sarbodaya Tech द्वारा
-              सञ्चालित नेपाली-केन्द्रित व्यावहारिक कृत्रिम बुद्धिमत्ता (AI) सिकाइ प्लेटफर्म हो। यसको
-              मुख्य उद्देश्य जटिल प्राविधिक विषयलाई पनि सरल नेपाली व्याख्या, प्रत्यक्ष प्रदर्शन र
-              हातले गरिने अभ्यासमार्फत सबैका लागि सहज र पहुँचयोग्य बनाउनु हो।
+              {siteSettings.aboutPrimaryText}
             </p>
 
             <p className="text-base text-[#64748B] leading-relaxed">
-              धेरैलाई AI केवल कोडिङ जान्ने वा प्राविधिक क्षेत्रका व्यक्तिहरूका लागि मात्र हो कि
-              भन्ने लाग्न सक्छ। तर Ai Sikau ले विद्यार्थी, शिक्षक, उद्यमी र समुदायका हरेक सदस्यलाई
-              सैद्धान्तिक बोझबिनै दैनिक काम, अध्ययन र व्यवसायमा AI को सही र सुरक्षित प्रयोग गर्न
-              सिकाउँछ।
+              {siteSettings.aboutSecondaryText}
             </p>
 
             <div className="pt-6 border-t border-[#E5EAF2] grid grid-cols-1 sm:grid-cols-3 gap-6">

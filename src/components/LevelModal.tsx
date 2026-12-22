@@ -11,12 +11,12 @@ import {
 } from 'lucide-react';
 import {
   BLUEPRINT_LIMITS,
-  COURSE_LEVELS,
   LEARNING_METHOD_STEPS,
   LevelId,
   MethodStepId,
 } from '../data/platformContent';
 import { useAuth } from '../contexts/AuthContext';
+import { useCmsContent } from '../contexts/CmsContentContext';
 import { LEVEL_ACCENT_META, REDESIGN_ASSETS } from '../lib/visualAssets';
 import { ResilientImage } from './ResilientImage';
 
@@ -39,8 +39,9 @@ export function LevelModal({ levelId, onClose, onOpenCoursePlayer }: LevelModalP
     toggleMethodStep,
     saveLevelNotes,
   } = useAuth();
+  const { levels } = useCmsContent();
 
-  const level = COURSE_LEVELS.find((l) => l.id === levelId) ?? null;
+  const level = levels.find((l) => l.id === levelId) ?? null;
   const enrollment = level ? enrollments[level.id] : undefined;
 
   const [notes, setNotes] = useState('');
@@ -187,7 +188,11 @@ export function LevelModal({ levelId, onClose, onOpenCoursePlayer }: LevelModalP
           <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
             <div className="md:col-span-5 aspect-[4/3] rounded-xl overflow-hidden border border-[#E5EAF2] bg-[#0D1B3E]">
               <ResilientImage
-                src={REDESIGN_ASSETS.levelCardImage[level.id]}
+                src={
+                  level.imagePath.startsWith('https://')
+                    ? level.imagePath
+                    : REDESIGN_ASSETS.levelCardImage[level.id]
+                }
                 alt={level.imageAlt}
                 fallbackTitle={level.englishTitle}
                 className="w-full h-full object-cover"

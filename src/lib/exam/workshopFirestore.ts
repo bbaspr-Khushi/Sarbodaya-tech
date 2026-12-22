@@ -138,10 +138,32 @@ export function makeValidDocId(prefix: string, seed: string): string {
   return `${prefix}-${cleanSeed}-${timePart}-${randPart}`.slice(0, 64);
 }
 
-export async function checkUserAdminStatus(uid: string): Promise<{
+export const BOOTSTRAPPED_ADMIN_EMAILS = ['bbaspr@gmail.com'] as const;
+
+export function isBootstrappedAdminEmail(
+  email?: string | null,
+  emailVerified?: boolean | null
+): boolean {
+  return Boolean(
+    emailVerified &&
+      email &&
+      BOOTSTRAPPED_ADMIN_EMAILS.includes(
+        email.trim().toLowerCase() as (typeof BOOTSTRAPPED_ADMIN_EMAILS)[number]
+      )
+  );
+}
+
+export async function checkUserAdminStatus(
+  uid: string,
+  email?: string | null,
+  emailVerified?: boolean | null
+): Promise<{
   isAdmin: boolean;
   errorReason: 'none' | 'permission_denied' | 'network';
 }> {
+  if (isBootstrappedAdminEmail(email, emailVerified)) {
+    return { isAdmin: true, errorReason: 'none' };
+  }
   if (!BLUEPRINT_LIMITS.VALID_ID_PATTERN.test(uid)) {
     return { isAdmin: false, errorReason: 'permission_denied' };
   }

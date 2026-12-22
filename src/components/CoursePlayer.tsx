@@ -32,7 +32,6 @@ import {
 } from 'lucide-react';
 import {
   BLUEPRINT_LIMITS,
-  COURSE_LEVELS,
   CourseLevel,
   CourseModule,
   LEARNING_METHOD_STEPS,
@@ -41,6 +40,7 @@ import {
   MethodStepId,
 } from '../data/platformContent';
 import { useAuth } from '../contexts/AuthContext';
+import { useCmsContent } from '../contexts/CmsContentContext';
 import { ResilientImage } from './ResilientImage';
 import { getPracticeActivityById } from '../data/practiceActivities';
 import { usePracticeSession } from '../hooks/usePracticeSession';
@@ -72,7 +72,6 @@ import { getCurriculumModuleMap } from '../lib/progress/curriculumMap';
 import { calculateModuleProgress } from '../lib/progress/progressEngine';
 import { resolveSafeVideo } from '../lib/videoUrl';
 import { getScrollBehavior, trapFocusInContainer } from '../lib/accessibility';
-import { ENRICHED_LESSONS } from '../data/enrichedLessonContent';
 import {
   EnrichedApplyTaskGuide,
   EnrichedDemosAndCasesBlock,
@@ -190,11 +189,12 @@ export function CoursePlayer({
     enrollInLevel,
     saveLevelNotes,
   } = useAuth();
+  const { levels, enrichedLessons } = useCmsContent();
   const onlineState = useOnlineStatus();
 
   const level = useMemo(
-    () => COURSE_LEVELS.find((l) => l.id === levelId) ?? COURSE_LEVELS[0],
-    [levelId]
+    () => levels.find((l) => l.id === levelId) ?? levels[0],
+    [levels, levelId]
   );
 
   const lessons = useMemo(() => buildLessonsForLevel(level), [level]);
@@ -373,8 +373,17 @@ export function CoursePlayer({
   ]);
 
   const currentLesson = lessons[selectedLessonIndex] ?? lessons[0];
-  const enriched = ENRICHED_LESSONS[currentLesson.id];
+  const enriched = enrichedLessons[currentLesson.id];
   const currentModule = currentLesson?.module ?? level.modules[0];
+  const effectiveVideoUrl =
+    (enriched?.videoUrl ?? '').trim() || (currentModule?.videoUrl ?? '').trim();
+  const effectiveWatchModule = useMemo(
+    () =>
+      currentModule
+        ? { ...currentModule, videoUrl: effectiveVideoUrl || undefined }
+        : undefined,
+    [currentModule, effectiveVideoUrl]
+  );
   const enrollment = enrollments[level.id];
   const isVerifiedSignedIn = Boolean(user && user.emailVerified);
 
@@ -410,7 +419,7 @@ export function CoursePlayer({
     setVideoEmbedFailed(false);
     setActiveLearnBite(0);
     setBiteMode('reading');
-  }, [currentLesson.id, currentModule?.videoUrl]);
+  }, [currentLesson.id, effectiveVideoUrl]);
 
   useEffect(() => {
     setBiteCheckMap(loadBiteCheckMap(actorScope.actorId));
@@ -829,11 +838,11 @@ export function CoursePlayer({
   };
 
   const videoInfo = useMemo(
-    () => resolveSafeVideo(currentModule?.videoUrl),
-    [currentModule?.videoUrl]
+    () => resolveSafeVideo(effectiveVideoUrl),
+    [effectiveVideoUrl]
   );
   const externalResources = getSafeExternalResources(currentModule?.resources);
-  const watchAvailability = getModuleWatchAvailability(currentModule, onlineState.isOnline);
+  const watchAvailability = getModuleWatchAvailability(effectiveWatchModule, onlineState.isOnline);
   const activeStageMeta =
     LEARNING_METHOD_STEPS.find((s) => s.id === activeStage) ?? LEARNING_METHOD_STEPS[0];
   const activeStageDetail = currentModuleSummary.stages[activeStageMeta.id];
@@ -1188,7 +1197,7 @@ export function CoursePlayer({
           </button>
 
           <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar" role="group" aria-label="कोर्स तह छनोट">
-            {COURSE_LEVELS.map((lvl) => {
+            {levels.map((lvl) => {
               const active = lvl.id === level.id;
               return (
                 <button
@@ -1250,7 +1259,7 @@ export function CoursePlayer({
 
           {/* Level Switcher */}
           <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="कोर्स तह छनोट">
-            {COURSE_LEVELS.map((lvl) => {
+            {levels.map((lvl) => {
               const active = lvl.id === level.id;
               return (
                 <button
@@ -2431,7 +2440,7 @@ export function CoursePlayer({
                     <ExternalLink className="w-4 h-4" aria-hidden="true" />
                   </a>
                 </div>
-              ) : currentModule?.videoUrl?.trim() ? (
+              ) : effectiveVideoUrl ? (
                 <div className="aspect-video w-full rounded-xl border border-[#D97706]/35 bg-[#FFFBEB] p-6 sm:p-8 flex flex-col items-center justify-center text-center space-y-3">
                   <div className="w-12 h-12 rounded-2xl bg-white border border-[#D97706]/35 flex items-center justify-center">
                     <AlertTriangle className="w-6 h-6 text-[#D97706]" aria-hidden="true" />

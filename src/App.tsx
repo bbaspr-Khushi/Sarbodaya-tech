@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
+import { CmsContentProvider, useCmsContent } from './contexts/CmsContentContext';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { HomeSectionTarget, Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
@@ -26,6 +27,7 @@ import { buildCourseHash, buildQuizHash } from './lib/progress/coursePlayerContr
 import { WorkshopMVP } from './components/WorkshopMVP';
 import { AILessonPlanner } from './components/AILessonPlanner';
 import { CertificateVerificationView } from './components/CertificateVerificationView';
+import { AdminCmsPanel } from './components/admin/AdminCmsPanel';
 import { buildCertificateVerificationHash } from './lib/exam/workshopFirestore';
 import { FaqSection } from './components/FaqSection';
 import { syncDocumentSeo } from './lib/seo';
@@ -116,6 +118,10 @@ function isKnownHomeHash(hash: string): boolean {
   );
 }
 
+function isAdminHash(hash: string): boolean {
+  return hash === '#admin' || hash === '#admin/';
+}
+
 function isUnavailableRouteOnBoot(): boolean {
   if (typeof window === 'undefined') return false;
   const pathname = window.location.pathname;
@@ -129,7 +135,8 @@ function isUnavailableRouteOnBoot(): boolean {
     parseWorkshopHash(hash) !== null ||
     hash === '#ai-planner' ||
     parseVerifyHash(hash) !== null ||
-    isReviewerPreviewHash(hash)
+    isReviewerPreviewHash(hash) ||
+    isAdminHash(hash)
   ) {
     return false;
   }
@@ -139,10 +146,11 @@ function isUnavailableRouteOnBoot(): boolean {
 
 function HomePageContent() {
   const { authReady, user } = useAuth();
+  const { siteSettings, isAdmin } = useCmsContent();
   const onlineState = useOnlineStatus();
   const pwaState = usePwaLifecycle();
   const [viewMode, setViewMode] = useState<
-    'home' | 'dashboard' | 'course' | 'practice' | 'quiz' | 'reviewer_preview' | 'unavailable' | 'workshop' | 'ai_planner' | 'verify'
+    'home' | 'dashboard' | 'course' | 'practice' | 'quiz' | 'reviewer_preview' | 'unavailable' | 'workshop' | 'ai_planner' | 'verify' | 'admin'
   >(() => {
     if (typeof window === 'undefined') return 'home';
     if (isUnavailableRouteOnBoot()) return 'unavailable';
@@ -150,6 +158,7 @@ function HomePageContent() {
     if (parseWorkshopHash(window.location.hash)) return 'workshop';
     if (window.location.hash === '#ai-planner') return 'ai_planner';
     if (parseVerifyHash(window.location.hash)) return 'verify';
+    if (isAdminHash(window.location.hash)) return 'admin';
     if (isReviewerPreviewHash(window.location.hash)) return 'reviewer_preview';
     if (parseQuizHash(window.location.hash)) return 'quiz';
     if (parsePracticeHash(window.location.hash)) return 'practice';
@@ -241,7 +250,8 @@ function HomePageContent() {
         viewModeRef.current !== 'reviewer_preview' &&
         viewModeRef.current !== 'workshop' &&
         viewModeRef.current !== 'ai_planner' &&
-        viewModeRef.current !== 'verify'
+        viewModeRef.current !== 'verify' &&
+        viewModeRef.current !== 'admin'
       ) {
         setViewMode('dashboard');
         setDashboardTab('overview');
@@ -300,6 +310,10 @@ function HomePageContent() {
       if (parsedVerify) {
         setVerifyCertificateId(parsedVerify.certificateId ?? '');
         setViewMode('verify');
+        return;
+      }
+      if (isAdminHash(currentHash)) {
+        setViewMode('admin');
         return;
       }
       if (isReviewerPreviewHash(currentHash)) {
@@ -501,6 +515,16 @@ function HomePageContent() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
+  const navigateToAdmin = useCallback(() => {
+    setSelectedLevel(null);
+    setViewMode('admin');
+    if (typeof window !== 'undefined') {
+      lastSyncedHashRef.current = '#admin';
+      window.history.replaceState(null, '', '#admin');
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
   useEffect(() => {
     if (viewMode === 'home' && pendingSection) {
       const target = document.getElementById(pendingSection);
@@ -547,9 +571,20 @@ function HomePageContent() {
         onNavigateDashboard={navigateToDashboard}
         onNavigateWorkshop={navigateToWorkshop}
         onNavigateAiPlanner={navigateToAiPlanner}
+        onNavigateAdmin={navigateToAdmin}
       />
 
       <NetworkStatusBar onlineState={onlineState} pwaState={pwaState} hasBottomNav={showBottomNav} />
+
+      {siteSettings.announcementEnabled && siteSettings.announcementBanner.trim() && (
+        <div
+          role="region"
+          aria-label="सूचना"
+          className="bg-[#EFF6FF] border-b border-[#BFDBFE] px-4 py-2 text-center text-xs sm:text-sm font-medium text-[#1E3A8A] print:hidden"
+        >
+          {siteSettings.announcementBanner}
+        </div>
+      )}
 
       <main className="flex-1">
         {viewMode === 'unavailable' ? (
@@ -605,6 +640,11 @@ function HomePageContent() {
               </div>
             </div>
           </section>
+        ) : viewMode === 'admin' ? (
+          <AdminCmsPanel
+            onBackToHome={() => navigateToHome('home')}
+            onOpenVerify={navigateToVerify}
+          />
         ) : viewMode === 'verify' ? (
           <CertificateVerificationView
             initialCertificateId={verifyCertificateId}
@@ -612,25 +652,66 @@ function HomePageContent() {
             onOpenWorkshop={() => navigateToWorkshop()}
           />
         ) : viewMode === 'workshop' ? (
-          <WorkshopMVP
-            initialLevel={workshopLevel}
-            onSelectedLevelChange={setWorkshopLevel}
-            participantSession={workshopParticipantSession}
-            onParticipantSessionChange={setWorkshopParticipantSession}
-            onBackToHome={() => navigateToHome('home')}
-            onOpenCourse={(lvl, returnFromAssessmentLevel) => {
-              setWorkshopReturnLevel(returnFromAssessmentLevel ?? lvl);
-              navigateToCoursePlayer(lvl);
-            }}
-            onOpenQuiz={(lvl, returnFromAssessmentLevel) => {
-              setWorkshopReturnLevel(returnFromAssessmentLevel ?? lvl);
-              navigateToQuiz(lvl);
-            }}
-            onOpenVerify={navigateToVerify}
-            onExamActiveChange={setWorkshopExamActive}
-          />
+          !siteSettings.certificatePortalEnabled && !isAdmin ? (
+            <section className="max-w-xl mx-auto px-4 py-16 text-center space-y-4">
+              <div className="rounded-2xl bg-white border border-[#E5EAF2] p-8 space-y-4">
+                <h1 className="font-display text-xl font-bold text-[#172033]">
+                  प्रमाणपत्र पोर्टल हाल स्थगित गरिएको छ
+                </h1>
+                <p className="text-sm text-[#475569]">
+                  प्रशासकद्वारा हाल प्रमाणपत्र पोर्टल मर्मत वा अद्यावधिकका लागि बन्द गरिएको छ।
+                </p>
+                <button
+                  type="button"
+                  onClick={() => navigateToHome('home')}
+                  className="px-5 py-2.5 min-h-[44px] rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-sm font-semibold cursor-pointer"
+                >
+                  गृहपृष्ठमा फर्कनुहोस्
+                </button>
+              </div>
+            </section>
+          ) : (
+            <WorkshopMVP
+              initialLevel={workshopLevel}
+              onSelectedLevelChange={setWorkshopLevel}
+              participantSession={workshopParticipantSession}
+              onParticipantSessionChange={setWorkshopParticipantSession}
+              onBackToHome={() => navigateToHome('home')}
+              onOpenCourse={(lvl, returnFromAssessmentLevel) => {
+                setWorkshopReturnLevel(returnFromAssessmentLevel ?? lvl);
+                navigateToCoursePlayer(lvl);
+              }}
+              onOpenQuiz={(lvl, returnFromAssessmentLevel) => {
+                setWorkshopReturnLevel(returnFromAssessmentLevel ?? lvl);
+                navigateToQuiz(lvl);
+              }}
+              onOpenVerify={navigateToVerify}
+              onExamActiveChange={setWorkshopExamActive}
+              onOpenAdminCms={navigateToAdmin}
+            />
+          )
         ) : viewMode === 'ai_planner' ? (
-          <AILessonPlanner onBack={() => navigateToHome('home')} />
+          !siteSettings.aiPlannerEnabled && !isAdmin ? (
+            <section className="max-w-xl mx-auto px-4 py-16 text-center space-y-4">
+              <div className="rounded-2xl bg-white border border-[#E5EAF2] p-8 space-y-4">
+                <h1 className="font-display text-xl font-bold text-[#172033]">
+                  AI Lesson Planner हाल उपलब्ध छैन
+                </h1>
+                <p className="text-sm text-[#475569]">
+                  प्रशासकद्वारा यो सुविधा हाल अस्थायी रूपमा निष्क्रिय गरिएको छ।
+                </p>
+                <button
+                  type="button"
+                  onClick={() => navigateToHome('home')}
+                  className="px-5 py-2.5 min-h-[44px] rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-sm font-semibold cursor-pointer"
+                >
+                  गृहपृष्ठमा फर्कनुहोस्
+                </button>
+              </div>
+            </section>
+          ) : (
+            <AILessonPlanner onBack={() => navigateToHome('home')} />
+          )
         ) : viewMode === 'reviewer_preview' ? (
           <ReviewerPrototypeWorkspace
             onBackToHome={() => navigateToHome('home')}
@@ -686,6 +767,7 @@ function HomePageContent() {
             }
             onOpenPractice={(lvl) => navigateToPractice(lvl)}
             onNavigateHome={navigateToHome}
+            onOpenAdminCms={navigateToAdmin}
           />
         ) : (
           <>
@@ -759,7 +841,9 @@ export default function App() {
   return (
     <ErrorBoundary>
       <AuthProvider>
-        <HomePageContent />
+        <CmsContentProvider>
+          <HomePageContent />
+        </CmsContentProvider>
       </AuthProvider>
     </ErrorBoundary>
   );

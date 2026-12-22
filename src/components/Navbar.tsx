@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { LogIn, LogOut, Menu, X } from 'lucide-react';
+import { LogIn, LogOut, Menu, ShieldCheck, X } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
+import { useCmsContent } from '../contexts/CmsContentContext';
 import { PWAInstallButton } from './pwa/PWAInstallButton';
 import { AiBrandMark } from './AiBrandMark';
 
@@ -17,11 +18,13 @@ interface NavbarProps {
     | 'unavailable'
     | 'workshop'
     | 'ai_planner'
-    | 'verify';
+    | 'verify'
+    | 'admin';
   onNavigateHome: (section?: HomeSectionTarget) => void;
   onNavigateDashboard: () => void;
   onNavigateWorkshop: () => void;
   onNavigateAiPlanner?: () => void;
+  onNavigateAdmin?: () => void;
 }
 
 const PUBLIC_NAV_LINKS: { id: HomeSectionTarget; label: string }[] = [
@@ -44,11 +47,13 @@ export function Navbar({
   onNavigateHome,
   onNavigateDashboard,
   onNavigateWorkshop,
+  onNavigateAdmin,
 }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const { user, profile, authBusy, authNotice, clearAuthNotice, signInWithGoogle, signOutUser } =
     useAuth();
+  const { isAdmin, siteSettings } = useCmsContent();
 
   useEffect(() => {
     const onScroll = () => {
@@ -99,6 +104,11 @@ export function Navbar({
   const handleWorkshopClick = () => {
     setMobileOpen(false);
     onNavigateWorkshop();
+  };
+
+  const handleAdminClick = () => {
+    setMobileOpen(false);
+    onNavigateAdmin?.();
   };
 
   return (
@@ -172,19 +182,37 @@ export function Navbar({
           >
             ड्यासबोर्ड
           </button>
-          <button
-            type="button"
-            onClick={handleWorkshopClick}
-            className={`text-sm font-medium transition-colors whitespace-nowrap shrink-0 py-1.5 border-b-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 rounded-sm leading-snug ${
-              activeView === 'workshop'
-                ? 'text-[#2563EB] border-[#2563EB] font-semibold'
-                : isDarkHeroHeader
-                  ? 'text-slate-200 border-transparent hover:text-white hover:border-[#38BDF8] focus-visible:ring-[#38BDF8]'
-                  : 'text-[#475569] border-transparent hover:text-[#2563EB] hover:border-[#2563EB] focus-visible:ring-[#2563EB]'
-            }`}
-          >
-            प्रमाणपत्र
-          </button>
+          {(siteSettings.certificatePortalEnabled || isAdmin) && (
+            <button
+              type="button"
+              onClick={handleWorkshopClick}
+              className={`text-sm font-medium transition-colors whitespace-nowrap shrink-0 py-1.5 border-b-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 rounded-sm leading-snug ${
+                activeView === 'workshop'
+                  ? 'text-[#2563EB] border-[#2563EB] font-semibold'
+                  : isDarkHeroHeader
+                    ? 'text-slate-200 border-transparent hover:text-white hover:border-[#38BDF8] focus-visible:ring-[#38BDF8]'
+                    : 'text-[#475569] border-transparent hover:text-[#2563EB] hover:border-[#2563EB] focus-visible:ring-[#2563EB]'
+              }`}
+            >
+              प्रमाणपत्र
+            </button>
+          )}
+          {isAdmin && onNavigateAdmin && (
+            <button
+              type="button"
+              onClick={handleAdminClick}
+              className={`inline-flex items-center gap-1.5 text-sm font-medium transition-colors whitespace-nowrap shrink-0 py-1.5 border-b-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 rounded-sm leading-snug ${
+                activeView === 'admin'
+                  ? 'text-[#2563EB] border-[#2563EB] font-semibold'
+                  : isDarkHeroHeader
+                    ? 'text-[#7DD3FC] border-transparent hover:text-white hover:border-[#38BDF8] focus-visible:ring-[#38BDF8]'
+                    : 'text-[#2563EB] border-transparent hover:text-[#1D4ED8] hover:border-[#2563EB] focus-visible:ring-[#2563EB]'
+              }`}
+            >
+              <ShieldCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span>प्रशासक</span>
+            </button>
+          )}
         </nav>
 
         {/* Zone 3: Single Primary Action + PWA Install + Mobile Menu Toggle */}
@@ -334,17 +362,33 @@ export function Navbar({
               >
                 ड्यासबोर्ड (Dashboard)
               </button>
-              <button
-                type="button"
-                onClick={handleWorkshopClick}
-                className={`px-2 py-3 min-h-[48px] flex items-center text-left text-base font-medium transition-colors cursor-pointer leading-snug ${
-                  activeView === 'workshop'
-                    ? 'text-[#2563EB] font-semibold'
-                    : 'text-[#172033] hover:text-[#2563EB] active:bg-[#F7F9FC]'
-                }`}
-              >
-                प्रमाणपत्र पोर्टल (Certificate)
-              </button>
+              {(siteSettings.certificatePortalEnabled || isAdmin) && (
+                <button
+                  type="button"
+                  onClick={handleWorkshopClick}
+                  className={`px-2 py-3 min-h-[48px] flex items-center text-left text-base font-medium transition-colors cursor-pointer leading-snug ${
+                    activeView === 'workshop'
+                      ? 'text-[#2563EB] font-semibold'
+                      : 'text-[#172033] hover:text-[#2563EB] active:bg-[#F7F9FC]'
+                  }`}
+                >
+                  प्रमाणपत्र पोर्टल (Certificate)
+                </button>
+              )}
+              {isAdmin && onNavigateAdmin && (
+                <button
+                  type="button"
+                  onClick={handleAdminClick}
+                  className={`px-2 py-3 min-h-[48px] flex items-center gap-2 text-left text-base font-medium transition-colors cursor-pointer leading-snug ${
+                    activeView === 'admin'
+                      ? 'text-[#2563EB] font-semibold'
+                      : 'text-[#2563EB] hover:text-[#1D4ED8] active:bg-[#F7F9FC]'
+                  }`}
+                >
+                  <ShieldCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>प्रशासक प्यानल (Admin CMS)</span>
+                </button>
+              )}
             </nav>
             <div className="pt-3 border-t border-[#E5EAF2] space-y-2.5">
               {user ? (

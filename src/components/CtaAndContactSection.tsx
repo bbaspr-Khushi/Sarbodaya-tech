@@ -3,12 +3,12 @@ import { ArrowRight, CheckCircle2, LogIn, Mail, MapPin, Send } from 'lucide-reac
 import {
   AUDIENCE_GROUPS,
   BLUEPRINT_LIMITS,
-  COURSE_LEVELS,
   LearnerGroupId,
   LevelId,
   TrainingMode,
 } from '../data/platformContent';
 import { useAuth } from '../contexts/AuthContext';
+import { useCmsContent } from '../contexts/CmsContentContext';
 
 interface CtaAndContactSectionProps {
   onExploreCourses: () => void;
@@ -16,6 +16,7 @@ interface CtaAndContactSectionProps {
 
 export function CtaAndContactSection({ onExploreCourses }: CtaAndContactSectionProps) {
   const { user, profile, inquiries, authBusy, signInWithGoogle, submitInquiry } = useAuth();
+  const { levels, siteSettings } = useCmsContent();
 
   const [senderName, setSenderName] = useState('');
   const [audienceRole, setAudienceRole] = useState<LearnerGroupId>('students');
@@ -90,11 +91,10 @@ export function CtaAndContactSection({ onExploreCourses }: CtaAndContactSectionP
           <div className="relative z-10 space-y-2.5 sm:space-y-3 max-w-2xl">
             <p className="text-sm font-semibold text-[#7DD3FC]">आफ्नो पहिलो पाइला चाल्नुहोस्</p>
             <h2 className="font-display text-2xl sm:text-4xl font-bold text-white leading-tight">
-              आजैबाट AI सिक्ने यात्रा सुरु गरौँ।
+              {siteSettings.ctaHeading}
             </h2>
             <p className="text-sm sm:text-base text-slate-200 leading-relaxed">
-              आधारभूत साक्षरतादेखि व्यावसायिक उत्पादकत्व र Automation सम्मका कोर्सहरू हेर्नुहोस् र
-              आफ्नो गतिमा सिकाइ अघि बढाउनुहोस्।
+              {siteSettings.ctaDescription}
             </p>
           </div>
 
@@ -127,14 +127,14 @@ export function CtaAndContactSection({ onExploreCourses }: CtaAndContactSectionP
                 <Mail className="w-5 h-5 text-[#2563EB] shrink-0 mt-0.5" aria-hidden="true" />
                 <div>
                   <p className="font-semibold text-[#172033]">इमेल सम्पर्क</p>
-                  <p className="text-[#64748B]">hello@sarbodayatech.com</p>
+                  <p className="text-[#64748B]">{siteSettings.contactEmail}</p>
                 </div>
               </div>
               <div className="flex items-start gap-3">
                 <MapPin className="w-5 h-5 text-[#0EA5E9] shrink-0 mt-0.5" aria-hidden="true" />
                 <div>
                   <p className="font-semibold text-[#172033]">प्रशिक्षण ढाँचा</p>
-                  <p className="text-[#64748B]">Online प्लेटफर्म तथा नेपालभर स्थानीय Offline कार्यशाला</p>
+                  <p className="text-[#64748B]">{siteSettings.trainingLocationNote}</p>
                 </div>
               </div>
             </div>
@@ -153,7 +153,7 @@ export function CtaAndContactSection({ onExploreCourses }: CtaAndContactSectionP
                     >
                       <div className="flex items-center justify-between gap-2 text-[#2563EB] font-medium">
                         <span>
-                          {COURSE_LEVELS.find((l) => l.id === inq.interestedLevel)?.englishTitle.split(
+                          {levels.find((l) => l.id === inq.interestedLevel)?.englishTitle.split(
                             '–'
                           )[0] || inq.interestedLevel}{' '}
                           · {inq.trainingMode}
@@ -229,7 +229,7 @@ export function CtaAndContactSection({ onExploreCourses }: CtaAndContactSectionP
                       onChange={(e) => setInterestedLevel(e.target.value as LevelId)}
                       className="w-full px-3.5 py-2.5 min-h-[44px] text-base sm:text-sm rounded-xl bg-[#F7F9FC] border border-[#E5EAF2] text-[#172033] focus:outline-none focus:border-[#2563EB] focus:bg-white"
                     >
-                      {COURSE_LEVELS.map((l) => (
+                      {levels.map((l) => (
                         <option key={l.id} value={l.id}>
                           {l.englishTitle}
                         </option>

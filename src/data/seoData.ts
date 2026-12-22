@@ -18,7 +18,8 @@ export type SeoViewMode =
   | 'unavailable'
   | 'workshop'
   | 'ai_planner'
-  | 'verify';
+  | 'verify'
+  | 'admin';
 
 export interface ViewSeoMeta {
   title: string;
@@ -78,6 +79,12 @@ export const VIEW_SEO_META: Record<SeoViewMode, ViewSeoMeta> = {
     title: 'Reviewer Preview – Ai Sikau | Sarbodaya Tech',
     description:
       'Internal content reviewer interface preview for Ai Sikau.',
+    robots: 'noindex, nofollow',
+  },
+  admin: {
+    title: 'Admin CMS Panel – Ai Sikau | Sarbodaya Tech',
+    description:
+      'Authorized content, video, and platform administration console for Ai Sikau.',
     robots: 'noindex, nofollow',
   },
   unavailable: {

@@ -31,10 +31,14 @@ service cloud.firestore {
       return isVerifiedUser() && request.auth.uid == userId;
     }
 
-    // Trusted Trainer/Admin authorization backed by a client-write-locked collection.
+    // Trusted Trainer/Admin authorization backed by a client-write-locked collection or verified owner email.
     // Only the project owner via Firebase Console or a trusted Admin SDK service can write /admins/{uid}.
     function isAdmin() {
-      return isVerifiedUser() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+      return isVerifiedUser()
+        && (
+          request.auth.token.email == 'bbaspr@gmail.com'
+          || exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        );
     }
 
     function isNonBlankString(val, minLen, maxLen) {
@@ -271,6 +275,260 @@ service cloud.firestore {
         && data.issuedAt is timestamp;
     }
 
+    function isOptionalHttpsUrl(url) {
+      return url is string && (url == '' || isValidHttpsUrl(url));
+    }
+
+    function isValidStringList(items, maxCount) {
+      return items is list
+        && items.size() <= maxCount
+        && (items.size() == 0 || (items[0] is string && items[0].size() <= 300));
+    }
+
+    function isValidResourceObject(item) {
+      return item is map
+        && item.keys().hasAll(['title', 'url'])
+        && item.keys().hasOnly(['title', 'url', 'type'])
+        && isNonBlankString(item.title, 1, 120)
+        && isValidHttpsUrl(item.url)
+        && (!('type' in item) || item.type in ['pdf', 'guide', 'reference', 'video']);
+    }
+
+    function isValidResourceList(items) {
+      return items is list
+        && items.size() <= 6
+        && (items.size() == 0 || isValidResourceObject(items[0]));
+    }
+
+    function isValidCmsSiteSettings(data, settingId) {
+      return settingId == 'main'
+        && data.keys().hasAll([
+          'settingId',
+          'announcementEnabled',
+          'announcementBanner',
+          'heroTagline',
+          'heroHeadline',
+          'heroSubheadline',
+          'heroNepaliLead',
+          'aboutHeading',
+          'aboutPrimaryText',
+          'aboutSecondaryText',
+          'ctaHeading',
+          'ctaDescription',
+          'contactEmail',
+          'trainingLocationNote',
+          'footerTagline',
+          'aiPlannerEnabled',
+          'certificatePortalEnabled',
+          'updatedBy',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'settingId',
+          'announcementEnabled',
+          'announcementBanner',
+          'heroTagline',
+          'heroHeadline',
+          'heroSubheadline',
+          'heroNepaliLead',
+          'heroImageUrl',
+          'aboutHeading',
+          'aboutPrimaryText',
+          'aboutSecondaryText',
+          'ctaHeading',
+          'ctaDescription',
+          'contactEmail',
+          'trainingLocationNote',
+          'footerTagline',
+          'aiPlannerEnabled',
+          'certificatePortalEnabled',
+          'updatedBy',
+          'updatedAt'
+        ])
+        && data.settingId == 'main'
+        && data.announcementEnabled is bool
+        && data.announcementBanner is string
+        && data.announcementBanner.size() <= 300
+        && isNonBlankString(data.heroTagline, 1, 120)
+        && isNonBlankString(data.heroHeadline, 1, 160)
+        && isNonBlankString(data.heroSubheadline, 1, 240)
+        && isNonBlankString(data.heroNepaliLead, 1, 400)
+        && (!('heroImageUrl' in data) || isOptionalHttpsUrl(data.heroImageUrl))
+        && isNonBlankString(data.aboutHeading, 1, 120)
+        && isNonBlankString(data.aboutPrimaryText, 1, 800)
+        && isNonBlankString(data.aboutSecondaryText, 1, 800)
+        && isNonBlankString(data.ctaHeading, 1, 160)
+        && isNonBlankString(data.ctaDescription, 1, 400)
+        && isNonBlankString(data.contactEmail, 5, 120)
+        && isNonBlankString(data.trainingLocationNote, 1, 200)
+        && isNonBlankString(data.footerTagline, 1, 240)
+        && data.aiPlannerEnabled is bool
+        && data.certificatePortalEnabled is bool
+        && isValidId(data.updatedBy)
+        && data.updatedBy == request.auth.uid
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCmsCourseLevel(data, levelId) {
+      return isValidLevelId(levelId)
+        && data.keys().hasAll([
+          'levelId',
+          'code',
+          'nepaliTitle',
+          'englishTitle',
+          'shortDescription',
+          'detailedSummary',
+          'formatLabel',
+          'practicalOutcome',
+          'isPublished',
+          'updatedBy',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'levelId',
+          'code',
+          'nepaliTitle',
+          'englishTitle',
+          'audienceNote',
+          'shortDescription',
+          'detailedSummary',
+          'formatLabel',
+          'practicalOutcome',
+          'imageUrl',
+          'isPublished',
+          'updatedBy',
+          'updatedAt'
+        ])
+        && isValidLevelId(data.levelId)
+        && data.levelId == levelId
+        && isNonBlankString(data.code, 1, 32)
+        && isNonBlankString(data.nepaliTitle, 2, 160)
+        && isNonBlankString(data.englishTitle, 2, 160)
+        && (!('audienceNote' in data) || (data.audienceNote is string && data.audienceNote.size() <= 240))
+        && isNonBlankString(data.shortDescription, 2, 500)
+        && isNonBlankString(data.detailedSummary, 2, 1000)
+        && isNonBlankString(data.formatLabel, 1, 120)
+        && isNonBlankString(data.practicalOutcome, 2, 500)
+        && (!('imageUrl' in data) || isOptionalHttpsUrl(data.imageUrl))
+        && data.isPublished is bool
+        && isValidId(data.updatedBy)
+        && data.updatedBy == request.auth.uid
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCmsModule(data, moduleDocId) {
+      return data.keys().hasAll([
+          'moduleDocId',
+          'levelId',
+          'moduleIndex',
+          'title',
+          'detail',
+          'topics',
+          'objectives',
+          'examples',
+          'resources',
+          'isPublished',
+          'updatedBy',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'moduleDocId',
+          'levelId',
+          'moduleIndex',
+          'title',
+          'detail',
+          'summary',
+          'activityNote',
+          'videoUrl',
+          'topics',
+          'objectives',
+          'examples',
+          'resources',
+          'isPublished',
+          'updatedBy',
+          'updatedAt'
+        ])
+        && isValidId(data.moduleDocId)
+        && data.moduleDocId == moduleDocId
+        && isValidLevelId(data.levelId)
+        && data.moduleIndex is int
+        && data.moduleIndex >= 0
+        && data.moduleIndex <= 19
+        && data.moduleDocId == (data.levelId + '-m' + string(data.moduleIndex))
+        && isNonBlankString(data.title, 2, 160)
+        && isNonBlankString(data.detail, 2, 500)
+        && (!('summary' in data) || (data.summary is string && data.summary.size() <= 800))
+        && (!('activityNote' in data) || (data.activityNote is string && data.activityNote.size() <= 400))
+        && (!('videoUrl' in data) || isOptionalHttpsUrl(data.videoUrl))
+        && isValidStringList(data.topics, 15)
+        && isValidStringList(data.objectives, 15)
+        && isValidStringList(data.examples, 15)
+        && isValidResourceList(data.resources)
+        && data.isPublished is bool
+        && isValidId(data.updatedBy)
+        && data.updatedBy == request.auth.uid
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCmsLesson(data, lessonId) {
+      return data.keys().hasAll([
+          'lessonId',
+          'levelId',
+          'moduleIndex',
+          'title',
+          'objectives',
+          'detailedNotesMarkdown',
+          'isPublished',
+          'updatedBy',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'lessonId',
+          'levelId',
+          'moduleIndex',
+          'title',
+          'videoUrl',
+          'illustrationUrl',
+          'illustrationCaption',
+          'introNepaliText',
+          'introImportance',
+          'introRealWorldContext',
+          'introOpeningScenario',
+          'objectives',
+          'detailedNotesMarkdown',
+          'applyTitle',
+          'applyInstructions',
+          'nextActivity',
+          'isPublished',
+          'updatedBy',
+          'updatedAt'
+        ])
+        && isValidId(data.lessonId)
+        && data.lessonId == lessonId
+        && isValidLevelId(data.levelId)
+        && data.moduleIndex is int
+        && data.moduleIndex >= 0
+        && data.moduleIndex <= 19
+        && isNonBlankString(data.title, 2, 160)
+        && (!('videoUrl' in data) || isOptionalHttpsUrl(data.videoUrl))
+        && (!('illustrationUrl' in data) || isOptionalHttpsUrl(data.illustrationUrl))
+        && (!('illustrationCaption' in data) || (data.illustrationCaption is string && data.illustrationCaption.size() <= 300))
+        && (!('introNepaliText' in data) || (data.introNepaliText is string && data.introNepaliText.size() <= 1500))
+        && (!('introImportance' in data) || (data.introImportance is string && data.introImportance.size() <= 800))
+        && (!('introRealWorldContext' in data) || (data.introRealWorldContext is string && data.introRealWorldContext.size() <= 800))
+        && (!('introOpeningScenario' in data) || (data.introOpeningScenario is string && data.introOpeningScenario.size() <= 800))
+        && isValidStringList(data.objectives, 15)
+        && data.detailedNotesMarkdown is string
+        && data.detailedNotesMarkdown.size() <= 15000
+        && (!('applyTitle' in data) || (data.applyTitle is string && data.applyTitle.size() <= 200))
+        && (!('applyInstructions' in data) || (data.applyInstructions is string && data.applyInstructions.size() <= 1500))
+        && (!('nextActivity' in data) || (data.nextActivity is string && data.nextActivity.size() <= 300))
+        && data.isPublished is bool
+        && isValidId(data.updatedBy)
+        && data.updatedBy == request.auth.uid
+        && data.updatedAt is timestamp;
+    }
+
     // Owner-managed Trainer/Admin allowlist.
     // A verified user can check only their own entry; listing and all client writes are denied.
     match /admins/{adminId} {
@@ -433,6 +691,60 @@ service cloud.firestore {
         && getAfter(/databases/$(database)/documents/certificates/$(certificateId)).data.status == incoming().status;
 
       allow delete: if false;
+    }
+
+    // Live CMS Site Branding, Hero, About, CTA, Announcements & Feature Flags (Single public doc 'main')
+    match /cmsSiteSettings/{settingId} {
+      allow get: if isValidId(settingId) && settingId == 'main';
+      allow list: if false;
+
+      allow create, update: if isValidId(settingId)
+        && settingId == 'main'
+        && isAdmin()
+        && isValidCmsSiteSettings(incoming(), settingId)
+        && incoming().updatedAt == request.time;
+
+      allow delete: if isValidId(settingId) && settingId == 'main' && isAdmin();
+    }
+
+    // Live CMS Course Level Overrides (3 fixed level documents: basic, intermediate, advanced)
+    match /cmsCourseLevels/{levelId} {
+      allow get: if isValidId(levelId) && isValidLevelId(levelId) && (resource == null || existing().isPublished == true || isAdmin());
+      allow list: if existing().isPublished == true || isAdmin();
+
+      allow create, update: if isValidId(levelId)
+        && isValidLevelId(levelId)
+        && isAdmin()
+        && isValidCmsCourseLevel(incoming(), levelId)
+        && incoming().updatedAt == request.time;
+
+      allow delete: if isValidId(levelId) && isValidLevelId(levelId) && isAdmin();
+    }
+
+    // Live CMS Module Content, Videos & Resource Links
+    match /cmsModules/{moduleDocId} {
+      allow get: if isValidId(moduleDocId) && (resource == null || existing().isPublished == true || isAdmin());
+      allow list: if existing().isPublished == true || isAdmin();
+
+      allow create, update: if isValidId(moduleDocId)
+        && isAdmin()
+        && isValidCmsModule(incoming(), moduleDocId)
+        && incoming().updatedAt == request.time;
+
+      allow delete: if isValidId(moduleDocId) && isAdmin();
+    }
+
+    // Live CMS Enriched Lesson Content, Videos, Notes & Practical Apply Tasks
+    match /cmsLessons/{lessonId} {
+      allow get: if isValidId(lessonId) && (resource == null || existing().isPublished == true || isAdmin());
+      allow list: if existing().isPublished == true || isAdmin();
+
+      allow create, update: if isValidId(lessonId)
+        && isAdmin()
+        && isValidCmsLesson(incoming(), lessonId)
+        && incoming().updatedAt == request.time;
+
+      allow delete: if isValidId(lessonId) && isAdmin();
     }
   }
 }

@@ -12,13 +12,14 @@ import {
   LayoutDashboard,
   LogIn,
 } from 'lucide-react';
-import { COURSE_LEVELS, LevelId } from '../data/platformContent';
+import { LevelId } from '../data/platformContent';
 import {
   getPracticeActivitiesForLevel,
   PRACTICE_TYPE_META,
   PracticeActivityType,
 } from '../data/practiceActivities';
 import { useAuth } from '../contexts/AuthContext';
+import { useCmsContent } from '../contexts/CmsContentContext';
 import { usePracticeSession } from '../hooks/usePracticeSession';
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
 import { ActivityRunner } from './practice/ActivityRunner';
@@ -53,10 +54,11 @@ export function PracticeWorkspace({
   onBackToDashboard,
 }: PracticeWorkspaceProps) {
   const { authBusy, signInWithGoogle } = useAuth();
+  const { levels } = useCmsContent();
   const onlineState = useOnlineStatus();
   const level = useMemo(
-    () => COURSE_LEVELS.find((l) => l.id === levelId) ?? COURSE_LEVELS[0],
-    [levelId]
+    () => levels.find((l) => l.id === levelId) ?? levels[0],
+    [levels, levelId]
   );
 
   const allActivities = useMemo(() => getPracticeActivitiesForLevel(level.id), [level.id]);
@@ -143,7 +145,7 @@ export function PracticeWorkspace({
           </button>
 
           <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar" role="group" aria-label="तह छनोट">
-            {COURSE_LEVELS.map((lvl) => {
+            {levels.map((lvl) => {
               const active = lvl.id === level.id;
               return (
                 <button
@@ -198,7 +200,7 @@ export function PracticeWorkspace({
 
           {/* Level Switcher */}
           <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="तह छनोट">
-            {COURSE_LEVELS.map((lvl) => {
+            {levels.map((lvl) => {
               const active = lvl.id === level.id;
               return (
                 <button

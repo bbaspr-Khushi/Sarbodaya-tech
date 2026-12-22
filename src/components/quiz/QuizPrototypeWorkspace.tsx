@@ -23,13 +23,14 @@ import {
   WifiOff,
   XCircle,
 } from 'lucide-react';
-import { COURSE_LEVELS, LevelId, MethodStepId } from '../../data/platformContent';
+import { LevelId, MethodStepId } from '../../data/platformContent';
 import {
   PROTOTYPE_QUIZ_QUESTIONS,
   QUIZ_LEVEL_META,
   QuizUxSimulationMode,
 } from '../../data/quizPrototypeData';
 import { useAuth } from '../../contexts/AuthContext';
+import { useCmsContent } from '../../contexts/CmsContentContext';
 import { useOnlineStatus } from '../../hooks/useOnlineStatus';
 import { REDESIGN_ASSETS } from '../../lib/visualAssets';
 import { CLOUD_PRACTICE_SYNC_ENABLED } from '../../lib/syncManager';
@@ -102,14 +103,15 @@ export function QuizPrototypeWorkspace({
   onReturnToAssessment,
 }: QuizPrototypeWorkspaceProps) {
   const { authReady, user, enrollments, toggleMethodStep } = useAuth();
+  const { levels } = useCmsContent();
   const onlineState = useOnlineStatus();
   const isVerifiedSignedIn = Boolean(user && user.emailVerified);
   const uid = isVerifiedSignedIn ? user?.uid ?? null : null;
   const actorScope = useMemo(() => resolveQuizActorScope(uid), [uid]);
 
   const level = useMemo(
-    () => COURSE_LEVELS.find((l) => l.id === levelId) ?? COURSE_LEVELS[0],
-    [levelId]
+    () => levels.find((l) => l.id === levelId) ?? levels[0],
+    [levels, levelId]
   );
   const meta = QUIZ_LEVEL_META[level.id];
 
@@ -557,7 +559,7 @@ export function QuizPrototypeWorkspace({
 
           {/* Level Switcher */}
           <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="तह छनोट">
-            {COURSE_LEVELS.map((lvl) => {
+            {levels.map((lvl) => {
               const active = lvl.id === level.id;
               return (
                 <button

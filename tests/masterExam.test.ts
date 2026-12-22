@@ -829,6 +829,54 @@ describe('Certificate Verification Sync & Reconciliation Regression Guards', () 
   });
 });
 
+describe('Certificate Portal Question & Answer Review Guards', () => {
+  it('provides complete options, correct indices, and explanations across Basic (10), Intermediate (20), and Advanced (30)', () => {
+    const basicQs = getQuestionsForCertificateLevel('basic');
+    const intQs = getQuestionsForCertificateLevel('intermediate');
+    const advQs = getQuestionsForCertificateLevel('advanced');
 
+    assert.equal(basicQs.length, 10);
+    assert.equal(intQs.length, 20);
+    assert.equal(advQs.length, 30);
 
+    for (const q of advQs) {
+      assert.ok(q.options.length >= 2);
+      assert.ok(q.correctOptionIndices.length >= 1);
+      for (const idx of q.correctOptionIndices) {
+        assert.ok(idx >= 0 && idx < q.options.length);
+      }
+      assert.ok(q.explanation.trim().length > 10);
+    }
+  });
 
+  it('renders full options with right/wrong markers and Nepali explanations in QuestionAnswerReviewList', () => {
+    const reviewListSource = fs.readFileSync(
+      path.resolve(process.cwd(), 'src/components/exam/QuestionAnswerReviewList.tsx'),
+      'utf8'
+    );
+    assert.ok(reviewListSource.includes('q.options.map'));
+    assert.ok(reviewListSource.includes('सही उत्तर'));
+    assert.ok(reviewListSource.includes('गलत विकल्प'));
+    assert.ok(reviewListSource.includes('तपाईँको छनोट · गलत'));
+    assert.ok(reviewListSource.includes('CheckCircle2'));
+    assert.ok(reviewListSource.includes('XCircle'));
+    assert.ok(reviewListSource.includes('व्याख्या:'));
+    assert.ok(reviewListSource.includes('incorrect_only'));
+  });
+
+  it('wires Q&A Review across post-exam results, Attempt History, and dedicated portal panel while hiding during active exam', () => {
+    const workshopSource = fs.readFileSync(
+      path.resolve(process.cwd(), 'src/components/WorkshopMVP.tsx'),
+      'utf8'
+    );
+    assert.ok(workshopSource.includes('QuestionAnswerReviewList'));
+    assert.ok(workshopSource.includes('id="certificate-qa-review-section"'));
+    assert.ok(workshopSource.includes('expandedHistoryAttemptId'));
+    assert.ok(workshopSource.includes('portalReviewOpen'));
+    assert.ok(workshopSource.includes('handleOpenPortalQuestionReview'));
+    assert.ok(workshopSource.includes('questionResults={latestResult.grade.questionResults}'));
+    assert.ok(workshopSource.includes('{!examStarted && isVerifiedUser && myAttempts.length > 0 && ('));
+    assert.ok(workshopSource.includes('setPortalReviewOpen(false);'));
+    assert.ok(workshopSource.includes('setExpandedHistoryAttemptId(null);'));
+  });
+});

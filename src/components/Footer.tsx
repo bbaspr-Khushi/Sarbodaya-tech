@@ -1,4 +1,5 @@
 import { OnlineStatusState } from '../hooks/useOnlineStatus';
+import { useCmsContent } from '../contexts/CmsContentContext';
 import { NetworkStatusBadge } from './pwa/NetworkStatusBar';
 import { AiBrandMark } from './AiBrandMark';
 
@@ -19,6 +20,8 @@ export function Footer({
   onOpenVerify,
   onlineState,
 }: FooterProps) {
+  const { siteSettings } = useCmsContent();
+
   return (
     <footer className="border-t border-white/10 bg-[#080E1C] text-white pt-10 lg:pt-12 pb-8 lg:pb-[calc(3rem+env(safe-area-inset-bottom,0px))] safe-px print:hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -35,8 +38,7 @@ export function Footer({
               </span>
             </div>
             <p className="text-sm text-slate-300 leading-relaxed">
-              Learn AI. Understand AI. Apply AI. — सबैका लागि सरल, जिम्मेवार र व्यावहारिक नेपाली AI
-              शिक्षा प्लेटफर्म।
+              {siteSettings.footerTagline}
             </p>
           </div>
 

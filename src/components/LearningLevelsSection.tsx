@@ -9,8 +9,9 @@ import {
   Video,
   Workflow,
 } from 'lucide-react';
-import { COURSE_LEVELS, LevelId } from '../data/platformContent';
+import { LevelId } from '../data/platformContent';
 import { useAuth } from '../contexts/AuthContext';
+import { useCmsContent } from '../contexts/CmsContentContext';
 import { LEVEL_ACCENT_META, REDESIGN_ASSETS } from '../lib/visualAssets';
 import { ResilientImage } from './ResilientImage';
 
@@ -28,6 +29,7 @@ const HIGHLIGHT_ICONS = {
 
 export function LearningLevelsSection({ onSelectLevel }: LearningLevelsSectionProps) {
   const { enrollments } = useAuth();
+  const { levels } = useCmsContent();
 
   return (
     <section
@@ -52,7 +54,10 @@ export function LearningLevelsSection({ onSelectLevel }: LearningLevelsSectionPr
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-7">
-          {COURSE_LEVELS.map((level) => {
+          {levels.map((level) => {
+            const cardImageSrc = level.imagePath.startsWith('https://')
+              ? level.imagePath
+              : REDESIGN_ASSETS.levelCardImage[level.id];
             const enrollment = enrollments[level.id];
             const completedCount = enrollment?.completedSteps.length ?? 0;
             const progressPct = Math.min(100, Math.round((completedCount / 5) * 100));
@@ -72,7 +77,7 @@ export function LearningLevelsSection({ onSelectLevel }: LearningLevelsSectionPr
                 >
                   <div className="relative aspect-[16/10] sm:aspect-[4/3] w-full overflow-hidden bg-[#0D1B3E] border-b border-[#E5EAF2]">
                     <ResilientImage
-                      src={REDESIGN_ASSETS.levelCardImage[level.id]}
+                      src={cardImageSrc}
                       alt={level.imageAlt}
                       fallbackTitle={level.englishTitle}
                       loading="lazy"
