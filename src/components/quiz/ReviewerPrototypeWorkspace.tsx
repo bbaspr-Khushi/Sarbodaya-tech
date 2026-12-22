@@ -40,6 +40,13 @@ const DIFFICULTY_LABELS: Record<PrototypeDifficulty, string> = {
   challenging: 'विश्लेषणात्मक (Challenging)',
 };
 
+const QUESTION_TYPE_LABELS: Record<PrototypeQuestionType, string> = {
+  mcq: 'MCQ',
+  true_false: 'True / False',
+  multiple_select: 'Multiple Select',
+  scenario: 'Scenario',
+};
+
 function StatusLabel({ status }: { status: DraftReviewStatus }) {
   if (status === 'approved') {
     return (
@@ -78,8 +85,10 @@ export function ReviewerPrototypeWorkspace({
   // Edit state
   const [editing, setEditing] = useState(false);
   const [editPrompt, setEditPrompt] = useState('');
+  const [editScenarioContext, setEditScenarioContext] = useState('');
   const [editOptions, setEditOptions] = useState<string[]>([]);
   const [editCorrectIdx, setEditCorrectIdx] = useState(0);
+  const [editCorrectIndices, setEditCorrectIndices] = useState<number[]>([]);
   const [editExplanation, setEditExplanation] = useState('');
   const [editDifficulty, setEditDifficulty] = useState<PrototypeDifficulty>('medium');
   const [editNote, setEditNote] = useState('');
@@ -132,8 +141,14 @@ export function ReviewerPrototypeWorkspace({
 
   const beginEdit = (draft: PrototypeReviewerDraftItem) => {
     setEditPrompt(draft.prompt);
+    setEditScenarioContext(draft.scenarioContext ?? '');
     setEditOptions([...draft.options]);
     setEditCorrectIdx(draft.correctOptionIndex);
+    setEditCorrectIndices(
+      draft.correctOptionIndices && draft.correctOptionIndices.length > 0
+        ? [...draft.correctOptionIndices]
+        : [draft.correctOptionIndex]
+    );
     setEditExplanation(draft.explanation);
     setEditDifficulty(draft.difficulty);
     setEditNote(draft.reviewerNote ?? '');
@@ -147,11 +162,24 @@ export function ReviewerPrototypeWorkspace({
       prev.map((item) => {
         if (item.id !== selectedDraft.id) return item;
         if (editing) {
+          const cleanMulti = Array.from(new Set(editCorrectIndices)).sort((a, b) => a - b);
           return {
             ...item,
+            ...(item.type === 'scenario'
+              ? { scenarioContext: editScenarioContext.trim() || item.scenarioContext }
+              : {}),
             prompt: editPrompt.trim() || item.prompt,
             options: editOptions.map((opt, idx) => opt.trim() || item.options[idx]),
-            correctOptionIndex: editCorrectIdx,
+            correctOptionIndex:
+              item.type === 'multiple_select'
+                ? cleanMulti[0] ?? item.correctOptionIndex
+                : editCorrectIdx,
+            ...(item.type === 'multiple_select'
+              ? {
+                  correctOptionIndices:
+                    cleanMulti.length > 0 ? cleanMulti : item.correctOptionIndices,
+                }
+              : {}),
             explanation: editExplanation.trim() || item.explanation,
             difficulty: editDifficulty,
             reviewerNote: editNote.trim(),
@@ -364,7 +392,7 @@ export function ReviewerPrototypeWorkspace({
                       </p>
                       <p className="text-xs text-[#64748B]">
                         {LEVEL_NAMES[draft.levelId]} ·{' '}
-                        {draft.type === 'mcq' ? 'MCQ' : 'True/False'} ·{' '}
+                        {QUESTION_TYPE_LABELS[draft.type]} ·{' '}
                         {DIFFICULTY_LABELS[draft.difficulty]}
                       </p>
                       <p className="text-[11px] text-[#64748B] truncate py-0.5">
@@ -388,7 +416,7 @@ export function ReviewerPrototypeWorkspace({
                       <span aria-hidden="true">·</span>
                       <span>{LEVEL_NAMES[selectedDraft.levelId]}</span>
                       <span aria-hidden="true">·</span>
-                      <span>{selectedDraft.type === 'mcq' ? 'MCQ' : 'True / False'}</span>
+                      <span>{QUESTION_TYPE_LABELS[selectedDraft.type]}</span>
                     </div>
                     <h2 className="font-display text-xl font-semibold text-[#172033]">
                       Question Review (मस्यौदा निरीक्षण)
@@ -425,6 +453,20 @@ export function ReviewerPrototypeWorkspace({
 
                 {editing ? (
                   <div className="space-y-4">
+                    {selectedDraft.type === 'scenario' && (
+                      <div className="space-y-1.5">
+                        <label className="block text-xs font-semibold text-[#172033]">
+                          परिस्थिति सन्दर्भ (Scenario Context)
+                        </label>
+                        <textarea
+                          rows={2}
+                          value={editScenarioContext}
+                          onChange={(e) => setEditScenarioContext(e.target.value)}
+                          className="w-full px-3.5 py-2.5 text-sm rounded-xl bg-[#F7F9FC] border border-[#E5EAF2] text-[#172033] focus:outline-none focus:border-[#2563EB] focus:bg-white"
+                        />
+                      </div>
+                    )}
+
                     <div className="space-y-1.5">
                       <label className="block text-xs font-semibold text-[#172033]">
                         प्रश्न पाठ (Question Text)
@@ -443,14 +485,30 @@ export function ReviewerPrototypeWorkspace({
                       </span>
                       {editOptions.map((opt, idx) => (
                         <div key={idx} className="flex items-center gap-2.5">
-                          <input
-                            type="radio"
-                            name="reviewer-correct-option"
-                            checked={editCorrectIdx === idx}
-                            onChange={() => setEditCorrectIdx(idx)}
-                            aria-label={`विकल्प ${idx + 1} सही मान्नुहोस्`}
-                            className="accent-[#0F766E] w-4 h-4 shrink-0 cursor-pointer"
-                          />
+                          {selectedDraft.type === 'multiple_select' ? (
+                            <input
+                              type="checkbox"
+                              checked={editCorrectIndices.includes(idx)}
+                              onChange={() =>
+                                setEditCorrectIndices((prev) =>
+                                  prev.includes(idx)
+                                    ? prev.filter((x) => x !== idx)
+                                    : [...prev, idx].sort((a, b) => a - b)
+                                )
+                              }
+                              aria-label={`विकल्प ${idx + 1} सही मान्नुहोस्`}
+                              className="accent-[#0F766E] w-4 h-4 shrink-0 cursor-pointer"
+                            />
+                          ) : (
+                            <input
+                              type="radio"
+                              name="reviewer-correct-option"
+                              checked={editCorrectIdx === idx}
+                              onChange={() => setEditCorrectIdx(idx)}
+                              aria-label={`विकल्प ${idx + 1} सही मान्नुहोस्`}
+                              className="accent-[#0F766E] w-4 h-4 shrink-0 cursor-pointer"
+                            />
+                          )}
                           <input
                             type="text"
                             value={opt}
@@ -509,6 +567,14 @@ export function ReviewerPrototypeWorkspace({
                   </div>
                 ) : (
                   <div className="space-y-4">
+                    {selectedDraft.scenarioContext && (
+                      <div className="p-3.5 rounded-xl bg-[#F7F9FC] border border-[#E5EAF2] space-y-1">
+                        <p className="text-xs font-semibold text-[#0F766E]">परिस्थिति सन्दर्भ</p>
+                        <p className="text-xs sm:text-sm text-[#172033] leading-relaxed">
+                          {selectedDraft.scenarioContext}
+                        </p>
+                      </div>
+                    )}
                     <div className="space-y-1.5">
                       <p className="text-xs font-medium text-[#64748B]">प्रश्न (Question Text)</p>
                       <p className="font-display text-base sm:text-lg font-medium text-[#172033] leading-relaxed">
@@ -520,7 +586,11 @@ export function ReviewerPrototypeWorkspace({
                       <p className="text-xs font-medium text-[#64748B]">विकल्पहरू र सही उत्तर</p>
                       <div className="space-y-2">
                         {selectedDraft.options.map((opt, idx) => {
-                          const isCorrect = idx === selectedDraft.correctOptionIndex;
+                          const isCorrect =
+                            selectedDraft.type === 'multiple_select' &&
+                            selectedDraft.correctOptionIndices
+                              ? selectedDraft.correctOptionIndices.includes(idx)
+                              : idx === selectedDraft.correctOptionIndex;
                           return (
                             <div
                               key={opt}
@@ -663,9 +733,11 @@ export function ReviewerPrototypeWorkspace({
                 aria-label="प्रश्न प्रकार अनुसार छान्नुहोस्"
                 className="px-3 py-2 min-h-[42px] text-xs sm:text-sm rounded-xl bg-[#F7F9FC] border border-[#E5EAF2] text-[#172033] focus:outline-none focus:border-[#2563EB] focus:bg-white"
               >
-                <option value="all">सबै प्रकार (MCQ / True-False)</option>
+                <option value="all">सबै प्रकार (All Types)</option>
                 <option value="mcq">MCQ मात्र</option>
                 <option value="true_false">True / False मात्र</option>
+                <option value="multiple_select">Multiple Select मात्र</option>
+                <option value="scenario">Scenario मात्र</option>
               </select>
             </div>
           </div>
@@ -691,26 +763,36 @@ export function ReviewerPrototypeWorkspace({
             </div>
           ) : (
             <div className="divide-y divide-[#E5EAF2]">
-              {filteredApprovedBank.map((item) => (
-                <article key={item.id} className="py-5 space-y-2.5">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-xs text-[#64748B]">
-                      {LEVEL_NAMES[item.levelId]} · {item.moduleTitle} ·{' '}
-                      {item.type === 'mcq' ? 'MCQ' : 'True / False'} ·{' '}
-                      {DIFFICULTY_LABELS[item.difficulty]}
-                    </span>
-                    <StatusLabel status={item.status} />
-                  </div>
-                  <h3 className="font-display text-base font-medium text-[#172033]">
-                    {item.prompt}
-                  </h3>
-                  <p className="text-xs sm:text-sm text-[#172033]">
-                    <strong className="text-[#15803D]">सही उत्तर:</strong>{' '}
-                    {item.options[item.correctOptionIndex]}
-                  </p>
-                  <p className="text-xs text-[#64748B] leading-relaxed">{item.explanation}</p>
-                </article>
-              ))}
+              {filteredApprovedBank.map((item) => {
+                const correctTexts =
+                  item.type === 'multiple_select' && item.correctOptionIndices
+                    ? item.correctOptionIndices.map((idx) => item.options[idx]).filter(Boolean).join(' · ')
+                    : item.options[item.correctOptionIndex];
+                return (
+                  <article key={item.id} className="py-5 space-y-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-xs text-[#64748B]">
+                        {LEVEL_NAMES[item.levelId]} · {item.moduleTitle} ·{' '}
+                        {QUESTION_TYPE_LABELS[item.type]} ·{' '}
+                        {DIFFICULTY_LABELS[item.difficulty]}
+                      </span>
+                      <StatusLabel status={item.status} />
+                    </div>
+                    {item.scenarioContext && (
+                      <p className="text-xs text-[#64748B] bg-[#F7F9FC] border border-[#E5EAF2] rounded-lg px-3 py-2">
+                        {item.scenarioContext}
+                      </p>
+                    )}
+                    <h3 className="font-display text-base font-medium text-[#172033]">
+                      {item.prompt}
+                    </h3>
+                    <p className="text-xs sm:text-sm text-[#172033]">
+                      <strong className="text-[#15803D]">सही उत्तर:</strong> {correctTexts}
+                    </p>
+                    <p className="text-xs text-[#64748B] leading-relaxed">{item.explanation}</p>
+                  </article>
+                );
+              })}
             </div>
           )}
         </div>

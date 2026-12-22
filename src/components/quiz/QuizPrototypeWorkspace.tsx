@@ -25,7 +25,7 @@ import {
 } from 'lucide-react';
 import { LevelId, MethodStepId } from '../../data/platformContent';
 import {
-  PROTOTYPE_QUIZ_QUESTIONS,
+  getQuizQuestionsForSession,
   QUIZ_LEVEL_META,
   QuizUxSimulationMode,
 } from '../../data/quizPrototypeData';
@@ -36,8 +36,12 @@ import { REDESIGN_ASSETS } from '../../lib/visualAssets';
 import { CLOUD_PRACTICE_SYNC_ENABLED } from '../../lib/syncManager';
 import {
   auditLevelFixtureCoverage,
+  extractSelectedOptionIndices,
+  getExpectedOptionIndices,
+  isQuizQuestionAnswered,
   MAX_QUIZ_ATTEMPTS,
   PASSING_THRESHOLD_PERCENT,
+  QuizQuestionType,
   scoreQuizAttempt,
   validateQuizQuestionSet,
 } from '../../lib/quiz/quizEngine';
@@ -86,6 +90,20 @@ const DIFFICULTY_LABELS = {
   challenging: 'विश्लेषणात्मक (Challenging)',
 } as const;
 
+const QUESTION_TYPE_LABELS: Record<QuizQuestionType, string> = {
+  mcq: 'Single MCQ (एक सही उत्तर)',
+  true_false: 'True / False (सही/गलत)',
+  multiple_select: 'Multiple Select (बहु-उत्तर · आंशिक अङ्क)',
+  scenario: 'Scenario (परिस्थिति आधारित)',
+};
+
+const QUESTION_TYPE_SHORT: Record<QuizQuestionType, string> = {
+  mcq: 'MCQ',
+  true_false: 'True / False',
+  multiple_select: 'Multiple Select',
+  scenario: 'Scenario',
+};
+
 function createSubmissionToken(levelId: LevelId): string {
   return `${levelId}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 }
@@ -127,20 +145,34 @@ export function QuizPrototypeWorkspace({
     return undefined;
   }, [initialModuleIndex, level.modules.length]);
 
-  const rawQuestions = PROTOTYPE_QUIZ_QUESTIONS[level.id];
-  const validation = useMemo(() => validateQuizQuestionSet(rawQuestions), [rawQuestions]);
+  const sessionQuestions = useMemo(
+    () => getQuizQuestionsForSession(level.id, validInitialModuleIndex),
+    [level.id, validInitialModuleIndex]
+  );
+  const validation = useMemo(
+    () => validateQuizQuestionSet(sessionQuestions),
+    [sessionQuestions]
+  );
 
   const selectedModuleHasDedicatedQuestions = useMemo(() => {
     if (validInitialModuleIndex === undefined) return true;
-    return validation.validQuestions.some((q) => q.moduleIndex === validInitialModuleIndex);
-  }, [validation.validQuestions, validInitialModuleIndex]);
+    return sessionQuestions.length > 0;
+  }, [sessionQuestions.length, validInitialModuleIndex]);
 
-  const questions = useMemo(() => {
-    if (validInitialModuleIndex === undefined) {
-      return validation.validQuestions;
+  const questions = validation.validQuestions;
+
+  const formatBreakdown = useMemo(() => {
+    const counts: Record<QuizQuestionType, number> = {
+      mcq: 0,
+      true_false: 0,
+      multiple_select: 0,
+      scenario: 0,
+    };
+    for (const q of questions) {
+      counts[q.type] += 1;
     }
-    return validation.validQuestions.filter((q) => q.moduleIndex === validInitialModuleIndex);
-  }, [validation.validQuestions, validInitialModuleIndex]);
+    return counts;
+  }, [questions]);
 
   const coverageReport = useMemo(
     () => auditLevelFixtureCoverage(level, validation.validQuestions),
@@ -155,7 +187,7 @@ export function QuizPrototypeWorkspace({
   const [screen, setScreen] = useState<QuizScreenMode>('overview');
   const [simMode, setSimMode] = useState<QuizUxSimulationMode>('normal');
   const [questionIndex, setQuestionIndex] = useState(0);
-  const [selectedAnswers, setSelectedAnswers] = useState<Record<string, number>>({});
+  const [selectedAnswers, setSelectedAnswers] = useState<Record<string, number | number[]>>({});
   const [confirmSubmitOpen, setConfirmSubmitOpen] = useState(false);
 
   // Persisted IndexedDB state
@@ -288,7 +320,9 @@ export function QuizPrototypeWorkspace({
   );
 
   const currentQuestion = questions[questionIndex] ?? questions[0];
-  const answeredCount = questions.filter((q) => selectedAnswers[q.id] !== undefined).length;
+  const answeredCount = questions.filter((q) =>
+    isQuizQuestionAnswered(q, selectedAnswers[q.id])
+  ).length;
   const unansweredCount = questions.length - answeredCount;
   const isQuizSessionActive = activeSessionId !== null;
 
@@ -940,6 +974,21 @@ export function QuizPrototypeWorkspace({
                   <p className="text-sm text-[#1E293B] leading-relaxed">
                     {level.detailedSummary}
                   </p>
+                  <p className="text-xs text-[#64748B] tabular-nums pt-1">
+                    मिश्रित प्रश्न संरचना:{' '}
+                    {[
+                      formatBreakdown.mcq > 0 ? `${formatBreakdown.mcq} Single MCQ` : null,
+                      formatBreakdown.true_false > 0
+                        ? `${formatBreakdown.true_false} True/False`
+                        : null,
+                      formatBreakdown.multiple_select > 0
+                        ? `${formatBreakdown.multiple_select} Multiple Select`
+                        : null,
+                      formatBreakdown.scenario > 0 ? `${formatBreakdown.scenario} Scenario` : null,
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </p>
                 </div>
 
                 {/* Transparent Fixture Audit for Level-Wide View when some module fixtures are missing */}
@@ -1053,7 +1102,7 @@ export function QuizPrototypeWorkspace({
                   {questions.map((q, idx) => (
                     <div key={q.id} className="py-2.5 space-y-0.5">
                       <p className="text-xs font-semibold text-[#0F766E] tabular-nums">
-                        प्रश्न {idx + 1} · {q.type === 'mcq' ? 'MCQ' : 'True / False'} ·{' '}
+                        प्रश्न {idx + 1} · {QUESTION_TYPE_SHORT[q.type]} ·{' '}
                         {DIFFICULTY_LABELS[q.difficulty]}
                       </p>
                       <p className="text-xs text-[#1E293B] line-clamp-1">{q.moduleTitle}</p>
@@ -1076,10 +1125,8 @@ export function QuizPrototypeWorkspace({
                       {retryStatus.attemptsUsed + 1}/{retryStatus.maxAttempts}
                     </span>
                     <span>
-                      {currentQuestion.type === 'mcq'
-                        ? 'MCQ (बहुवैकल्पिक)'
-                        : 'True / False (सही/गलत)'}{' '}
-                      · {DIFFICULTY_LABELS[currentQuestion.difficulty]}
+                      {QUESTION_TYPE_LABELS[currentQuestion.type]} ·{' '}
+                      {DIFFICULTY_LABELS[currentQuestion.difficulty]}
                     </span>
                   </div>
                   <div
@@ -1102,59 +1149,154 @@ export function QuizPrototypeWorkspace({
                   </p>
                 </div>
 
+                {/* Scenario Context Box (only for Scenario questions) */}
+                {currentQuestion.scenarioContext && (
+                  <div className="p-4 rounded-xl bg-[#F7F9FC] border border-[#E2E8F0] space-y-1.5">
+                    <p className="text-xs font-semibold text-[#0F766E]">
+                      परिस्थिति सन्दर्भ (Classroom / Educator Scenario)
+                    </p>
+                    <p className="text-sm text-[#1E293B] leading-relaxed">
+                      {currentQuestion.scenarioContext}
+                    </p>
+                  </div>
+                )}
+
                 {/* Question Prompt */}
-                <h2 className="font-display text-lg sm:text-xl font-semibold text-[#142B4A] leading-snug">
-                  {currentQuestion.prompt}
-                </h2>
+                <div className="space-y-1.5">
+                  <h2 className="font-display text-lg sm:text-xl font-semibold text-[#142B4A] leading-snug">
+                    {currentQuestion.prompt}
+                  </h2>
+                  {currentQuestion.type === 'multiple_select' && (
+                    <p className="text-xs font-medium text-[#2563EB] tabular-nums">
+                      एकभन्दा बढी सही उत्तर छान्नुहोस् (आंशिक अङ्क उपलब्ध · हाल{' '}
+                      {extractSelectedOptionIndices(currentQuestion, selectedAnswers[currentQuestion.id]).length}{' '}
+                      विकल्प छानियो)
+                    </p>
+                  )}
+                </div>
 
                 {/* Options */}
-                <div
-                  role="radiogroup"
-                  aria-label={`प्रश्न ${questionIndex + 1} का विकल्पहरू`}
-                  className="space-y-3"
-                >
-                  {currentQuestion.options.map((optionText, optIdx) => {
-                    const isSelected = selectedAnswers[currentQuestion.id] === optIdx;
-                    const optionPrefix =
-                      currentQuestion.type === 'mcq'
-                        ? String.fromCharCode(65 + optIdx)
-                        : optIdx === 0
-                          ? 'T'
-                          : 'F';
-                    return (
-                      <button
-                        key={optionText}
-                        type="button"
-                        role="radio"
-                        aria-checked={isSelected}
-                        onClick={() =>
-                          setSelectedAnswers((prev) => ({
+                {currentQuestion.type === 'multiple_select' ? (
+                  <div
+                    role="group"
+                    aria-label={`प्रश्न ${questionIndex + 1} का बहु-उत्तर विकल्पहरू`}
+                    className="space-y-3"
+                  >
+                    {currentQuestion.options.map((optionText, optIdx) => {
+                      const currentSelected = extractSelectedOptionIndices(
+                        currentQuestion,
+                        selectedAnswers[currentQuestion.id]
+                      );
+                      const isSelected = currentSelected.includes(optIdx);
+                      const optionPrefix = String.fromCharCode(65 + optIdx);
+
+                      const toggleCheckbox = () => {
+                        setSelectedAnswers((prev) => {
+                          const existing = extractSelectedOptionIndices(
+                            currentQuestion,
+                            prev[currentQuestion.id]
+                          );
+                          const nextSet = new Set(existing);
+                          if (nextSet.has(optIdx)) {
+                            nextSet.delete(optIdx);
+                          } else {
+                            nextSet.add(optIdx);
+                          }
+                          const sorted = Array.from(nextSet).sort((a, b) => a - b);
+                          if (sorted.length === 0) {
+                            const nextState = { ...prev };
+                            delete nextState[currentQuestion.id];
+                            return nextState;
+                          }
+                          return {
                             ...prev,
-                            [currentQuestion.id]: optIdx,
-                          }))
-                        }
-                        className={`w-full p-4 min-h-[52px] rounded-xl border text-left flex items-start gap-3 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] ${
-                          isSelected
-                            ? 'bg-[#F0FDFA] border-[#0F766E] text-[#142B4A] font-medium shadow-xs'
-                            : 'bg-[#F7F9FC] border-[#E2E8F0] text-[#1E293B] hover:bg-white hover:border-[#0F766E]/45'
-                        }`}
-                      >
-                        <span
-                          className={`w-7 h-7 rounded-lg text-xs font-bold flex items-center justify-center shrink-0 border ${
+                            [currentQuestion.id]: sorted,
+                          };
+                        });
+                      };
+
+                      return (
+                        <button
+                          key={optionText}
+                          type="button"
+                          role="checkbox"
+                          aria-checked={isSelected}
+                          onClick={toggleCheckbox}
+                          className={`w-full p-4 min-h-[52px] rounded-xl border text-left flex items-start gap-3 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] ${
                             isSelected
-                              ? 'bg-[#142B4A] text-white border-[#142B4A]'
-                              : 'bg-white text-[#142B4A] border-[#E2E8F0]'
+                              ? 'bg-[#F0FDFA] border-[#0F766E] text-[#142B4A] font-medium shadow-xs'
+                              : 'bg-[#F7F9FC] border-[#E2E8F0] text-[#1E293B] hover:bg-white hover:border-[#0F766E]/45'
                           }`}
                         >
-                          {optionPrefix}
-                        </span>
-                        <span className="text-sm sm:text-base leading-relaxed pt-0.5">
-                          {optionText}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
+                          <span
+                            className={`w-7 h-7 rounded-md text-xs font-bold flex items-center justify-center shrink-0 border ${
+                              isSelected
+                                ? 'bg-[#0F766E] text-white border-[#0F766E]'
+                                : 'bg-white text-[#142B4A] border-[#E2E8F0]'
+                            }`}
+                          >
+                            {isSelected ? (
+                              <Check className="w-4 h-4" aria-hidden="true" />
+                            ) : (
+                              optionPrefix
+                            )}
+                          </span>
+                          <span className="text-sm sm:text-base leading-relaxed pt-0.5">
+                            {optionText}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <div
+                    role="radiogroup"
+                    aria-label={`प्रश्न ${questionIndex + 1} का विकल्पहरू`}
+                    className="space-y-3"
+                  >
+                    {currentQuestion.options.map((optionText, optIdx) => {
+                      const isSelected = selectedAnswers[currentQuestion.id] === optIdx;
+                      const optionPrefix =
+                        currentQuestion.type === 'true_false'
+                          ? optIdx === 0
+                            ? 'T'
+                            : 'F'
+                          : String.fromCharCode(65 + optIdx);
+                      return (
+                        <button
+                          key={optionText}
+                          type="button"
+                          role="radio"
+                          aria-checked={isSelected}
+                          onClick={() =>
+                            setSelectedAnswers((prev) => ({
+                              ...prev,
+                              [currentQuestion.id]: optIdx,
+                            }))
+                          }
+                          className={`w-full p-4 min-h-[52px] rounded-xl border text-left flex items-start gap-3 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] ${
+                            isSelected
+                              ? 'bg-[#F0FDFA] border-[#0F766E] text-[#142B4A] font-medium shadow-xs'
+                              : 'bg-[#F7F9FC] border-[#E2E8F0] text-[#1E293B] hover:bg-white hover:border-[#0F766E]/45'
+                          }`}
+                        >
+                          <span
+                            className={`w-7 h-7 rounded-lg text-xs font-bold flex items-center justify-center shrink-0 border ${
+                              isSelected
+                                ? 'bg-[#142B4A] text-white border-[#142B4A]'
+                                : 'bg-white text-[#142B4A] border-[#E2E8F0]'
+                            }`}
+                          >
+                            {optionPrefix}
+                          </span>
+                          <span className="text-sm sm:text-base leading-relaxed pt-0.5">
+                            {optionText}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
 
                 {/* Navigation & Submit */}
                 <div className="pt-4 border-t border-[#E2E8F0] flex flex-wrap items-center justify-between gap-3">
@@ -1205,7 +1347,7 @@ export function QuizPrototypeWorkspace({
                 </div>
                 <div className="grid grid-cols-5 gap-2">
                   {questions.map((q, idx) => {
-                    const isAnswered = selectedAnswers[q.id] !== undefined;
+                    const isAnswered = isQuizQuestionAnswered(q, selectedAnswers[q.id]);
                     const isCurrent = idx === questionIndex;
                     return (
                       <button
@@ -1298,8 +1440,8 @@ export function QuizPrototypeWorkspace({
                 </div>
               </div>
 
-              {/* 5 Explicit Quantitative Result Cards */}
-              <div className="grid grid-cols-2 sm:grid-cols-5 gap-3.5">
+              {/* Quantitative Result Summary Cards */}
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
                 <div className="p-4 rounded-xl bg-[#F7F9FC] border border-[#E2E8F0] space-y-1">
                   <p className="text-xs text-[#64748B]">कुल प्रश्न (Total)</p>
                   <p className="font-display text-2xl font-bold text-[#142B4A] tabular-nums">
@@ -1307,13 +1449,19 @@ export function QuizPrototypeWorkspace({
                   </p>
                 </div>
                 <div className="p-4 rounded-xl bg-[#F0FDF4] border border-[#15803D]/30 space-y-1">
-                  <p className="text-xs font-medium text-[#15803D]">सही उत्तर (Correct)</p>
+                  <p className="text-xs font-medium text-[#15803D]">पूर्ण सही (Full)</p>
                   <p className="font-display text-2xl font-bold text-[#15803D] tabular-nums">
                     {activeAttempt.correctCount}
                   </p>
                 </div>
+                <div className="p-4 rounded-xl bg-[#EFF6FF] border border-[#2563EB]/30 space-y-1">
+                  <p className="text-xs font-medium text-[#2563EB]">आंशिक सही (Partial)</p>
+                  <p className="font-display text-2xl font-bold text-[#2563EB] tabular-nums">
+                    {activeAttempt.partialCount ?? 0}
+                  </p>
+                </div>
                 <div className="p-4 rounded-xl bg-[#FEF2F2] border border-[#DC2626]/30 space-y-1">
-                  <p className="text-xs font-medium text-[#DC2626]">गलत उत्तर (Incorrect)</p>
+                  <p className="text-xs font-medium text-[#DC2626]">गलत (Incorrect)</p>
                   <p className="font-display text-2xl font-bold text-[#DC2626] tabular-nums">
                     {activeAttempt.incorrectCount}
                   </p>
@@ -1324,10 +1472,14 @@ export function QuizPrototypeWorkspace({
                     {activeAttempt.unansweredCount}
                   </p>
                 </div>
-                <div className="p-4 rounded-xl bg-[#F0FDFA] border border-[#0F766E]/35 space-y-1 col-span-2 sm:col-span-1">
-                  <p className="text-xs font-medium text-[#0F766E]">प्राप्ताङ्क (%)</p>
+                <div className="p-4 rounded-xl bg-[#F0FDFA] border border-[#0F766E]/35 space-y-1">
+                  <p className="text-xs font-medium text-[#0F766E]">अङ्क / प्रतिशत</p>
                   <p className="font-display text-2xl font-bold text-[#142B4A] tabular-nums">
                     {activeAttempt.percentage}%
+                  </p>
+                  <p className="text-[11px] text-[#0F766E] tabular-nums">
+                    {activeAttempt.pointsEarned ?? activeAttempt.correctCount}/
+                    {activeAttempt.maxPoints ?? activeAttempt.totalQuestions} अङ्क
                   </p>
                 </div>
               </div>
@@ -1475,7 +1627,8 @@ export function QuizPrototypeWorkspace({
                 <div>
                   <p className="text-xs font-semibold text-[#0F766E] tabular-nums">
                     Answer Review · प्रयास #{activeAttempt.attemptNumber} ·{' '}
-                    {activeAttempt.correctCount}/{activeAttempt.totalQuestions} (
+                    {activeAttempt.pointsEarned ?? activeAttempt.correctCount}/
+                    {activeAttempt.maxPoints ?? activeAttempt.totalQuestions} अङ्क (
                     {activeAttempt.percentage}%) · Saved in IndexedDB
                   </p>
                   <h2 className="font-display text-xl sm:text-2xl font-semibold text-[#142B4A]">
@@ -1494,12 +1647,23 @@ export function QuizPrototypeWorkspace({
 
               {activeAttempt.questionResults.map((res, idx) => {
                 const { question, status, selectedOptionText, correctOptionText } = res;
+                const expectedSet = new Set(getExpectedOptionIndices(question));
+                const chosenIndices =
+                  Array.isArray(res.selectedOptionIndices) && res.selectedOptionIndices.length > 0
+                    ? res.selectedOptionIndices
+                    : typeof res.selectedOptionIndex === 'number'
+                      ? [res.selectedOptionIndex]
+                      : [];
+                const chosenSet = new Set(chosenIndices);
+
                 const borderTone =
                   status === 'correct'
                     ? 'border-[#15803D]/35'
-                    : status === 'unanswered'
-                      ? 'border-[#D97706]/35'
-                      : 'border-[#DC2626]/35';
+                    : status === 'partial'
+                      ? 'border-[#2563EB]/35'
+                      : status === 'unanswered'
+                        ? 'border-[#D97706]/35'
+                        : 'border-[#DC2626]/35';
 
                 return (
                   <article
@@ -1509,19 +1673,23 @@ export function QuizPrototypeWorkspace({
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="text-xs text-[#64748B] tabular-nums">
                         प्रश्न {idx + 1} · {question.moduleTitle} ·{' '}
-                        {question.type === 'mcq' ? 'MCQ' : 'True / False'}
+                        {QUESTION_TYPE_SHORT[question.type]}
                       </span>
                       <span
-                        className={`inline-flex items-center gap-1.5 text-xs font-semibold ${
+                        className={`inline-flex items-center gap-1.5 text-xs font-semibold tabular-nums ${
                           status === 'correct'
                             ? 'text-[#15803D]'
-                            : status === 'unanswered'
-                              ? 'text-[#92400E]'
-                              : 'text-[#DC2626]'
+                            : status === 'partial'
+                              ? 'text-[#2563EB]'
+                              : status === 'unanswered'
+                                ? 'text-[#92400E]'
+                                : 'text-[#DC2626]'
                         }`}
                       >
                         {status === 'correct' ? (
                           <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
+                        ) : status === 'partial' ? (
+                          <Check className="w-4 h-4 shrink-0" aria-hidden="true" />
                         ) : status === 'unanswered' ? (
                           <HelpCircle className="w-4 h-4 text-[#D97706] shrink-0" aria-hidden="true" />
                         ) : (
@@ -1529,17 +1697,59 @@ export function QuizPrototypeWorkspace({
                         )}
                         <span>
                           {status === 'correct'
-                            ? 'सही उत्तर (Correct · +1)'
-                            : status === 'unanswered'
-                              ? 'छुटेको (Unanswered · 0)'
-                              : 'गलत उत्तर (Incorrect · 0)'}
+                            ? 'पूर्ण सही (Correct · +1)'
+                            : status === 'partial'
+                              ? `आंशिक सही (Partial Credit · +${res.pointsEarned})`
+                              : status === 'unanswered'
+                                ? 'छुटेको (Unanswered · 0)'
+                                : 'गलत उत्तर (Incorrect · 0)'}
                         </span>
                       </span>
                     </div>
 
+                    {question.scenarioContext && (
+                      <div className="p-3.5 rounded-xl bg-[#F7F9FC] border border-[#E2E8F0] space-y-1">
+                        <p className="text-xs font-semibold text-[#0F766E]">परिस्थिति सन्दर्भ</p>
+                        <p className="text-xs sm:text-sm text-[#1E293B] leading-relaxed">
+                          {question.scenarioContext}
+                        </p>
+                      </div>
+                    )}
+
                     <h3 className="font-display text-base sm:text-lg font-medium text-[#142B4A] leading-snug">
                       {question.prompt}
                     </h3>
+
+                    <div className="space-y-2">
+                      {question.options.map((opt, optIdx) => {
+                        const isRightOpt = expectedSet.has(optIdx);
+                        const isPickedOpt = chosenSet.has(optIdx);
+                        const tone = isRightOpt
+                          ? 'bg-[#F0FDF4] border-[#15803D]/35 text-[#142B4A]'
+                          : isPickedOpt
+                            ? 'bg-[#FEF2F2] border-[#DC2626]/35 text-[#142B4A]'
+                            : 'bg-[#F7F9FC] border-[#E2E8F0] text-[#64748B]';
+                        return (
+                          <div
+                            key={`${question.id}-opt-${optIdx}`}
+                            className={`px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm flex flex-wrap items-center justify-between gap-2 ${tone}`}
+                          >
+                            <span className={isRightOpt || isPickedOpt ? 'font-medium' : ''}>
+                              {opt}
+                            </span>
+                            <span className="text-[11px] font-semibold shrink-0">
+                              {isRightOpt && isPickedOpt
+                                ? '✓ छानिएको · सही उत्तर'
+                                : isRightOpt
+                                  ? '✓ सही उत्तर'
+                                  : isPickedOpt
+                                    ? '✕ छानिएको गलत विकल्प'
+                                    : ''}
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
                       <div className="p-3.5 rounded-xl bg-[#F7F9FC] border border-[#E2E8F0] space-y-1">
@@ -1548,9 +1758,11 @@ export function QuizPrototypeWorkspace({
                           className={
                             status === 'correct'
                               ? 'text-[#15803D] font-semibold'
-                              : status === 'unanswered'
-                                ? 'text-[#92400E] font-semibold'
-                                : 'text-[#DC2626] font-semibold'
+                              : status === 'partial'
+                                ? 'text-[#2563EB] font-semibold'
+                                : status === 'unanswered'
+                                  ? 'text-[#92400E] font-semibold'
+                                  : 'text-[#DC2626] font-semibold'
                           }
                         >
                           {selectedOptionText ?? 'उत्तर छनोट गरिएको छैन (Not Answered)'}
@@ -1677,7 +1889,8 @@ export function QuizPrototypeWorkspace({
 
                       <div className="flex flex-wrap items-center gap-3 text-xs tabular-nums">
                         <span className="font-bold text-[#142B4A]">
-                          {item.correctCount}/{item.totalQuestions} ({item.percentage}%)
+                          {item.pointsEarned ?? item.correctCount}/{item.maxPoints ?? item.totalQuestions} (
+                          {item.percentage}%)
                         </span>
                         <button
                           type="button"

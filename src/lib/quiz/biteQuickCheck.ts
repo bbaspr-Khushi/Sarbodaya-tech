@@ -98,7 +98,9 @@ export function getQuestionsForLearnBite(
   const biteIdx = biteIds.indexOf(targetBiteId);
   if (biteIdx < 0 || biteIds.length === 0) return [];
 
-  const levelPool = PROTOTYPE_QUIZ_QUESTIONS[levelId] ?? [];
+  const levelPool = (PROTOTYPE_QUIZ_QUESTIONS[levelId] ?? []).filter(
+    (q) => q.type !== 'multiple_select'
+  );
   const lessonMatches = levelPool.filter((q) => q.id.startsWith(`${lessonId}-`));
 
   let sourceQuestions = lessonMatches;

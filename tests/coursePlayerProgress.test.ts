@@ -615,13 +615,13 @@ test('Step 08-03 Scenario 6: All 8 Advanced modules have 75 dedicated questions 
   assert.equal(blockedStage.status, 'not_started');
   assert.equal(blockedStage.blockedReason, 'missing_module_questions');
 
-  // Verify QuizPrototypeWorkspace filters by validInitialModuleIndex and keeps missing-module blocking guard in source
+  // Verify QuizPrototypeWorkspace scopes questions via getQuizQuestionsForSession and keeps missing-module blocking guard in source
   const quizWorkspaceSource = fs.readFileSync(
     path.join(ROOT_DIR, 'src/components/quiz/QuizPrototypeWorkspace.tsx'),
     'utf8'
   );
   assert.equal(
-    quizWorkspaceSource.includes('validation.validQuestions.filter((q) => q.moduleIndex === validInitialModuleIndex)'),
+    quizWorkspaceSource.includes('getQuizQuestionsForSession(level.id, validInitialModuleIndex)'),
     true
   );
   assert.equal(

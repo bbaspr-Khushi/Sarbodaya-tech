@@ -2946,7 +2946,9 @@ export function CoursePlayer({
                             ? `तपाईँले उत्कृष्ट ${currentModuleSummary.testSubProgress.bestScorePercent ?? 0}% अङ्कसहित यो मोड्युलको Test चरण पूरा पुष्टि गरिसक्नुभएको छ।`
                             : currentModuleSummary.testSubProgress.hasPassedAttempt
                               ? `तपाईँले ${currentModuleSummary.testSubProgress.bestScorePercent ?? 0}% अङ्क प्राप्त गरिसक्नुभएको छ; अब क्विज नतिजा स्क्रिनमा "Confirm Test Completion" पुष्टि गर्न बाँकी छ।`
-                              : 'MCQ र True/False प्रश्नमा उत्तर दिई कम्तीमा ७०% ल्याएर स्पष्ट पुष्टि गर्नुहोस् (अधिकतम ३ प्रयास)।'}
+                              : level.id === 'advanced'
+                                ? '१५ मिश्रित प्रश्न (MCQ, True/False, बहु-उत्तर र Scenario) मा उत्तर दिई कम्तीमा ७०% ल्याएर स्पष्ट पुष्टि गर्नुहोस् (अधिकतम ३ प्रयास)।'
+                                : 'MCQ र True/False प्रश्नमा उत्तर दिई कम्तीमा ७०% ल्याएर स्पष्ट पुष्टि गर्नुहोस् (अधिकतम ३ प्रयास)।'}
                         </p>
                       </div>
                       <div className="flex flex-wrap items-center gap-2.5 shrink-0">

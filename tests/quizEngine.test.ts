@@ -7,6 +7,7 @@ import { COURSE_LEVELS } from '../src/data/platformContent';
 import { PROTOTYPE_QUIZ_QUESTIONS } from '../src/data/quizPrototypeData';
 import {
   auditLevelFixtureCoverage,
+  isQuizQuestionAnswered,
   MAX_QUIZ_ATTEMPTS,
   PASSING_THRESHOLD_PERCENT,
   QuizQuestion,
@@ -324,4 +325,107 @@ test('Existing routes, components, Firestore rules, and Step 07A sync boundary r
   assert.match(appSource, /LearnerDashboard/);
   assert.match(appSource, /CoursePlayer/);
   assert.match(appSource, /PracticeWorkspace/);
+});
+
+test('Mixed question engine awards fair partial credit on multiple_select and persists array answers', async () => {
+  const mixedQuestions: QuizQuestion[] = [
+    {
+      id: 'mix-ms-2',
+      levelId: 'advanced',
+      moduleIndex: 0,
+      moduleTitle: 'Module 01',
+      lessonRef: 'L1',
+      type: 'multiple_select',
+      difficulty: 'medium',
+      prompt: 'Choose both valid practices',
+      options: ['Right A', 'Right B', 'Wrong C', 'Wrong D'],
+      correctOptionIndex: 0,
+      correctOptionIndices: [0, 1],
+      explanation: 'Both A and B are right.',
+    },
+    {
+      id: 'mix-ms-3',
+      levelId: 'advanced',
+      moduleIndex: 0,
+      moduleTitle: 'Module 01',
+      lessonRef: 'L2',
+      type: 'multiple_select',
+      difficulty: 'challenging',
+      prompt: 'Choose all three valid practices',
+      options: ['Right 1', 'Right 2', 'Right 3', 'Wrong 4'],
+      correctOptionIndex: 0,
+      correctOptionIndices: [0, 1, 2],
+      explanation: '1, 2, 3 are right.',
+    },
+    {
+      id: 'mix-sc-1',
+      levelId: 'advanced',
+      moduleIndex: 0,
+      moduleTitle: 'Module 01',
+      lessonRef: 'L3',
+      type: 'scenario',
+      difficulty: 'medium',
+      scenarioContext: 'A classroom projector is unavailable.',
+      prompt: 'Best teacher response?',
+      options: ['Use board + notes', 'Cancel class'],
+      correctOptionIndex: 0,
+      explanation: 'Board + notes works.',
+    },
+  ];
+
+  assert.equal(validateQuizQuestionSet(mixedQuestions).valid, true);
+  assert.equal(isQuizQuestionAnswered(mixedQuestions[0], []), false);
+  assert.equal(isQuizQuestionAnswered(mixedQuestions[0], [0]), true);
+
+  // Partial credit: 1/2 right = 0.5, 2/3 right = 0.67, scenario right = 1 -> 2.17 / 3 = 72% (Passed)
+  const partialScore = scoreQuizAttempt(mixedQuestions, {
+    'mix-ms-2': [0],
+    'mix-ms-3': [0, 1],
+    'mix-sc-1': 0,
+  });
+  assert.equal(partialScore.correctCount, 1);
+  assert.equal(partialScore.partialCount, 2);
+  assert.equal(partialScore.pointsEarned, 2.17);
+  assert.equal(partialScore.percentage, 72);
+  assert.equal(partialScore.passed, true);
+  assert.equal(partialScore.questionResults[0].status, 'partial');
+  assert.equal(partialScore.questionResults[0].pointsEarned, 0.5);
+  assert.equal(partialScore.questionResults[1].status, 'partial');
+  assert.equal(partialScore.questionResults[1].pointsEarned, 0.67);
+
+  // Anti-gaming: selecting all 4 options on 2-correct question yields 0 (2 hits - 2 misses = 0)
+  const gamingScore = scoreQuizAttempt(mixedQuestions, {
+    'mix-ms-2': [0, 1, 2, 3],
+    'mix-ms-3': [0, 1, 2, 3], // 3 hits - 1 miss = 2/3 = 0.67
+  });
+  assert.equal(gamingScore.questionResults[0].status, 'incorrect');
+  assert.equal(gamingScore.questionResults[0].pointsEarned, 0);
+  assert.equal(gamingScore.questionResults[1].status, 'partial');
+  assert.equal(gamingScore.questionResults[1].pointsEarned, 0.67);
+  assert.equal(gamingScore.questionResults[2].status, 'unanswered');
+
+  // Persists array selectedAnswers & partialCount cleanly in IndexedDB adapter
+  const adapter = new IndexedDbQuizAttemptAdapter(new TestQuizAttemptDb(), 3);
+  const saved = await adapter.recordAttempt({
+    submissionId: 'sub-mixed-1',
+    uid: 'uid_adv_1',
+    levelId: 'advanced',
+    moduleIndex: 0,
+    quizTitle: 'Advanced Mixed Quiz',
+    scoring: partialScore,
+    selectedAnswers: {
+      'mix-ms-2': [0],
+      'mix-ms-3': [0, 1],
+      'mix-sc-1': 0,
+    },
+    syncPreviewState: 'local_indexeddb',
+  });
+  assert.equal(saved.ok, true);
+  const reloaded = await adapter.loadScopeState('uid_adv_1', 'advanced', 0);
+  assert.equal(reloaded.attempts.length, 1);
+  assert.equal(reloaded.attempts[0].partialCount, 2);
+  assert.equal(reloaded.attempts[0].pointsEarned, 2.17);
+  assert.deepEqual(reloaded.attempts[0].selectedAnswers['mix-ms-2'], [0]);
+  assert.deepEqual(reloaded.attempts[0].selectedAnswers['mix-ms-3'], [0, 1]);
+  assert.equal(reloaded.attempts[0].selectedAnswers['mix-sc-1'], 0);
 });

@@ -3,7 +3,11 @@ import assert from 'node:assert/strict';
 import { COURSE_LEVELS } from '../src/data/platformContent';
 import { ENRICHED_LESSONS } from '../src/data/enrichedLessonContent';
 import { ADVANCED_MODULE_ASSESSMENTS } from '../src/data/advancedModuleAssessments';
-import { PROTOTYPE_QUIZ_QUESTIONS } from '../src/data/quizPrototypeData';
+import {
+  ADVANCED_MIXED_QUIZ_SIZE,
+  getQuizQuestionsForSession,
+  PROTOTYPE_QUIZ_QUESTIONS,
+} from '../src/data/quizPrototypeData';
 import { auditLevelFixtureCoverage, validateQuizQuestionSet } from '../src/lib/quiz/quizEngine';
 import { getCurriculumLevelMap, getModuleQuizCoverage } from '../src/lib/progress/curriculumMap';
 
@@ -150,4 +154,49 @@ test('Step 2C-4: All 735 PROTOTYPE_QUIZ_QUESTIONS validate cleanly with unique I
   }
 
   assert.equal(totalCount, 735);
+});
+
+test('Step 3A: Every Advanced module quiz and full Advanced quiz serve exactly 15 mixed-format questions', () => {
+  assert.equal(ADVANCED_MIXED_QUIZ_SIZE, 15);
+  const advLevel = COURSE_LEVELS.find((l) => l.id === 'advanced')!;
+
+  for (let m = 0; m < 8; m += 1) {
+    const modSession = getQuizQuestionsForSession('advanced', m);
+    assert.equal(modSession.length, 15, `Advanced module ${m} session must have 15 questions`);
+
+    const validation = validateQuizQuestionSet(modSession);
+    assert.equal(validation.valid, true, `Validation failed for Advanced module ${m}`);
+
+    const typeCounts = { mcq: 0, true_false: 0, multiple_select: 0, scenario: 0 };
+    for (const q of modSession) {
+      assert.equal(q.moduleIndex, m);
+      typeCounts[q.type] += 1;
+      if (q.type === 'scenario') {
+        assert.ok((q.scenarioContext ?? '').trim().length > 20, `${q.id} needs scenarioContext`);
+      }
+      if (q.type === 'multiple_select') {
+        assert.ok((q.correctOptionIndices ?? []).length >= 2, `${q.id} needs >=2 right answers`);
+      }
+    }
+    assert.deepEqual(
+      typeCounts,
+      { mcq: 6, true_false: 3, multiple_select: 3, scenario: 3 },
+      `Module ${m} must mix all 4 types (6/3/3/3)`
+    );
+  }
+
+  const fullSession = getQuizQuestionsForSession('advanced');
+  assert.equal(fullSession.length, 15, 'Full Advanced quiz session must be capped at 15 questions');
+  const fullValidation = validateQuizQuestionSet(fullSession);
+  assert.equal(fullValidation.valid, true);
+
+  const fullCounts = { mcq: 0, true_false: 0, multiple_select: 0, scenario: 0 };
+  for (const q of fullSession) {
+    fullCounts[q.type] += 1;
+  }
+  assert.deepEqual(fullCounts, { mcq: 6, true_false: 3, multiple_select: 3, scenario: 3 });
+
+  const fullCoverage = auditLevelFixtureCoverage(advLevel, fullSession);
+  assert.deepEqual(fullCoverage.missingModules, []);
+  assert.deepEqual(fullCoverage.coveredModuleIndices, [0, 1, 2, 3, 4, 5, 6, 7]);
 });

@@ -1,6 +1,6 @@
 import { CourseLevel, LevelId } from '../../data/platformContent';
 
-export type QuizQuestionType = 'mcq' | 'true_false';
+export type QuizQuestionType = 'mcq' | 'true_false' | 'multiple_select' | 'scenario';
 export type QuizDifficulty = 'easy' | 'medium' | 'challenging';
 
 export interface QuizQuestion {
@@ -11,9 +11,11 @@ export interface QuizQuestion {
   lessonRef: string;
   type: QuizQuestionType;
   difficulty: QuizDifficulty;
+  scenarioContext?: string;
   prompt: string;
   options: string[];
   correctOptionIndex: number;
+  correctOptionIndices?: number[];
   explanation: string;
   explanationEn?: string;
 }
@@ -21,14 +23,18 @@ export interface QuizQuestion {
 export const PASSING_THRESHOLD_PERCENT = 70;
 export const MAX_QUIZ_ATTEMPTS = 3;
 
-export type QuestionAnswerStatus = 'correct' | 'incorrect' | 'unanswered';
+export type QuestionAnswerStatus = 'correct' | 'partial' | 'incorrect' | 'unanswered';
+
+export type QuizAnswerValue = number | number[] | undefined;
 
 export interface QuestionReviewResult {
   question: QuizQuestion;
   selectedOptionIndex: number | undefined;
+  selectedOptionIndices: number[];
   correctOptionIndex: number;
+  correctOptionIndices: number[];
   status: QuestionAnswerStatus;
-  pointsEarned: 0 | 1;
+  pointsEarned: number;
   selectedOptionText: string | null;
   correctOptionText: string;
 }
@@ -36,6 +42,7 @@ export interface QuestionReviewResult {
 export interface QuizScoringResult {
   totalQuestions: number;
   correctCount: number;
+  partialCount: number;
   incorrectCount: number;
   unansweredCount: number;
   answeredCount: number;
@@ -67,10 +74,73 @@ export interface FixtureCoverageReport {
   missingEnglishExplanationsCount: number;
 }
 
+export function normalizeOptionIndices(
+  indices: number[] | undefined,
+  optionCount: number
+): number[] {
+  if (!Array.isArray(indices)) return [];
+  return Array.from(
+    new Set(
+      indices.filter(
+        (idx) => Number.isInteger(idx) && idx >= 0 && idx < optionCount
+      )
+    )
+  ).sort((a, b) => a - b);
+}
+
+export function getExpectedOptionIndices(
+  question: Pick<QuizQuestion, 'type' | 'options' | 'correctOptionIndex' | 'correctOptionIndices'>
+): number[] {
+  if (question.type === 'multiple_select') {
+    const normalized = normalizeOptionIndices(
+      question.correctOptionIndices,
+      question.options.length
+    );
+    if (normalized.length > 0) return normalized;
+  }
+  if (
+    Number.isInteger(question.correctOptionIndex) &&
+    question.correctOptionIndex >= 0 &&
+    question.correctOptionIndex < question.options.length
+  ) {
+    return [question.correctOptionIndex];
+  }
+  return [];
+}
+
+export function extractSelectedOptionIndices(
+  question: Pick<QuizQuestion, 'type' | 'options'>,
+  rawSelection: QuizAnswerValue
+): number[] {
+  if (Array.isArray(rawSelection)) {
+    const normalized = normalizeOptionIndices(rawSelection, question.options.length);
+    if (question.type === 'multiple_select') {
+      return normalized;
+    }
+    return normalized.length > 0 ? [normalized[0]] : [];
+  }
+  if (
+    typeof rawSelection === 'number' &&
+    Number.isInteger(rawSelection) &&
+    rawSelection >= 0 &&
+    rawSelection < question.options.length
+  ) {
+    return [rawSelection];
+  }
+  return [];
+}
+
+export function isQuizQuestionAnswered(
+  question: Pick<QuizQuestion, 'type' | 'options'>,
+  rawSelection: QuizAnswerValue
+): boolean {
+  return extractSelectedOptionIndices(question, rawSelection).length > 0;
+}
+
 /**
- * Validates that every quiz question conforms to Step 07C-02 metadata rules:
- * unique ID, question text, type, options, valid correctOptionIndex, explanation,
- * course level, module reference, and difficulty.
+ * Validates that every quiz question conforms to metadata rules:
+ * unique ID, question text, supported type (mcq, true_false, multiple_select, scenario),
+ * options, valid correct index/indices, explanation, module reference, and difficulty.
  */
 export function validateQuizQuestionSet(questions: QuizQuestion[]): QuestionValidationSummary {
   const seenIds = new Set<string>();
@@ -93,7 +163,12 @@ export function validateQuizQuestionSet(questions: QuizQuestion[]): QuestionVali
       issues.push({ questionId: id, reason: 'Question text (prompt) is empty.' });
       continue;
     }
-    if (q.type !== 'mcq' && q.type !== 'true_false') {
+    if (
+      q.type !== 'mcq' &&
+      q.type !== 'true_false' &&
+      q.type !== 'multiple_select' &&
+      q.type !== 'scenario'
+    ) {
       issues.push({ questionId: id, reason: `Unsupported question type "${String(q.type)}".` });
       continue;
     }
@@ -108,7 +183,30 @@ export function validateQuizQuestionSet(questions: QuizQuestion[]): QuestionVali
       });
       continue;
     }
-    if (
+    if (q.type === 'multiple_select') {
+      const expected = normalizeOptionIndices(q.correctOptionIndices, q.options.length);
+      if (q.options.length < 3) {
+        issues.push({
+          questionId: id,
+          reason: 'Multiple Select questions must provide at least 3 options.',
+        });
+        continue;
+      }
+      if (expected.length < 2) {
+        issues.push({
+          questionId: id,
+          reason: 'Multiple Select questions must define at least 2 valid correctOptionIndices.',
+        });
+        continue;
+      }
+      if (expected.length >= q.options.length) {
+        issues.push({
+          questionId: id,
+          reason: 'Multiple Select questions must include at least 1 distractor option.',
+        });
+        continue;
+      }
+    } else if (
       !Number.isInteger(q.correctOptionIndex) ||
       q.correctOptionIndex < 0 ||
       q.correctOptionIndex >= q.options.length
@@ -177,40 +275,49 @@ export function auditLevelFixtureCoverage(
   };
 }
 
+function roundTwoDecimals(value: number): number {
+  return Math.round(value * 100) / 100;
+}
+
 /**
- * Deterministic Quiz Scoring Engine (Step 07C-02):
- * - Correct answer = 1 point
- * - Incorrect answer = 0 points
- * - Unanswered question = 0 points
- * - Percentage = Math.round((correctCount / totalQuestions) * 100)
+ * Deterministic Quiz Scoring Engine:
+ * - Single-answer (mcq, true_false, scenario): Correct = 1, Incorrect/Unanswered = 0
+ * - Multiple Select: Partial credit = max(0, (hits - wrongSelections) / totalRightOptions)
+ *   rounded to 2 decimals. Full exact set = 1 ('correct'), 0 < pts < 1 ('partial'),
+ *   0 pts with selection = 'incorrect', no selection = 'unanswered'.
+ * - Percentage = Math.round((pointsEarned / totalQuestions) * 100)
  * - Passing threshold = 70%
  */
 export function scoreQuizAttempt(
   questions: QuizQuestion[],
-  selectedAnswers: Record<string, number | undefined>,
+  selectedAnswers: Record<string, QuizAnswerValue>,
   passingThresholdPercent: number = PASSING_THRESHOLD_PERCENT
 ): QuizScoringResult {
   const totalQuestions = questions.length;
   let correctCount = 0;
+  let partialCount = 0;
   let incorrectCount = 0;
   let unansweredCount = 0;
+  let rawTotalPoints = 0;
 
   const questionResults: QuestionReviewResult[] = questions.map((question) => {
-    const rawSelection = selectedAnswers[question.id];
-    const hasValidSelection =
-      typeof rawSelection === 'number' &&
-      Number.isInteger(rawSelection) &&
-      rawSelection >= 0 &&
-      rawSelection < question.options.length;
+    const selectedIndices = extractSelectedOptionIndices(question, selectedAnswers[question.id]);
+    const expectedIndices = getExpectedOptionIndices(question);
+    const primaryCorrectIndex = expectedIndices[0] ?? question.correctOptionIndex;
 
-    const correctOptionText = question.options[question.correctOptionIndex] ?? '';
+    const correctOptionText = expectedIndices
+      .map((idx) => question.options[idx] ?? '')
+      .filter(Boolean)
+      .join(' · ');
 
-    if (!hasValidSelection) {
+    if (selectedIndices.length === 0) {
       unansweredCount += 1;
       return {
         question,
         selectedOptionIndex: undefined,
-        correctOptionIndex: question.correctOptionIndex,
+        selectedOptionIndices: [],
+        correctOptionIndex: primaryCorrectIndex,
+        correctOptionIndices: expectedIndices,
         status: 'unanswered',
         pointsEarned: 0,
         selectedOptionText: null,
@@ -218,16 +325,77 @@ export function scoreQuizAttempt(
       };
     }
 
-    const isCorrect = rawSelection === question.correctOptionIndex;
-    if (isCorrect) {
-      correctCount += 1;
+    const selectedOptionText = selectedIndices
+      .map((idx) => question.options[idx] ?? '')
+      .filter(Boolean)
+      .join(' · ');
+
+    if (question.type === 'multiple_select') {
+      const expectedSet = new Set(expectedIndices);
+      const hits = selectedIndices.filter((idx) => expectedSet.has(idx)).length;
+      const misses = selectedIndices.length - hits;
+      const denom = Math.max(1, expectedIndices.length);
+
+      if (hits === expectedIndices.length && misses === 0) {
+        correctCount += 1;
+        rawTotalPoints += 1;
+        return {
+          question,
+          selectedOptionIndex: selectedIndices[0],
+          selectedOptionIndices: selectedIndices,
+          correctOptionIndex: primaryCorrectIndex,
+          correctOptionIndices: expectedIndices,
+          status: 'correct',
+          pointsEarned: 1,
+          selectedOptionText,
+          correctOptionText,
+        };
+      }
+
+      const pointsEarned = roundTwoDecimals(Math.max(0, (hits - misses) / denom));
+      if (pointsEarned > 0) {
+        partialCount += 1;
+        rawTotalPoints += pointsEarned;
+        return {
+          question,
+          selectedOptionIndex: selectedIndices[0],
+          selectedOptionIndices: selectedIndices,
+          correctOptionIndex: primaryCorrectIndex,
+          correctOptionIndices: expectedIndices,
+          status: 'partial',
+          pointsEarned,
+          selectedOptionText,
+          correctOptionText,
+        };
+      }
+
+      incorrectCount += 1;
       return {
         question,
-        selectedOptionIndex: rawSelection,
-        correctOptionIndex: question.correctOptionIndex,
+        selectedOptionIndex: selectedIndices[0],
+        selectedOptionIndices: selectedIndices,
+        correctOptionIndex: primaryCorrectIndex,
+        correctOptionIndices: expectedIndices,
+        status: 'incorrect',
+        pointsEarned: 0,
+        selectedOptionText,
+        correctOptionText,
+      };
+    }
+
+    const picked = selectedIndices[0];
+    if (picked === primaryCorrectIndex) {
+      correctCount += 1;
+      rawTotalPoints += 1;
+      return {
+        question,
+        selectedOptionIndex: picked,
+        selectedOptionIndices: [picked],
+        correctOptionIndex: primaryCorrectIndex,
+        correctOptionIndices: [primaryCorrectIndex],
         status: 'correct',
         pointsEarned: 1,
-        selectedOptionText: question.options[rawSelection] ?? null,
+        selectedOptionText: question.options[picked] ?? null,
         correctOptionText,
       };
     }
@@ -235,24 +403,27 @@ export function scoreQuizAttempt(
     incorrectCount += 1;
     return {
       question,
-      selectedOptionIndex: rawSelection,
-      correctOptionIndex: question.correctOptionIndex,
+      selectedOptionIndex: picked,
+      selectedOptionIndices: [picked],
+      correctOptionIndex: primaryCorrectIndex,
+      correctOptionIndices: [primaryCorrectIndex],
       status: 'incorrect',
       pointsEarned: 0,
-      selectedOptionText: question.options[rawSelection] ?? null,
+      selectedOptionText: question.options[picked] ?? null,
       correctOptionText,
     };
   });
 
-  const answeredCount = correctCount + incorrectCount;
-  const pointsEarned = correctCount;
+  const answeredCount = correctCount + partialCount + incorrectCount;
+  const pointsEarned = roundTwoDecimals(rawTotalPoints);
   const maxPoints = totalQuestions;
-  const percentage = totalQuestions > 0 ? Math.round((correctCount / totalQuestions) * 100) : 0;
+  const percentage = totalQuestions > 0 ? Math.round((pointsEarned / totalQuestions) * 100) : 0;
   const passed = totalQuestions > 0 && percentage >= passingThresholdPercent;
 
   return {
     totalQuestions,
     correctCount,
+    partialCount,
     incorrectCount,
     unansweredCount,
     answeredCount,

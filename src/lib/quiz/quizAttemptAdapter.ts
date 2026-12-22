@@ -45,7 +45,7 @@ export interface RecordQuizAttemptInput {
   moduleIndex?: number;
   quizTitle: string;
   scoring: QuizScoringResult;
-  selectedAnswers: Record<string, number>;
+  selectedAnswers: Record<string, number | number[]>;
   completedAtIso?: string;
   completedAtLabel?: string;
   syncPreviewState: QuizAttemptSyncPreviewState;
@@ -206,25 +206,87 @@ export function parsePersistedQuizAttemptRecord(
   }
 
   if (!Array.isArray(raw.questionResults)) return null;
-  const validResults = raw.questionResults.every((res) => {
-    if (!isPlainObject(res)) return false;
-    if (!isPlainObject(res.question)) return false;
-    if (typeof res.question.id !== 'string' || typeof res.question.prompt !== 'string') return false;
-    if (res.status !== 'correct' && res.status !== 'incorrect' && res.status !== 'unanswered') {
-      return false;
+  const normalizedResults: QuestionReviewResult[] = [];
+  for (const res of raw.questionResults) {
+    if (!isPlainObject(res)) return null;
+    if (!isPlainObject(res.question)) return null;
+    if (typeof res.question.id !== 'string' || typeof res.question.prompt !== 'string') return null;
+    if (
+      res.status !== 'correct' &&
+      res.status !== 'partial' &&
+      res.status !== 'incorrect' &&
+      res.status !== 'unanswered'
+    ) {
+      return null;
     }
-    return typeof res.correctOptionText === 'string';
-  });
-  if (!validResults) return null;
+    if (typeof res.correctOptionText !== 'string') return null;
 
-  const safeAnswers: Record<string, number> = {};
+    const qObj = res.question as unknown as QuestionReviewResult['question'];
+    const rawSelectedIndices = Array.isArray(res.selectedOptionIndices)
+      ? res.selectedOptionIndices.filter((n): n is number => Number.isInteger(n) && n >= 0)
+      : typeof res.selectedOptionIndex === 'number' && Number.isInteger(res.selectedOptionIndex)
+        ? [res.selectedOptionIndex]
+        : [];
+    const rawCorrectIndices = Array.isArray(res.correctOptionIndices)
+      ? res.correctOptionIndices.filter((n): n is number => Number.isInteger(n) && n >= 0)
+      : Array.isArray(qObj.correctOptionIndices) && qObj.correctOptionIndices.length > 0
+        ? qObj.correctOptionIndices.filter((n): n is number => Number.isInteger(n) && n >= 0)
+        : typeof res.correctOptionIndex === 'number' && Number.isInteger(res.correctOptionIndex)
+          ? [res.correctOptionIndex]
+          : [];
+
+    normalizedResults.push({
+      question: qObj,
+      selectedOptionIndex:
+        typeof res.selectedOptionIndex === 'number' ? res.selectedOptionIndex : rawSelectedIndices[0],
+      selectedOptionIndices: rawSelectedIndices,
+      correctOptionIndex:
+        typeof res.correctOptionIndex === 'number' ? res.correctOptionIndex : rawCorrectIndices[0] ?? 0,
+      correctOptionIndices: rawCorrectIndices,
+      status: res.status,
+      pointsEarned:
+        typeof res.pointsEarned === 'number' && Number.isFinite(res.pointsEarned)
+          ? res.pointsEarned
+          : res.status === 'correct'
+            ? 1
+            : 0,
+      selectedOptionText: typeof res.selectedOptionText === 'string' ? res.selectedOptionText : null,
+      correctOptionText: res.correctOptionText,
+    });
+  }
+
+  const safeAnswers: Record<string, number | number[]> = {};
   if (isPlainObject(raw.selectedAnswers)) {
-    for (const [qId, optIdx] of Object.entries(raw.selectedAnswers)) {
-      if (typeof optIdx === 'number' && Number.isInteger(optIdx) && optIdx >= 0) {
-        safeAnswers[qId] = optIdx;
+    for (const [qId, optVal] of Object.entries(raw.selectedAnswers)) {
+      if (typeof optVal === 'number' && Number.isInteger(optVal) && optVal >= 0) {
+        safeAnswers[qId] = optVal;
+      } else if (Array.isArray(optVal)) {
+        const cleanArr = Array.from(
+          new Set(optVal.filter((n): n is number => typeof n === 'number' && Number.isInteger(n) && n >= 0))
+        ).sort((a, b) => a - b);
+        if (cleanArr.length > 0) {
+          safeAnswers[qId] = cleanArr;
+        }
       }
     }
   }
+
+  const partialCount =
+    typeof raw.partialCount === 'number' &&
+    Number.isInteger(raw.partialCount) &&
+    raw.partialCount >= 0
+      ? raw.partialCount
+      : normalizedResults.filter((r) => r.status === 'partial').length;
+
+  const pointsEarned =
+    typeof raw.pointsEarned === 'number' && Number.isFinite(raw.pointsEarned) && raw.pointsEarned >= 0
+      ? raw.pointsEarned
+      : normalizedResults.reduce((acc, r) => acc + r.pointsEarned, 0);
+
+  const maxPoints =
+    typeof raw.maxPoints === 'number' && Number.isInteger(raw.maxPoints) && raw.maxPoints >= 0
+      ? raw.maxPoints
+      : raw.totalQuestions;
 
   const moduleIndex =
     typeof raw.moduleIndex === 'number' &&
@@ -251,8 +313,11 @@ export function parsePersistedQuizAttemptRecord(
     quizTitle: raw.quizTitle,
     totalQuestions: raw.totalQuestions,
     correctCount: raw.correctCount,
+    partialCount,
     incorrectCount: raw.incorrectCount,
     unansweredCount: raw.unansweredCount,
+    pointsEarned,
+    maxPoints,
     percentage: raw.percentage,
     passed: raw.passed,
     completedAtIso: raw.completedAtIso,
@@ -261,7 +326,7 @@ export function parsePersistedQuizAttemptRecord(
         ? raw.completedAtLabel
         : raw.completedAtIso,
     selectedAnswers: safeAnswers,
-    questionResults: raw.questionResults as QuestionReviewResult[],
+    questionResults: normalizedResults,
     completionConfirmed: Boolean(raw.completionConfirmed),
     completionPersistedToFirestore: Boolean(raw.completionPersistedToFirestore),
     persistenceMode: 'indexeddb_local',
@@ -355,34 +420,43 @@ export class IndexedDbQuizAttemptAdapter implements QuizAttemptStateAdapter {
         submissionId: input.submissionId,
         isValidRecordForScope: (raw) =>
           parsePersistedQuizAttemptRecord(raw, actor, scopeKey) !== null,
-        buildRecord: (attemptNumber) => ({
-          id: buildQuizAttemptId(scopeKey, attemptNumber, input.submissionId),
-          submissionId: input.submissionId,
-          scopeKey,
-          actorType: actor.actorType,
-          uid: actor.uid,
-          attemptNumber,
-          levelId: input.levelId,
-          ...(typeof input.moduleIndex === 'number' && input.moduleIndex >= 0
-            ? { moduleIndex: input.moduleIndex }
-            : {}),
-          quizTitle: input.quizTitle,
-          totalQuestions: input.scoring.totalQuestions,
-          correctCount: input.scoring.correctCount,
-          incorrectCount: input.scoring.incorrectCount,
-          unansweredCount: input.scoring.unansweredCount,
-          percentage: input.scoring.percentage,
-          passed: input.scoring.passed,
-          completedAtIso,
-          completedAtLabel,
-          selectedAnswers: { ...input.selectedAnswers },
-          questionResults: input.scoring.questionResults,
-          completionConfirmed: false,
-          completionPersistedToFirestore: false,
-          persistenceMode: 'indexeddb_local',
-          syncStatus: 'local_only',
-          syncPreviewState: input.syncPreviewState,
-        }),
+        buildRecord: (attemptNumber) => {
+          const clonedAnswers: Record<string, number | number[]> = {};
+          for (const [key, val] of Object.entries(input.selectedAnswers)) {
+            clonedAnswers[key] = Array.isArray(val) ? [...val] : val;
+          }
+          return {
+            id: buildQuizAttemptId(scopeKey, attemptNumber, input.submissionId),
+            submissionId: input.submissionId,
+            scopeKey,
+            actorType: actor.actorType,
+            uid: actor.uid,
+            attemptNumber,
+            levelId: input.levelId,
+            ...(typeof input.moduleIndex === 'number' && input.moduleIndex >= 0
+              ? { moduleIndex: input.moduleIndex }
+              : {}),
+            quizTitle: input.quizTitle,
+            totalQuestions: input.scoring.totalQuestions,
+            correctCount: input.scoring.correctCount,
+            partialCount: input.scoring.partialCount,
+            incorrectCount: input.scoring.incorrectCount,
+            unansweredCount: input.scoring.unansweredCount,
+            pointsEarned: input.scoring.pointsEarned,
+            maxPoints: input.scoring.maxPoints,
+            percentage: input.scoring.percentage,
+            passed: input.scoring.passed,
+            completedAtIso,
+            completedAtLabel,
+            selectedAnswers: clonedAnswers,
+            questionResults: input.scoring.questionResults,
+            completionConfirmed: false,
+            completionPersistedToFirestore: false,
+            persistenceMode: 'indexeddb_local',
+            syncStatus: 'local_only',
+            syncPreviewState: input.syncPreviewState,
+          };
+        },
       });
 
       if (!txResult.ok) {

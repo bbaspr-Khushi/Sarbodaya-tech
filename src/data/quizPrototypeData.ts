@@ -1,9 +1,11 @@
 import { CourseLevel, LevelId, COURSE_LEVELS } from './platformContent';
 import { ENRICHED_LESSONS } from './enrichedLessonContent';
 import { ADVANCED_MODULE_ASSESSMENTS } from './advancedModuleAssessments';
+import { ADVANCED_CURATED_MULTI_AND_SCENARIO } from './advancedMixedQuizzes';
+import type { QuizDifficulty, QuizQuestion, QuizQuestionType } from '../lib/quiz/quizEngine';
 
-export type PrototypeQuestionType = 'mcq' | 'true_false';
-export type PrototypeDifficulty = 'easy' | 'medium' | 'challenging';
+export type PrototypeQuestionType = QuizQuestionType;
+export type PrototypeDifficulty = QuizDifficulty;
 export type DraftReviewStatus = 'draft' | 'approved' | 'rejected';
 export type QuizUxSimulationMode =
   | 'normal'
@@ -13,20 +15,7 @@ export type QuizUxSimulationMode =
   | 'offline_local'
   | 'pending_sync';
 
-export interface PrototypeQuizQuestion {
-  id: string;
-  levelId: LevelId;
-  moduleIndex: number;
-  moduleTitle: string;
-  lessonRef: string;
-  type: PrototypeQuestionType;
-  difficulty: PrototypeDifficulty;
-  prompt: string;
-  options: string[];
-  correctOptionIndex: number;
-  explanation: string;
-  explanationEn?: string;
-}
+export type PrototypeQuizQuestion = QuizQuestion;
 
 export interface PrototypeAttemptHistoryItem {
   id: string;
@@ -51,9 +40,11 @@ export interface PrototypeReviewerDraftItem {
   difficulty: PrototypeDifficulty;
   createdDate: string;
   sourceSummary: string;
+  scenarioContext?: string;
   prompt: string;
   options: string[];
   correctOptionIndex: number;
+  correctOptionIndices?: number[];
   explanation: string;
   reviewerNote?: string;
 }
@@ -74,7 +65,7 @@ export const QUIZ_LEVEL_META: Record<
     instructions: [
       'MCQ र True/False प्रश्नहरू एक-एक गरी देखा पर्छन्; अघिल्लो/अर्को वा प्रश्न नम्बरबाट उत्तर परिवर्तन गर्न सकिन्छ।',
       'सही उत्तर = १ अङ्क, गलत वा छुटेको उत्तर = ० अङ्क। उत्तीर्ण (Pass) हुन कम्तीमा ७०% अङ्क आवश्यक छ।',
-      'अधिकतम ३ कुल प्रयास (Attempt 1 + २ Retry) उपलब्ध छन्। हाल प्रयास अभिलेख सत्र मेमोरी (Session Memory) मा मात्र राखिन्छ।',
+      'अधिकतम ३ कुल प्रयास (Attempt 1 + २ Retry) उपलब्ध छन्। हाल प्रयास अभिलेख स्थानीय IndexedDB मा राखिन्छ।',
     ],
   },
   intermediate: {
@@ -90,9 +81,9 @@ export const QUIZ_LEVEL_META: Record<
     quizTitle: 'तह ०३ मूल्याङ्कन — शिक्षकका लागि AI तर्क, RAG र मूल्याङ्कन',
     subtitle: 'Advanced – AI Reasoning, Concept Automation & Innovation (Teachers & Educators)',
     instructions: [
-      'यो तह विशेष गरी शिक्षक, प्रशिक्षक र शिक्षाकर्मीका लागि तयार पारिएको मूल्याङ्कन हो।',
-      'NotebookLM, RAG स्रोत-उद्धरण, पाठ योजना र नैतिक कक्षा प्रयोगसम्बन्धी प्रश्नहरूमा कम्तीमा ७०% अङ्क आवश्यक छ।',
-      'यस तहका मोड्युलहरूमा स्वीकृत १५ प्रश्नहरूको सेटबाट मूल्याङ्कन चल्छ।',
+      'यो तह विशेष गरी शिक्षक, प्रशिक्षक र शिक्षाकर्मीका लागि तयार पारिएको १५-प्रश्नीय मिश्रित मूल्याङ्कन हो।',
+      'प्रत्येक सत्रमा ६ Single MCQ, ३ True/False, ३ Multiple Select (एकभन्दा बढी सही उत्तर) र ३ Scenario प्रश्नहरू समेटिएका छन्।',
+      'Multiple Select प्रश्नमा सही/गलत सन्तुलित आंशिक अङ्क (Partial Credit) लागू हुन्छ र उत्तीर्ण हुन न्यूनतम ७०% अङ्क आवश्यक छ।',
     ],
   },
 };
@@ -171,6 +162,166 @@ function buildPrototypeQuizQuestions(): Record<LevelId, PrototypeQuizQuestion[]>
 }
 
 export const PROTOTYPE_QUIZ_QUESTIONS: Record<LevelId, PrototypeQuizQuestion[]> = buildPrototypeQuizQuestions();
+
+export const ADVANCED_MIXED_QUIZ_SIZE = 15;
+
+function pickDistinctLessonQuestions(
+  pool: PrototypeQuizQuestion[],
+  count: number
+): PrototypeQuizQuestion[] {
+  const picked: PrototypeQuizQuestion[] = [];
+  const usedLessonPrefixes = new Set<string>();
+  const usedIds = new Set<string>();
+
+  // Pass 1: one from each distinct lesson (balanced across all 5 lessons)
+  for (const q of pool) {
+    if (picked.length >= count) break;
+    const lessonMatch = q.id.match(/^(advanced-m\d+-l\d+)-/);
+    const lessonPrefix = lessonMatch ? lessonMatch[1] : q.id;
+    if (!usedLessonPrefixes.has(lessonPrefix)) {
+      usedLessonPrefixes.add(lessonPrefix);
+      usedIds.add(q.id);
+      picked.push(q);
+    }
+  }
+
+  // Pass 2: fill any remaining slots preferring challenging/medium questions
+  if (picked.length < count) {
+    const prioritized = [...pool].sort((a, b) => {
+      const rank = (d: PrototypeDifficulty) => (d === 'challenging' ? 0 : d === 'medium' ? 1 : 2);
+      return rank(a.difficulty) - rank(b.difficulty);
+    });
+    for (const q of prioritized) {
+      if (picked.length >= count) break;
+      if (!usedIds.has(q.id)) {
+        usedIds.add(q.id);
+        picked.push(q);
+      }
+    }
+  }
+
+  return picked;
+}
+
+function interleaveMixedQuiz(
+  mcqs: PrototypeQuizQuestion[],
+  tfs: PrototypeQuizQuestion[],
+  multiSelects: PrototypeQuizQuestion[],
+  scenarios: PrototypeQuizQuestion[]
+): PrototypeQuizQuestion[] {
+  // Ordered rhythm across 15 questions:
+  // 2 MCQ, 1 Scenario, 1 T/F, 1 Multi -> 2 MCQ, 1 Scenario, 1 T/F, 1 Multi -> 2 MCQ, 1 Scenario, 1 T/F, 1 Multi
+  const buckets = {
+    mcq: [...mcqs],
+    tf: [...tfs],
+    ms: [...multiSelects],
+    sc: [...scenarios],
+  };
+  const pattern: Array<keyof typeof buckets> = [
+    'mcq', 'mcq', 'sc', 'tf', 'ms',
+    'mcq', 'mcq', 'sc', 'tf', 'ms',
+    'mcq', 'mcq', 'sc', 'tf', 'ms',
+  ];
+  const ordered: PrototypeQuizQuestion[] = [];
+  for (const kind of pattern) {
+    const next = buckets[kind].shift();
+    if (next) ordered.push(next);
+  }
+  return [
+    ...ordered,
+    ...buckets.mcq,
+    ...buckets.sc,
+    ...buckets.tf,
+    ...buckets.ms,
+  ];
+}
+
+function buildAdvancedMixedModuleQuizzes(): Record<number, PrototypeQuizQuestion[]> {
+  const advPool = PROTOTYPE_QUIZ_QUESTIONS.advanced;
+  const byModule: Record<number, PrototypeQuizQuestion[]> = {};
+
+  for (let m = 0; m < 8; m += 1) {
+    const modBase = advPool.filter((q) => q.moduleIndex === m);
+    const modMcqs = pickDistinctLessonQuestions(
+      modBase.filter((q) => q.type === 'mcq'),
+      6
+    );
+    const modTfs = pickDistinctLessonQuestions(
+      modBase.filter((q) => q.type === 'true_false'),
+      3
+    );
+    const modMulti = ADVANCED_CURATED_MULTI_AND_SCENARIO.filter(
+      (q) => q.moduleIndex === m && q.type === 'multiple_select'
+    ).slice(0, 3);
+    const modScenario = ADVANCED_CURATED_MULTI_AND_SCENARIO.filter(
+      (q) => q.moduleIndex === m && q.type === 'scenario'
+    ).slice(0, 3);
+
+    byModule[m] = interleaveMixedQuiz(modMcqs, modTfs, modMulti, modScenario);
+  }
+
+  return byModule;
+}
+
+export const ADVANCED_MIXED_QUIZ_BY_MODULE: Record<number, PrototypeQuizQuestion[]> =
+  buildAdvancedMixedModuleQuizzes();
+
+function buildAdvancedFullLevelMixedQuiz(): PrototypeQuizQuestion[] {
+  // Guarantees all 8 Advanced modules (0..7) are covered in a single 15-question mixed session:
+  // 6 Single MCQ (m0, m1, m2, m4, m6, m7)
+  // 3 True/False (m1, m3, m5)
+  // 3 Multiple Select (m0, m2, m7)
+  // 3 Scenario (m3, m4, m6)
+  const pickOne = (moduleIndex: number, type: PrototypeQuestionType): PrototypeQuizQuestion | undefined => {
+    const modSet = ADVANCED_MIXED_QUIZ_BY_MODULE[moduleIndex] ?? [];
+    return modSet.find((q) => q.type === type);
+  };
+
+  const mcqs = [0, 1, 2, 4, 6, 7]
+    .map((m) => pickOne(m, 'mcq'))
+    .filter((q): q is PrototypeQuizQuestion => Boolean(q));
+  const tfs = [1, 3, 5]
+    .map((m) => pickOne(m, 'true_false'))
+    .filter((q): q is PrototypeQuizQuestion => Boolean(q));
+  const multis = [0, 2, 7]
+    .map((m) => pickOne(m, 'multiple_select'))
+    .filter((q): q is PrototypeQuizQuestion => Boolean(q));
+  const scenarios = [3, 4, 6]
+    .map((m) => pickOne(m, 'scenario'))
+    .filter((q): q is PrototypeQuizQuestion => Boolean(q));
+
+  return interleaveMixedQuiz(mcqs, tfs, multis, scenarios);
+}
+
+export const ADVANCED_FULL_LEVEL_MIXED_QUIZ: PrototypeQuizQuestion[] =
+  buildAdvancedFullLevelMixedQuiz();
+
+/**
+ * Returns the quiz question list for an active quiz session:
+ * - For Advanced: returns 15 mixed-format questions (6 Single MCQ, 3 T/F, 3 Multiple Select, 3 Scenario)
+ *   for either the requested module (0..7) or the full Advanced level.
+ * - For Basic & Intermediate: preserves existing level/module question sets.
+ */
+export function getQuizQuestionsForSession(
+  levelId: LevelId,
+  moduleIndex?: number
+): PrototypeQuizQuestion[] {
+  if (levelId === 'advanced') {
+    if (typeof moduleIndex === 'number' && ADVANCED_MIXED_QUIZ_BY_MODULE[moduleIndex]) {
+      return ADVANCED_MIXED_QUIZ_BY_MODULE[moduleIndex];
+    }
+    if (typeof moduleIndex === 'number') {
+      return [];
+    }
+    return ADVANCED_FULL_LEVEL_MIXED_QUIZ;
+  }
+
+  const levelQuestions = PROTOTYPE_QUIZ_QUESTIONS[levelId] ?? [];
+  if (typeof moduleIndex === 'number') {
+    return levelQuestions.filter((q) => q.moduleIndex === moduleIndex);
+  }
+  return levelQuestions;
+}
 
 export const PROTOTYPE_ATTEMPT_HISTORY: PrototypeAttemptHistoryItem[] = [
   {
@@ -293,5 +444,53 @@ export const INITIAL_REVIEWER_DRAFTS: PrototypeReviewerDraftItem[] = [
     explanation:
       'गलत हो। व्यावसायिक प्रतिवेदनका लागि स्पष्ट भूमिका, सन्दर्भ र सीमा आवश्यक हुन्छ तथा मानवीय समीक्षा अनिवार्य हुन्छ।',
     reviewerNote: 'दुई फरक अवधारणा (छोटो Prompt र मानवीय समीक्षा) एउटै वाक्यमा मिसाएकाले अस्वीकृत; अलग-अलग स्पष्ट प्रश्न बनाउनुपर्ने।',
+  },
+  {
+    id: 'draft-adv-ms-03',
+    status: 'draft',
+    levelId: 'advanced',
+    moduleTitle: 'Module 07: AI Question Banks and Assessment',
+    lessonTitle: 'गुणस्तरीय प्रश्न समीक्षा र आंशिक अङ्क ढाँचा',
+    type: 'multiple_select',
+    difficulty: 'medium',
+    createdDate: '२०८३ पुस ५',
+    sourceSummary: 'Advanced Mixed Quiz सेटबाट Multiple Select नमुना',
+    prompt:
+      'शिक्षकले AI बाट बनाइएका बहुवैकल्पिक प्रश्न समीक्षा गर्दा कुन-कुन त्रुटि सच्याउनुपर्छ?',
+    options: [
+      'सही विकल्प मात्र अस्वाभाविक लामो देखिनु',
+      'सबै प्रश्नको सही उत्तर एउटै अक्षरमा दोहोरिनु',
+      'स्पष्ट उत्तर व्याख्या र सिकाइ उद्देश्य ट्याग राख्नु',
+      'असम्भव र हाँसोउठ्दो Distractor हटाउनु',
+    ],
+    correctOptionIndex: 0,
+    correctOptionIndices: [0, 1, 3],
+    explanation:
+      'लम्बाइको असन्तुलन, एउटै अक्षर दोहोरिनु र हाँसोउठ्दो गलत विकल्प हटाउनु आवश्यक समीक्षा सुधार हुन्।',
+    reviewerNote: 'Multiple Select र आंशिक अङ्क प्रणालीको परीक्षणका लागि तयार मस्यौदा।',
+  },
+  {
+    id: 'draft-adv-sc-04',
+    status: 'approved',
+    levelId: 'advanced',
+    moduleTitle: 'Module 04: AI-Powered Lesson Planning',
+    lessonTitle: 'स्थानीय स्रोतअनुसार पाठ योजना अनुकूलन',
+    type: 'scenario',
+    difficulty: 'challenging',
+    createdDate: '२०८३ पुस ५',
+    sourceSummary: 'Advanced Mixed Quiz सेटबाट Scenario नमुना',
+    scenarioContext:
+      'AI ले तयार पारेको विज्ञान पाठ योजनामा महँगो VR उपकरण प्रयोग गर्न सुझाइएको छ, तर विद्यालयमा कालोपाटी र साधारण प्रयोग सामग्री मात्र छन्।',
+    prompt: 'शिक्षकका रूपमा सबैभन्दा व्यावहारिक समाधान कुन हो?',
+    options: [
+      'कालोपाटी र स्थानीय सामग्रीअनुसार ४५-मिनेट गतिविधि बनाउन पुनः Prompt दिने',
+      'पाठ योजना पूरै छोडेर व्याख्यान मात्र दिने',
+      'विद्यार्थीलाई घरबाट ट्याब्लेट किन्न लगाउने',
+      'मूल्याङ्कन प्रश्न मात्र राख्ने',
+    ],
+    correctOptionIndex: 0,
+    explanation:
+      'कक्षाको वास्तविक स्रोत र समय सीमा Prompt मा स्पष्ट उल्लेख गर्दा तुरुन्त लागू हुने व्यावहारिक पाठ योजना बन्छ।',
+    reviewerNote: 'नेपालका विद्यालय सन्दर्भसुहाउँदो Scenario प्रश्न बैंकमा स्वीकृत।',
   },
 ];
