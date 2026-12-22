@@ -205,7 +205,7 @@ export function LearnBiteQuickCheck({
   }
 
   return (
-    <div className="step-fade-in rounded-xl bg-[#F7F9FC] border border-[#E5EAF2] p-5 sm:p-6 space-y-5">
+    <div className="step-fade-in rounded-xl bg-[#F7F9FC] border border-[#E5EAF2] p-4 sm:p-6 space-y-4 sm:space-y-5">
       {/* Compact Header */}
       <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#E5EAF2]">
         <div className="space-y-0.5">
@@ -284,7 +284,7 @@ export function LearnBiteQuickCheck({
                 type="button"
                 disabled={isAnswered}
                 onClick={() => handleSelectOption(optIdx)}
-                className={`w-full min-h-[44px] px-4 py-3 rounded-xl border text-left text-xs sm:text-sm leading-relaxed flex items-start gap-3 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] ${cardStyle}`}
+                className={`w-full min-h-[48px] px-3.5 sm:px-4 py-3 rounded-xl border text-left text-sm leading-relaxed flex items-start gap-3 transition-all active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] ${cardStyle}`}
               >
                 <span
                   className={`mt-0.5 w-6 h-6 rounded-full border shrink-0 flex items-center justify-center text-xs font-semibold tabular-nums ${

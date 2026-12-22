@@ -93,6 +93,7 @@ interface WorkshopMVPProps {
   onOpenCourse: (levelId: LevelId, returnFromAssessmentLevel?: LevelId) => void;
   onOpenQuiz: (levelId: LevelId, returnFromAssessmentLevel?: LevelId) => void;
   onOpenVerify: (certificateId?: string) => void;
+  onExamActiveChange?: (active: boolean) => void;
 }
 
 const LEVEL_ORDER: LevelId[] = ['basic', 'intermediate', 'advanced'];
@@ -147,6 +148,7 @@ export function WorkshopMVP({
   onOpenCourse,
   onOpenQuiz,
   onOpenVerify,
+  onExamActiveChange,
 }: WorkshopMVPProps) {
   const { user, profile, enrollments, signInWithGoogle, signOutUser, authBusy } = useAuth();
   const isVerifiedUser = Boolean(user && user.emailVerified);
@@ -362,6 +364,14 @@ export function WorkshopMVP({
 
   // Active level assessment state
   const [examStarted, setExamStarted] = useState(false);
+
+  useEffect(() => {
+    onExamActiveChange?.(examStarted);
+    return () => {
+      onExamActiveChange?.(false);
+    };
+  }, [examStarted, onExamActiveChange]);
+
   const [activeExamLevel, setActiveExamLevel] = useState<LevelId>('basic');
   const [activeCarriedScores, setActiveCarriedScores] = useState<CarriedOverLevelScores>({});
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
@@ -900,20 +910,21 @@ export function WorkshopMVP({
     : [];
 
   return (
-    <div className="min-h-dvh-safe bg-[#F7F9FC] py-8 px-4 sm:px-6 lg:px-8 text-[#172033]">
-      <div className="max-w-5xl mx-auto space-y-8">
+    <div className="min-h-dvh-safe bg-[#F7F9FC] py-4 sm:py-8 px-3.5 sm:px-6 lg:px-8 text-[#172033]">
+      <div className="max-w-5xl mx-auto space-y-5 sm:space-y-8">
         {/* Top bar */}
-        <div className="flex flex-wrap items-center justify-between gap-4 bg-white rounded-2xl border border-[#E5EAF2] p-5 sm:p-6 shadow-xs print:hidden">
+        <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-4 bg-white rounded-2xl border border-[#E5EAF2] p-3.5 sm:p-6 shadow-xs print:hidden">
           <button
             type="button"
             onClick={onBackToHome}
-            className="inline-flex items-center gap-2 min-h-[44px] px-3.5 py-2 text-xs sm:text-sm font-semibold text-[#172033] bg-white hover:bg-[#F1F5FB] border border-[#E5EAF2] rounded-xl transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 sm:gap-2 min-h-[44px] px-3 sm:px-3.5 py-2 text-xs sm:text-sm font-semibold text-[#172033] bg-white hover:bg-[#F1F5FB] border border-[#E5EAF2] rounded-xl transition-colors cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4 text-[#2563EB]" aria-hidden="true" />
-            <span>मुख्य गृहपृष्ठ (Home)</span>
+            <span className="sm:hidden">Home</span>
+            <span className="hidden sm:inline">मुख्य गृहपृष्ठ (Home)</span>
           </button>
 
-          <div className="flex items-center gap-2 bg-[#EFF6FF] border border-[#2563EB]/20 text-[#2563EB] px-4 py-2 rounded-full text-xs sm:text-sm font-bold">
+          <div className="hidden sm:flex items-center gap-2 text-[#2563EB] text-sm font-bold">
             <GraduationCap className="w-5 h-5" aria-hidden="true" />
             <span>प्रमाणपत्र र अनलाइन रिभिजन पोर्टल</span>
           </div>

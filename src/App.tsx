@@ -158,6 +158,7 @@ function HomePageContent() {
     return parseWorkshopHash(window.location.hash)?.levelId ?? 'basic';
   });
   const [workshopReturnLevel, setWorkshopReturnLevel] = useState<LevelId | null>(null);
+  const [workshopExamActive, setWorkshopExamActive] = useState(false);
   const [workshopParticipantSession, setWorkshopParticipantSession] = useState<{
     uid: string;
     confirmedName: string;
@@ -182,6 +183,10 @@ function HomePageContent() {
   const [courseStageId, setCourseStageId] = useState<MethodStepId | undefined>(() => {
     if (typeof window === 'undefined') return undefined;
     return parseCourseHash(window.location.hash)?.stageId;
+  });
+  const [hasActiveCourseSession, setHasActiveCourseSession] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return Boolean(parseCourseHash(window.location.hash));
   });
   const [practiceLevelId, setPracticeLevelId] = useState<LevelId>(() => {
     if (typeof window === 'undefined') return 'basic';
@@ -313,6 +318,7 @@ function HomePageContent() {
         setCourseLevelId(parsedCourse.levelId);
         setCourseLessonId(parsedCourse.lessonId);
         setCourseStageId(parsedCourse.stageId);
+        setHasActiveCourseSession(true);
         setViewMode('course');
         return;
       }
@@ -372,6 +378,7 @@ function HomePageContent() {
       setCourseLevelId(levelId);
       setCourseLessonId(lessonId);
       setCourseStageId(stageId);
+      setHasActiveCourseSession(true);
       setViewMode('course');
       if (typeof window !== 'undefined') {
         const nextHash = buildCourseHash(levelId, lessonId, stageId);
@@ -504,11 +511,12 @@ function HomePageContent() {
   };
 
   const showBottomNav =
-    isVerifiedUser &&
-    (viewMode === 'dashboard' ||
-      viewMode === 'course' ||
-      viewMode === 'practice' ||
-      viewMode === 'workshop');
+    viewMode === 'home' ||
+    viewMode === 'dashboard' ||
+    viewMode === 'course' ||
+    viewMode === 'practice' ||
+    viewMode === 'verify' ||
+    (viewMode === 'workshop' && !workshopExamActive);
 
   const bottomNavLevelId: LevelId =
     viewMode === 'practice'
@@ -611,6 +619,7 @@ function HomePageContent() {
               navigateToQuiz(lvl);
             }}
             onOpenVerify={navigateToVerify}
+            onExamActiveChange={setWorkshopExamActive}
           />
         ) : viewMode === 'ai_planner' ? (
           <AILessonPlanner onBack={() => navigateToHome('home')} />
@@ -709,11 +718,20 @@ function HomePageContent() {
           activeView={viewMode}
           activeDashboardTab={dashboardTab}
           activeLevelId={bottomNavLevelId}
-          onSelectHome={() => navigateToDashboardTab('overview')}
-          onSelectCourses={() => navigateToDashboardTab('learning')}
+          isSignedIn={isVerifiedUser}
+          onSelectHome={() => navigateToHome('home')}
+          onSelectCourses={() => {
+            if (viewMode === 'course') {
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else if (hasActiveCourseSession) {
+              navigateToCoursePlayer(courseLevelId, courseLessonId, courseStageId);
+            } else {
+              navigateToHome('levels');
+            }
+          }}
           onSelectPractice={(lvl) => navigateToPractice(lvl)}
           onSelectCertificate={() => navigateToWorkshop()}
-          onSelectProfile={() => navigateToDashboardTab('profile')}
+          onSelectProfile={() => navigateToDashboardTab('overview')}
         />
       )}
     </div>

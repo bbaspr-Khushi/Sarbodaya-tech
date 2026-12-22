@@ -58,9 +58,32 @@ export function Navbar({
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [mobileOpen]);
+
   const isDarkHeroHeader = activeView === 'home' && !isScrolled && !mobileOpen;
   const isVerifiedSignedIn = Boolean(user && user.emailVerified);
   const homeLinks = isVerifiedSignedIn ? SIGNED_IN_HOME_LINKS : PUBLIC_NAV_LINKS;
+
+  const displayName = profile?.displayName || user?.displayName || 'शिक्षार्थी';
+  const userInitials = displayName
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => Array.from(part)[0] ?? '')
+    .join('')
+    .toUpperCase() || 'AS';
 
   const handleHomeClick = (section: HomeSectionTarget) => {
     setMobileOpen(false);
@@ -81,12 +104,12 @@ export function Navbar({
     <header
       className={`sticky top-0 z-40 border-b backdrop-blur-md transition-colors duration-200 safe-pt safe-px print:hidden ${
         isDarkHeroHeader
-          ? 'bg-[#080E1C]/85 border-white/10 text-white'
+          ? 'bg-[#080E1C]/88 border-white/10 text-white'
           : 'bg-white/95 border-[#E5EAF2] text-[#172033] shadow-xs'
       }`}
     >
-      <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 min-h-16 py-2 flex items-center justify-between gap-2.5 sm:gap-4 lg:gap-8">
-        {/* Zone 1: Single-line Brand Wordmark (compact on ultra-narrow <=380px screens) */}
+      <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 min-h-[52px] lg:min-h-16 py-1 lg:py-2 flex items-center justify-between gap-2 sm:gap-4 lg:gap-8">
+        {/* Zone 1: Single-line Brand Wordmark (compact on phones, full on tablet/desktop) */}
         <a
           href="#home"
           onClick={(e) => {
@@ -100,12 +123,12 @@ export function Navbar({
           }`}
         >
           <svg
-            width="32"
-            height="32"
+            width="28"
+            height="28"
             viewBox="0 0 32 32"
             fill="none"
             aria-hidden="true"
-            className="shrink-0"
+            className="shrink-0 sm:w-8 sm:h-8"
           >
             <defs>
               <linearGradient id="aisikauLogoGrad" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
@@ -129,7 +152,7 @@ export function Navbar({
               isDarkHeroHeader ? 'text-white' : 'text-[#172033]'
             }`}
           >
-            <span className="hidden min-[400px]:inline">Sarbodaya Tech – </span>Ai Sikau
+            <span className="hidden sm:inline">Sarbodaya Tech – </span>Ai Sikau
           </span>
         </a>
 
@@ -181,47 +204,66 @@ export function Navbar({
         </nav>
 
         {/* Zone 3: Single Primary Action + PWA Install + Mobile Menu Toggle */}
-        <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
           <div className="hidden md:block">
             <PWAInstallButton compact />
           </div>
           {user ? (
-            <div className="hidden sm:flex items-center gap-2.5">
+            <>
+              {/* Compact mobile avatar trigger */}
               <button
                 type="button"
                 onClick={handleDashboardClick}
-                className={`text-sm font-medium max-w-[140px] truncate py-2 min-h-[44px] inline-flex items-center cursor-pointer transition-colors ${
-                  isDarkHeroHeader
-                    ? 'text-slate-100 hover:text-[#38BDF8]'
-                    : 'text-[#172033] hover:text-[#2563EB]'
-                }`}
-                title="ड्यासबोर्ड खोल्नुहोस्"
+                aria-label={`${displayName} — ड्यासबोर्ड खोल्नुहोस्`}
+                className="sm:hidden inline-flex items-center justify-center w-11 h-11 rounded-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
               >
-                {profile?.displayName || user.displayName || 'शिक्षार्थी'}
+                <span
+                  className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold border ${
+                    isDarkHeroHeader
+                      ? 'bg-[#2563EB]/35 border-[#60A5FA]/50 text-white'
+                      : 'bg-[#EFF6FF] border-[#BFDBFE] text-[#2563EB]'
+                  }`}
+                >
+                  {userInitials}
+                </span>
               </button>
-              <button
-                type="button"
-                onClick={() => void signOutUser()}
-                disabled={authBusy}
-                className={`inline-flex items-center gap-2 px-3.5 py-2 min-h-[44px] text-sm font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 ${
-                  isDarkHeroHeader
-                    ? 'text-white bg-white/10 hover:bg-white/15 border-white/20 focus-visible:ring-[#38BDF8]'
-                    : 'text-[#172033] bg-white hover:bg-[#F7F9FC] border-[#E5EAF2] focus-visible:ring-[#2563EB]'
-                }`}
-              >
-                <LogOut
-                  className={`w-4 h-4 ${isDarkHeroHeader ? 'text-[#38BDF8]' : 'text-[#2563EB]'}`}
-                  aria-hidden="true"
-                />
-                <span>लगआउट</span>
-              </button>
-            </div>
+              <div className="hidden sm:flex items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={handleDashboardClick}
+                  className={`text-sm font-medium max-w-[140px] truncate py-2 min-h-[44px] inline-flex items-center cursor-pointer transition-colors ${
+                    isDarkHeroHeader
+                      ? 'text-slate-100 hover:text-[#38BDF8]'
+                      : 'text-[#172033] hover:text-[#2563EB]'
+                  }`}
+                  title="ड्यासबोर्ड खोल्नुहोस्"
+                >
+                  {displayName}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void signOutUser()}
+                  disabled={authBusy}
+                  className={`inline-flex items-center gap-2 px-3.5 py-2 min-h-[44px] text-sm font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 ${
+                    isDarkHeroHeader
+                      ? 'text-white bg-white/10 hover:bg-white/15 border-white/20 focus-visible:ring-[#38BDF8]'
+                      : 'text-[#172033] bg-white hover:bg-[#F7F9FC] border-[#E5EAF2] focus-visible:ring-[#2563EB]'
+                  }`}
+                >
+                  <LogOut
+                    className={`w-4 h-4 ${isDarkHeroHeader ? 'text-[#38BDF8]' : 'text-[#2563EB]'}`}
+                    aria-hidden="true"
+                  />
+                  <span>लगआउट</span>
+                </button>
+              </div>
+            </>
           ) : (
             <button
               type="button"
               onClick={() => void signInWithGoogle()}
               disabled={authBusy}
-              className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 min-h-[44px] text-xs sm:text-sm font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] rounded-lg shadow-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0EA5E9]"
+              className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 min-h-[44px] text-xs sm:text-sm font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] rounded-xl shadow-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0EA5E9]"
             >
               <LogIn className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>{authBusy ? 'प्रक्रियामा...' : 'लगइन'}</span>
@@ -233,7 +275,7 @@ export function Navbar({
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-expanded={mobileOpen}
             aria-label={mobileOpen ? 'मेनु बन्द गर्नुहोस्' : 'मेनु खोल्नुहोस्'}
-            className={`lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-lg border transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 ${
+            className={`lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-xl border transition-colors cursor-pointer active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 ${
               isDarkHeroHeader
                 ? 'bg-white/10 border-white/15 text-white hover:bg-white/20 focus-visible:ring-[#38BDF8]'
                 : 'bg-[#F7F9FC] border-[#E5EAF2] text-[#172033] hover:bg-white hover:text-[#2563EB] focus-visible:ring-[#2563EB]'
@@ -250,13 +292,13 @@ export function Navbar({
 
       {/* Auth Notice Banner (only when needed) */}
       {authNotice && (
-        <div className="bg-[#EFF6FF] border-b border-[#BFDBFE] px-4 py-2.5">
-          <div className="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm text-[#1E3A8A]">
+        <div className="bg-[#EFF6FF] border-b border-[#BFDBFE] px-4 py-2">
+          <div className="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 text-xs sm:text-sm text-[#1E3A8A]">
             <span className="break-words leading-relaxed">{authNotice}</span>
             <button
               type="button"
               onClick={clearAuthNotice}
-              className="inline-flex items-center justify-center self-end sm:self-auto px-3 py-2 min-h-[44px] text-xs font-semibold text-[#2563EB] hover:text-[#172033] underline whitespace-nowrap cursor-pointer shrink-0"
+              className="inline-flex items-center justify-center self-end sm:self-auto px-3 py-1.5 min-h-[44px] text-xs font-semibold text-[#2563EB] hover:text-[#172033] underline whitespace-nowrap cursor-pointer shrink-0"
             >
               बन्द गर्नुहोस्
             </button>
@@ -264,87 +306,110 @@ export function Navbar({
         </div>
       )}
 
-      {/* Mobile Responsive Navigation Drawer */}
+      {/* Mobile Backdrop & Slide-Down Sheet Drawer */}
       {mobileOpen && (
-        <div className="lg:hidden bg-white border-b border-[#E5EAF2] px-4 py-4 space-y-3 shadow-lg text-[#172033] max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain">
-          {/* Quick Install Action at top of drawer on mobile */}
-          <div className="md:hidden empty:hidden">
-            <PWAInstallButton fullWidth onAction={() => setMobileOpen(false)} />
-          </div>
-          <nav aria-label="मोबाइल मेनु" className="flex flex-col space-y-1">
-            {homeLinks.map((item) => (
-              <a
-                key={item.id}
-                href={`#${item.id}`}
-                onClick={(e) => {
-                  e.preventDefault();
-                  handleHomeClick(item.id);
-                }}
-                className="px-3.5 py-3 min-h-[44px] flex items-center text-base font-medium text-[#172033] hover:text-[#2563EB] hover:bg-[#F7F9FC] rounded-lg transition-colors leading-snug"
-              >
-                {item.label}
-              </a>
-            ))}
-            <button
-              type="button"
-              onClick={handleDashboardClick}
-              className={`px-3.5 py-3 min-h-[44px] flex items-center text-left text-base font-medium rounded-lg transition-colors cursor-pointer leading-snug ${
-                activeView === 'dashboard'
-                  ? 'text-[#2563EB] bg-[#EFF6FF] font-semibold'
-                  : 'text-[#172033] hover:text-[#2563EB] hover:bg-[#F7F9FC]'
-              }`}
-            >
-              ड्यासबोर्ड (Dashboard)
-            </button>
-            <button
-              type="button"
-              onClick={handleWorkshopClick}
-              className={`px-3.5 py-3 min-h-[44px] flex items-center text-left text-base font-medium rounded-lg transition-colors cursor-pointer leading-snug ${
-                activeView === 'workshop'
-                  ? 'text-[#2563EB] bg-[#EFF6FF] font-semibold'
-                  : 'text-[#172033] hover:text-[#2563EB] hover:bg-[#F7F9FC]'
-              }`}
-            >
-              प्रमाणपत्र
-            </button>
-          </nav>
-          <div className="pt-3 border-t border-[#E5EAF2] space-y-2.5">
-            {user ? (
-              <div className="flex items-center justify-between gap-3">
-                <button
-                  type="button"
-                  onClick={handleDashboardClick}
-                  className="text-sm text-[#172033] hover:text-[#2563EB] font-medium truncate py-0.5 cursor-pointer"
+        <div className="lg:hidden fixed inset-x-0 top-[calc(52px+env(safe-area-inset-top,0px))] bottom-0 z-50 flex flex-col">
+          <div
+            aria-hidden="true"
+            onClick={() => setMobileOpen(false)}
+            className="absolute inset-0 bg-[#080E1C]/45 backdrop-blur-xs"
+          />
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="मोबाइल नेभिगेसन मेनु"
+            className="relative z-10 bg-white border-b border-[#E5EAF2] rounded-b-3xl px-4 pt-3 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] space-y-3 shadow-2xl text-[#172033] max-h-[82dvh] overflow-y-auto overscroll-contain safe-px"
+          >
+            <div aria-hidden="true" className="w-10 h-1 rounded-full bg-[#E5EAF2] mx-auto mb-1" />
+            {/* Quick Install Action at top of drawer on mobile */}
+            <div className="md:hidden empty:hidden">
+              <PWAInstallButton fullWidth onAction={() => setMobileOpen(false)} />
+            </div>
+            <nav aria-label="मोबाइल मेनु" className="flex flex-col divide-y divide-[#F1F5FB]">
+              {homeLinks.map((item) => (
+                <a
+                  key={item.id}
+                  href={`#${item.id}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleHomeClick(item.id);
+                  }}
+                  className="px-2 py-3 min-h-[48px] flex items-center text-base font-medium text-[#172033] hover:text-[#2563EB] active:bg-[#F7F9FC] transition-colors leading-snug"
                 >
-                  {profile?.displayName || user.displayName || 'शिक्षार्थी'}
-                </button>
+                  {item.label}
+                </a>
+              ))}
+              <button
+                type="button"
+                onClick={handleDashboardClick}
+                className={`px-2 py-3 min-h-[48px] flex items-center text-left text-base font-medium transition-colors cursor-pointer leading-snug ${
+                  activeView === 'dashboard'
+                    ? 'text-[#2563EB] font-semibold'
+                    : 'text-[#172033] hover:text-[#2563EB] active:bg-[#F7F9FC]'
+                }`}
+              >
+                ड्यासबोर्ड (Dashboard)
+              </button>
+              <button
+                type="button"
+                onClick={handleWorkshopClick}
+                className={`px-2 py-3 min-h-[48px] flex items-center text-left text-base font-medium transition-colors cursor-pointer leading-snug ${
+                  activeView === 'workshop'
+                    ? 'text-[#2563EB] font-semibold'
+                    : 'text-[#172033] hover:text-[#2563EB] active:bg-[#F7F9FC]'
+                }`}
+              >
+                प्रमाणपत्र पोर्टल (Certificate)
+              </button>
+            </nav>
+            <div className="pt-3 border-t border-[#E5EAF2] space-y-2.5">
+              {user ? (
+                <div className="flex items-center justify-between gap-3">
+                  <button
+                    type="button"
+                    onClick={handleDashboardClick}
+                    className="flex items-center gap-2.5 min-w-0 text-left py-1 cursor-pointer"
+                  >
+                    <span className="w-9 h-9 rounded-full bg-[#EFF6FF] border border-[#BFDBFE] text-[#2563EB] text-xs font-bold flex items-center justify-center shrink-0">
+                      {userInitials}
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block text-sm font-semibold text-[#172033] truncate">
+                        {displayName}
+                      </span>
+                      <span className="block text-xs text-[#64748B] truncate">
+                        {user.email}
+                      </span>
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      void signOutUser();
+                      setMobileOpen(false);
+                    }}
+                    disabled={authBusy}
+                    className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] text-sm font-medium text-[#172033] bg-[#F7F9FC] border border-[#E5EAF2] rounded-xl cursor-pointer shrink-0"
+                  >
+                    <LogOut className="w-4 h-4 text-[#2563EB]" aria-hidden="true" />
+                    <span>लगआउट</span>
+                  </button>
+                </div>
+              ) : (
                 <button
                   type="button"
                   onClick={() => {
-                    void signOutUser();
+                    void signInWithGoogle();
                     setMobileOpen(false);
                   }}
                   disabled={authBusy}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] text-sm font-medium text-[#172033] bg-[#F7F9FC] border border-[#E5EAF2] rounded-lg cursor-pointer"
+                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 min-h-[48px] text-sm font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] rounded-xl transition-colors cursor-pointer active:scale-[0.98]"
                 >
-                  <LogOut className="w-4 h-4 text-[#2563EB]" aria-hidden="true" />
-                  <span>लगआउट</span>
+                  <LogIn className="w-4 h-4" aria-hidden="true" />
+                  <span>Google बाट लगइन गर्नुहोस्</span>
                 </button>
-              </div>
-            ) : (
-              <button
-                type="button"
-                onClick={() => {
-                  void signInWithGoogle();
-                  setMobileOpen(false);
-                }}
-                disabled={authBusy}
-                className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 min-h-[44px] text-sm font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] rounded-lg transition-colors cursor-pointer"
-              >
-                <LogIn className="w-4 h-4" aria-hidden="true" />
-                <span>Google बाट लगइन गर्नुहोस्</span>
-              </button>
-            )}
+              )}
+            </div>
           </div>
         </div>
       )}

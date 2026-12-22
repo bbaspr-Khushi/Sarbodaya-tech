@@ -79,20 +79,20 @@ export function CtaAndContactSection({ onExploreCourses }: CtaAndContactSectionP
   };
 
   return (
-    <section id="contact" className="py-16 sm:py-24 bg-[#F7F9FC]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
+    <section id="contact" className="py-12 sm:py-24 bg-[#F7F9FC]">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10 sm:space-y-16">
         {/* Main Call to Action Block (Deep Navy + Subtle Glow) */}
-        <div className="relative overflow-hidden p-8 sm:p-12 rounded-3xl bg-gradient-to-r from-[#080E1C] via-[#0D1B3E] to-[#1E2B6B] text-white shadow-xl flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+        <div className="relative overflow-hidden p-6 sm:p-12 rounded-2xl sm:rounded-3xl bg-gradient-to-r from-[#080E1C] via-[#0D1B3E] to-[#1E2B6B] text-white shadow-xl flex flex-col lg:flex-row lg:items-center justify-between gap-6 sm:gap-8">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-[#0EA5E9]/20 blur-[90px]"
           />
-          <div className="relative z-10 space-y-3 max-w-2xl">
+          <div className="relative z-10 space-y-2.5 sm:space-y-3 max-w-2xl">
             <p className="text-sm font-semibold text-[#7DD3FC]">आफ्नो पहिलो पाइला चाल्नुहोस्</p>
-            <h2 className="font-display text-3xl sm:text-4xl font-bold text-white leading-tight">
+            <h2 className="font-display text-2xl sm:text-4xl font-bold text-white leading-tight">
               आजैबाट AI सिक्ने यात्रा सुरु गरौँ।
             </h2>
-            <p className="text-base text-slate-200 leading-relaxed">
+            <p className="text-sm sm:text-base text-slate-200 leading-relaxed">
               आधारभूत साक्षरतादेखि व्यावसायिक उत्पादकत्व र Automation सम्मका कोर्सहरू हेर्नुहोस् र
               आफ्नो गतिमा सिकाइ अघि बढाउनुहोस्।
             </p>
@@ -101,7 +101,7 @@ export function CtaAndContactSection({ onExploreCourses }: CtaAndContactSectionP
           <button
             type="button"
             onClick={onExploreCourses}
-            className="relative z-10 inline-flex items-center justify-center gap-2.5 px-7 py-4 min-h-[52px] text-base font-semibold text-white bg-gradient-to-r from-[#2563EB] to-[#0EA5E9] hover:from-[#1D4ED8] hover:to-[#0284C7] rounded-xl shadow-lg transition-all sm:whitespace-nowrap shrink-0 cursor-pointer leading-snug focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            className="relative z-10 w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3.5 min-h-[48px] sm:min-h-[52px] text-sm sm:text-base font-semibold text-white bg-gradient-to-r from-[#2563EB] to-[#0EA5E9] hover:from-[#1D4ED8] hover:to-[#0284C7] rounded-xl shadow-lg transition-all active:scale-[0.98] sm:whitespace-nowrap shrink-0 cursor-pointer leading-snug focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
           >
             <span>Explore Courses</span>
             <ArrowRight className="w-5 h-5" aria-hidden="true" />
@@ -109,7 +109,7 @@ export function CtaAndContactSection({ onExploreCourses }: CtaAndContactSectionP
         </div>
 
         {/* Contact & Training Inquiry Area */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 items-start">
           <div className="lg:col-span-5 space-y-6">
             <div className="space-y-2.5">
               <p className="text-sm font-semibold text-[#2563EB]">सम्पर्क र कार्यशाला अनुरोध</p>

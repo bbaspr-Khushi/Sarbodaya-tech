@@ -1104,11 +1104,54 @@ export function CoursePlayer({
     <section
       id="course-player"
       aria-label="कोर्स प्लेयर र पाठ अध्ययन"
-      className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-6"
+      className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-4 sm:py-10 space-y-4 sm:space-y-6"
     >
       {/* Top Course Player Header Bar */}
-      <div className="rounded-2xl bg-white border border-[#E5EAF2] shadow-xs p-5 sm:p-6 space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="rounded-2xl bg-white border border-[#E5EAF2] shadow-xs p-3.5 sm:p-6 space-y-3 sm:space-y-5">
+        {/* Compact Mobile Top Row */}
+        <div className="flex lg:hidden items-center justify-between gap-2">
+          <button
+            type="button"
+            onClick={onBackToCatalogue}
+            aria-label="कोर्स सूचीमा फर्कनुहोस्"
+            className="inline-flex items-center gap-1.5 px-2.5 min-h-[44px] text-xs font-medium text-[#172033] bg-[#F7F9FC] border border-[#E5EAF2] rounded-xl cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+          >
+            <ArrowLeft className="w-4 h-4 text-[#2563EB]" aria-hidden="true" />
+            <span>कोर्स</span>
+          </button>
+
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar" role="group" aria-label="कोर्स तह छनोट">
+            {COURSE_LEVELS.map((lvl) => {
+              const active = lvl.id === level.id;
+              return (
+                <button
+                  key={lvl.id}
+                  type="button"
+                  onClick={() => onChangeLevel(lvl.id)}
+                  className={`px-2.5 min-h-[40px] text-xs font-semibold rounded-xl border transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] ${
+                    active
+                      ? 'bg-[#2563EB] text-white border-[#2563EB]'
+                      : 'bg-[#F7F9FC] text-[#475569] border-[#E5EAF2]'
+                  }`}
+                >
+                  {lvl.code}
+                </button>
+              );
+            })}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => onOpenCourseOverview(level.id)}
+            aria-label="तह सारांश (Overview)"
+            className="inline-flex items-center justify-center w-11 h-11 text-[#2563EB] bg-[#EFF6FF] border border-[#2563EB]/25 rounded-xl cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+          >
+            <BookOpen className="w-4 h-4" aria-hidden="true" />
+          </button>
+        </div>
+
+        {/* Full Desktop Action Row */}
+        <div className="hidden lg:flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2.5">
             <button
               type="button"
@@ -1160,30 +1203,30 @@ export function CoursePlayer({
           </div>
         </div>
 
-        <div className="pt-4 border-t border-[#E5EAF2] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="space-y-1.5 min-w-0">
-            <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#2563EB] tabular-nums">
+        <div className="pt-3 sm:pt-4 border-t border-[#E5EAF2] flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 sm:gap-4">
+          <div className="space-y-1 sm:space-y-1.5 min-w-0">
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs font-semibold text-[#2563EB] tabular-nums">
               <span>{level.code}</span>
               <span aria-hidden="true">·</span>
-              <span>{level.formatLabel}</span>
-              <span aria-hidden="true">·</span>
+              <span className="hidden sm:inline">{level.formatLabel}</span>
+              <span aria-hidden="true" className="hidden sm:inline">·</span>
               <span>
                 मोड्युल ०{currentLesson.moduleIndex + 1}/{level.modules.length} · पाठ{' '}
                 {selectedLessonIndex + 1}/{lessons.length}
               </span>
-              <span aria-hidden="true">·</span>
-              <span className="text-[#64748B]">
+              <span aria-hidden="true" className="hidden sm:inline">·</span>
+              <span className="hidden sm:inline text-[#64748B]">
                 {actorScope.actorType === 'authenticated'
                   ? 'खाता (UID) स्थानीय प्रगति'
                   : 'अतिथि (Guest) स्थानीय प्रगति'}
               </span>
             </div>
-            <h1 className="font-display text-xl sm:text-2xl font-bold text-[#172033]">
+            <h1 className="font-display text-lg sm:text-2xl font-bold text-[#172033] leading-snug">
               {level.englishTitle}
             </h1>
-            <p className="text-sm font-semibold text-[#2563EB]">{level.nepaliTitle}</p>
+            <p className="hidden sm:block text-sm font-semibold text-[#2563EB]">{level.nepaliTitle}</p>
             {level.audienceNote && (
-              <div className="inline-flex items-start gap-2 text-xs font-medium text-[#172033] bg-[#EFF6FF] border border-[#2563EB]/25 rounded-lg px-3 py-1.5 pt-0.5">
+              <div className="hidden sm:inline-flex items-start gap-2 text-xs font-medium text-[#172033] bg-[#EFF6FF] border border-[#2563EB]/25 rounded-lg px-3 py-1.5 pt-0.5">
                 <GraduationCap className="w-4 h-4 text-[#2563EB] shrink-0 mt-0.5" aria-hidden="true" />
                 <span>{level.audienceNote}</span>
               </div>
@@ -1334,7 +1377,7 @@ export function CoursePlayer({
           />
 
           {/* Drawer Panel */}
-          <div className="relative w-full max-w-sm sm:max-w-md bg-white h-[100dvh] shadow-2xl flex flex-col z-10 overflow-hidden">
+          <div className="relative w-full max-w-[88vw] sm:max-w-md bg-white h-[100dvh] rounded-r-3xl shadow-2xl flex flex-col z-10 overflow-hidden">
             {/* Drawer Header */}
             <div className="flex items-center justify-between gap-3 px-5 py-4 safe-pt border-b border-[#E5EAF2] bg-[#F7F9FC]">
               <div>
@@ -1435,7 +1478,7 @@ export function CoursePlayer({
           )}
 
           {/* 1. Lesson Header & Breadcrumb */}
-          <div className="rounded-2xl bg-white border border-[#E5EAF2] shadow-xs p-6 sm:p-8 space-y-5">
+          <div className="rounded-2xl bg-white border border-[#E5EAF2] shadow-xs p-4 sm:p-8 space-y-4 sm:space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <nav
                 aria-label="पाठ स्थान"

@@ -69,30 +69,30 @@ export function CertificateVerificationView({
   };
 
   return (
-    <div className="min-h-dvh-safe bg-[#F7F9FC] py-8 sm:py-10 px-4 sm:px-6 lg:px-8 safe-pt safe-pb safe-px text-[#172033]">
-      <div className="max-w-3xl mx-auto space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="bg-[#F7F9FC] py-5 sm:py-10 px-4 sm:px-6 lg:px-8 text-[#172033]">
+      <div className="max-w-3xl mx-auto space-y-4 sm:space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
           <button
             type="button"
             onClick={onBackToHome}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] text-xs sm:text-sm font-semibold text-[#172033] bg-white hover:bg-[#F1F5FB] border border-[#E5EAF2] rounded-xl cursor-pointer transition-colors"
+            className="inline-flex items-center justify-center gap-2 px-3.5 sm:px-4 py-2.5 min-h-[44px] text-xs sm:text-sm font-semibold text-[#172033] bg-white hover:bg-[#F1F5FB] border border-[#E5EAF2] rounded-xl cursor-pointer transition-colors"
           >
             <ArrowLeft className="w-4 h-4 text-[#2563EB]" aria-hidden="true" />
-            <span>मुख्य गृहपृष्ठ</span>
+            <span>गृहपृष्ठ</span>
           </button>
 
           <button
             type="button"
             onClick={onOpenWorkshop}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] text-xs sm:text-sm font-semibold text-[#2563EB] bg-white hover:bg-[#EFF6FF] border border-[#2563EB]/25 rounded-xl cursor-pointer transition-colors"
+            className="inline-flex items-center justify-center gap-2 px-3.5 sm:px-4 py-2.5 min-h-[44px] text-xs sm:text-sm font-semibold text-[#2563EB] bg-white hover:bg-[#EFF6FF] border border-[#2563EB]/25 rounded-xl cursor-pointer transition-colors"
           >
             <Award className="w-4 h-4" aria-hidden="true" />
             <span>प्रमाणपत्र पोर्टल</span>
           </button>
         </div>
 
-        <div className="bg-white rounded-3xl border border-[#E5EAF2] p-6 sm:p-8 shadow-sm space-y-6">
-          <div className="flex items-start gap-4 pb-5 border-b border-[#E5EAF2]">
+        <div className="bg-white rounded-2xl sm:rounded-3xl border border-[#E5EAF2] p-4 sm:p-8 shadow-sm space-y-5 sm:space-y-6">
+          <div className="flex items-start gap-3 sm:gap-4 pb-4 sm:pb-5 border-b border-[#E5EAF2]">
             <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#2563EB] to-[#0EA5E9] text-white flex items-center justify-center shrink-0 shadow-xs">
               <ShieldCheck className="w-6 h-6" aria-hidden="true" />
             </div>

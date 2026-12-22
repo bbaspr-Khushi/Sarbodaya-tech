@@ -32,16 +32,16 @@ export function LearningLevelsSection({ onSelectLevel }: LearningLevelsSectionPr
   return (
     <section
       id="courses"
-      className="py-16 sm:py-24 border-b border-[#E5EAF2] bg-[#F7F9FC]"
+      className="py-12 sm:py-24 border-b border-[#E5EAF2] bg-[#F7F9FC]"
     >
       <div id="levels" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
-          <div className="max-w-2xl space-y-2.5">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 sm:gap-4 mb-7 sm:mb-12">
+          <div className="max-w-2xl space-y-2">
             <p className="text-sm font-semibold text-[#2563EB]">Our AI Courses · संरचित सिकाइ यात्रा</p>
-            <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#172033] leading-tight">
+            <h2 className="font-display text-2xl sm:text-4xl font-bold text-[#172033] leading-tight">
               तीन सिकाइ तहहरू (Learning Levels)
             </h2>
-            <p className="text-base sm:text-lg text-[#64748B] leading-relaxed">
+            <p className="text-sm sm:text-lg text-[#64748B] leading-relaxed">
               आफ्नो वर्तमान ज्ञान र आवश्यकताअनुसार आधारभूत साक्षरतादेखि शिक्षण तथा शैक्षिक
               Automation सम्मको उपयुक्त तह छनोट गर्नुहोस्।
             </p>
@@ -51,7 +51,7 @@ export function LearningLevelsSection({ onSelectLevel }: LearningLevelsSectionPr
           </p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-7">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-7">
           {COURSE_LEVELS.map((level) => {
             const enrollment = enrollments[level.id];
             const completedCount = enrollment?.completedSteps.length ?? 0;
@@ -70,7 +70,7 @@ export function LearningLevelsSection({ onSelectLevel }: LearningLevelsSectionPr
                   onClick={() => onSelectLevel(level.id)}
                   className={`text-left flex flex-col flex-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 ${accent.ringColor}`}
                 >
-                  <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#0D1B3E] border-b border-[#E5EAF2]">
+                  <div className="relative aspect-[16/10] sm:aspect-[4/3] w-full overflow-hidden bg-[#0D1B3E] border-b border-[#E5EAF2]">
                     <ResilientImage
                       src={REDESIGN_ASSETS.levelCardImage[level.id]}
                       alt={level.imageAlt}
@@ -79,8 +79,8 @@ export function LearningLevelsSection({ onSelectLevel }: LearningLevelsSectionPr
                     />
                   </div>
 
-                  <div className="p-5 sm:p-7 flex flex-col flex-1 justify-between space-y-5">
-                    <div className="space-y-3">
+                  <div className="p-4 sm:p-7 flex flex-col flex-1 justify-between space-y-4 sm:space-y-5">
+                    <div className="space-y-2.5 sm:space-y-3">
                       <div className="flex items-center justify-between gap-2 text-xs font-semibold tabular-nums">
                         <span className={accent.pillText}>
                           {accent.badgeLabel} · {level.code}
@@ -91,7 +91,7 @@ export function LearningLevelsSection({ onSelectLevel }: LearningLevelsSectionPr
                         </span>
                       </div>
 
-                      <h3 className="font-display text-xl font-bold text-[#172033] leading-snug">
+                      <h3 className="font-display text-lg sm:text-xl font-bold text-[#172033] leading-snug">
                         {level.englishTitle}
                       </h3>
                       <p className={`text-sm font-semibold ${accent.pillText}`}>
@@ -100,7 +100,7 @@ export function LearningLevelsSection({ onSelectLevel }: LearningLevelsSectionPr
 
                       {level.audienceNote && (
                         <div
-                          className={`flex items-start gap-2 text-xs font-medium text-[#172033] ${accent.surfaceTint} border border-[#E5EAF2] rounded-xl px-3 py-2 leading-snug`}
+                          className={`flex items-start gap-2 text-xs font-medium text-[#172033] sm:rounded-xl sm:border sm:border-[#E5EAF2] sm:px-3 py-1 sm:py-2 leading-snug ${accent.surfaceTint} rounded-lg px-2.5 sm:bg-opacity-100`}
                         >
                           <GraduationCap
                             className={`w-4 h-4 ${accent.pillText} shrink-0 mt-0.5`}

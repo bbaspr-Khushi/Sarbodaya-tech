@@ -126,11 +126,45 @@ export function PracticeWorkspace({
     <section
       id="practice-workspace"
       aria-label="अभ्यास प्रयोगशाला (Practice Workspace)"
-      className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-6"
+      className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-4 sm:py-10 space-y-4 sm:space-y-6"
     >
       {/* Top Workspace Header */}
-      <div className="rounded-2xl bg-white border border-[#E5EAF2] shadow-xs p-5 sm:p-6 space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="rounded-2xl bg-white border border-[#E5EAF2] shadow-xs p-3.5 sm:p-6 space-y-3 sm:space-y-5">
+        {/* Compact Mobile Top Row */}
+        <div className="flex lg:hidden items-center justify-between gap-2">
+          <button
+            type="button"
+            onClick={() => onBackToLesson(level.id, currentActivity.id)}
+            aria-label="पाठमा फर्कनुहोस्"
+            className="inline-flex items-center gap-1.5 px-2.5 min-h-[44px] text-xs font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] rounded-xl whitespace-nowrap cursor-pointer shrink-0"
+          >
+            <ArrowLeft className="w-4 h-4 text-[#F4A62A]" aria-hidden="true" />
+            <span>पाठ</span>
+          </button>
+
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar" role="group" aria-label="तह छनोट">
+            {COURSE_LEVELS.map((lvl) => {
+              const active = lvl.id === level.id;
+              return (
+                <button
+                  key={lvl.id}
+                  type="button"
+                  onClick={() => onChangeLevel(lvl.id)}
+                  className={`px-2.5 min-h-[40px] text-xs font-semibold rounded-xl border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    active
+                      ? 'bg-[#2563EB] text-white border-[#2563EB]'
+                      : 'bg-[#F7F9FC] text-[#475569] border-[#E5EAF2]'
+                  }`}
+                >
+                  {lvl.code}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Full Desktop Action Row */}
+        <div className="hidden lg:flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2.5">
             <button
               type="button"
@@ -184,34 +218,34 @@ export function PracticeWorkspace({
           </div>
         </div>
 
-        <div className="pt-4 border-t border-[#E5EAF2] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="space-y-1.5 min-w-0">
-            <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#2563EB] tabular-nums">
-              <span>{level.code} · अभ्यास प्रयोगशाला (Practice Lab)</span>
+        <div className="pt-3 sm:pt-4 border-t border-[#E5EAF2] flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4">
+          <div className="space-y-1 sm:space-y-1.5 min-w-0">
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs font-semibold text-[#2563EB] tabular-nums">
+              <span>{level.code} · Practice Lab</span>
               <span aria-hidden="true">·</span>
               <span>
-                अभ्यास {currentIndex + 1}/{totalActivitiesCount}
+                {currentIndex + 1}/{totalActivitiesCount}
               </span>
               <span aria-hidden="true">·</span>
-              <span>पूरा गरिएका: {completedActivitiesCount}/{totalActivitiesCount}</span>
+              <span>पूरा: {completedActivitiesCount}/{totalActivitiesCount}</span>
             </div>
-            <h1 className="font-display text-xl sm:text-2xl font-bold text-[#172033]">
+            <h1 className="font-display text-lg sm:text-2xl font-bold text-[#172033] leading-snug">
               {level.englishTitle}
             </h1>
             {level.audienceNote && (
-              <div className="inline-flex items-start gap-2 text-xs font-medium text-[#172033] bg-[#EFF6FF] border border-[#2563EB]/25 rounded-lg px-3 py-1.5">
+              <div className="hidden sm:inline-flex items-start gap-2 text-xs font-medium text-[#172033] bg-[#EFF6FF] border border-[#2563EB]/25 rounded-lg px-3 py-1.5">
                 <GraduationCap className="w-4 h-4 text-[#2563EB] shrink-0 mt-0.5" aria-hidden="true" />
                 <span>{level.audienceNote}</span>
               </div>
             )}
-            <div className="pt-1 flex flex-wrap items-center gap-x-4 gap-y-1.5">
+            <div className="pt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1">
               <NetworkStatusBadge onlineState={onlineState} />
               <SyncStatusIndicator snapshot={syncSnapshot} isSignedIn={isVerifiedSignedIn} />
             </div>
           </div>
 
           {/* Explicit Module-Level IndexedDB v3 Practice Stage Confirmation Area */}
-          <div className="p-4 rounded-xl bg-[#F7F9FC] border border-[#E5EAF2] lg:max-w-md w-full space-y-2.5">
+          <div className="p-3.5 sm:p-4 rounded-xl bg-[#F7F9FC] border border-[#E5EAF2] lg:max-w-md w-full space-y-2">
             <div className="flex items-center justify-between gap-2 text-xs tabular-nums">
               <span className="font-semibold text-[#172033]">
                 मोड्युल ०{currentActivity.moduleIndex + 1} · Practice चरण प्रगति (
@@ -331,7 +365,7 @@ export function PracticeWorkspace({
               </span>
             </div>
 
-            <div className="flex flex-wrap gap-1.5" role="group" aria-label="अभ्यास प्रकार फिल्टर">
+            <div className="flex overflow-x-auto no-scrollbar lg:flex-wrap gap-1.5 pb-0.5" role="group" aria-label="अभ्यास प्रकार फिल्टर">
               {FILTER_OPTIONS.map((opt) => {
                 const active = typeFilter === opt.id;
                 return (
@@ -339,7 +373,7 @@ export function PracticeWorkspace({
                     key={opt.id}
                     type="button"
                     onClick={() => setTypeFilter(opt.id)}
-                    className={`px-2.5 py-1.5 text-xs rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
+                    className={`px-3 py-2 min-h-[44px] lg:min-h-[36px] text-xs rounded-xl border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                       active
                         ? 'bg-[#2563EB] text-white border-[#2563EB] font-semibold'
                         : 'bg-[#F7F9FC] text-[#172033] border-[#E5EAF2] hover:border-[#2563EB]/45'

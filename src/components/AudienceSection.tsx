@@ -56,20 +56,20 @@ export function AudienceSection({ onSelectLevel }: AudienceSectionProps) {
   };
 
   return (
-    <section className="py-16 sm:py-24 border-b border-[#E5EAF2] bg-white">
+    <section className="py-12 sm:py-24 border-b border-[#E5EAF2] bg-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="max-w-2xl space-y-2.5 mb-10">
+        <div className="max-w-2xl space-y-2 mb-6 sm:mb-10">
           <p className="text-sm font-semibold text-[#2563EB]">सबैका लागि समावेशी शिक्षा</p>
-          <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#172033] leading-tight">
+          <h2 className="font-display text-2xl sm:text-4xl font-bold text-[#172033] leading-tight">
             को–को सिक्न सक्छन्?
           </h2>
-          <p className="text-base sm:text-lg text-[#64748B] leading-relaxed">
+          <p className="text-sm sm:text-lg text-[#64748B] leading-relaxed">
             शिक्षक, विद्यार्थी, उद्यमी र पेशाकर्मी — कुनै पनि क्षेत्रका व्यक्तिले आफ्नो दैनिक
             आवश्यकताअनुसार AI सिक्न र प्रयोग गर्न सक्छन्।
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        <div className="flex overflow-x-auto snap-x snap-mandatory gap-3 pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 sm:pb-0 sm:grid sm:grid-cols-2 lg:grid-cols-5 sm:gap-4 no-scrollbar">
           {AUDIENCE_GROUPS.map((group) => {
             const Icon = AUDIENCE_ICONS[group.id];
             const isSelected = activeGroup.id === group.id;
@@ -83,13 +83,13 @@ export function AudienceSection({ onSelectLevel }: AudienceSectionProps) {
                   setSelectedId(group.id);
                   setSavedFeedback(null);
                 }}
-                className={`text-left p-5 rounded-2xl border transition-all cursor-pointer flex flex-col justify-between space-y-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] ${
+                className={`snap-start shrink-0 w-[76vw] max-w-[260px] sm:w-auto sm:max-w-none text-left p-4 sm:p-5 rounded-2xl border transition-all cursor-pointer flex flex-col justify-between space-y-3 sm:space-y-4 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] ${
                   isSelected
                     ? 'bg-[#EFF6FF] border-[#2563EB] shadow-sm'
                     : 'bg-[#F7F9FC] border-[#E5EAF2] hover:bg-white hover:border-[#2563EB]/40'
                 }`}
               >
-                <div className="space-y-3">
+                <div className="space-y-2.5 sm:space-y-3">
                   <div className="flex items-center justify-between gap-2">
                     <div
                       className={`w-10 h-10 rounded-xl border flex items-center justify-center ${
@@ -121,7 +121,7 @@ export function AudienceSection({ onSelectLevel }: AudienceSectionProps) {
         </div>
 
         {/* Focused Use-Case Detail Bar */}
-        <div className="mt-6 p-6 sm:p-7 rounded-2xl bg-[#F7F9FC] border border-[#E5EAF2] flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div className="mt-4 sm:mt-6 p-5 sm:p-7 rounded-2xl bg-[#F7F9FC] border border-[#E5EAF2] flex flex-col lg:flex-row lg:items-center justify-between gap-4 sm:gap-6">
           <div className="space-y-2 max-w-3xl">
             <p className="text-xs font-semibold text-[#2563EB]">
               {activeGroup.nepaliName} ({activeGroup.englishName}) का लागि व्यावहारिक उदाहरण

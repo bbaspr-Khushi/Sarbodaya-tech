@@ -375,10 +375,10 @@ export function LearnerDashboard({
     <section
       id="dashboard"
       aria-label="शिक्षार्थी ड्यासबोर्ड"
-      className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12"
+      className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-12"
     >
       {/* Top Learner Banner */}
-      <div className="rounded-2xl bg-white border border-[#E5EAF2] shadow-xs p-6 sm:p-8 mb-6 flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div className="rounded-2xl bg-white border border-[#E5EAF2] shadow-xs p-4 sm:p-8 mb-4 sm:mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-6">
         <div className="flex items-center gap-4 min-w-0">
           {photoUrl ? (
             <img
@@ -425,11 +425,11 @@ export function LearnerDashboard({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 shrink-0">
+        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 shrink-0">
           <button
             type="button"
             onClick={() => onNavigateHome('courses')}
-            className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] text-sm font-medium text-[#172033] bg-[#F7F9FC] hover:bg-[#F1F5FB] border border-[#E5EAF2] rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
+            className="hidden lg:inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] text-sm font-medium text-[#172033] bg-[#F7F9FC] hover:bg-[#F1F5FB] border border-[#E5EAF2] rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
           >
             <BookOpen className="w-4 h-4 text-[#2563EB]" aria-hidden="true" />
             <span>Courses · कोर्सहरू</span>
@@ -521,42 +521,46 @@ export function LearnerDashboard({
         )}
       </div>
 
-      <div className="flex flex-col lg:flex-row gap-8 items-start">
-        {/* Mobile / Tablet Horizontal Navigation */}
+      <div className="flex flex-col lg:flex-row gap-5 lg:gap-8 items-start">
+        {/* Mobile / Tablet Scrollable 5-Tab Dashboard Bar */}
         <nav
           aria-label="ड्यासबोर्ड मेनु"
-          className="w-full lg:hidden flex items-center gap-1.5 overflow-x-auto snap-x no-scrollbar pb-2"
+          className="w-full lg:hidden flex items-center gap-1.5 overflow-x-auto snap-x snap-mandatory no-scrollbar pb-1 -mx-1 px-1"
         >
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;
+            const shortLabel =
+              item.id === 'overview'
+                ? 'सारांश'
+                : item.id === 'learning'
+                  ? 'मेरो सिकाइ'
+                  : item.id === 'notes'
+                    ? 'नोट्स'
+                    : item.id === 'inquiries'
+                      ? 'अनुरोध'
+                      : 'प्रोफाइल';
             return (
               <button
                 key={item.id}
                 type="button"
                 onClick={() => onChangeTab(item.id)}
-                className={`inline-flex items-center gap-2 px-3.5 py-2.5 min-h-[44px] snap-start text-xs sm:text-sm font-medium rounded-xl border whitespace-nowrap shrink-0 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] ${
+                aria-current={isActive ? 'page' : undefined}
+                aria-label={`${item.label} (${item.english})`}
+                className={`inline-flex items-center gap-1.5 px-3.5 py-2.5 min-h-[44px] snap-start text-xs sm:text-sm rounded-xl border whitespace-nowrap shrink-0 transition-all cursor-pointer active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] ${
                   isActive
-                    ? 'bg-[#2563EB] text-white border-[#2563EB] font-semibold'
-                    : 'bg-white text-[#172033] border-[#E5EAF2] hover:border-[#2563EB]/40'
+                    ? 'bg-[#2563EB] text-white border-[#2563EB] font-semibold shadow-xs'
+                    : 'bg-white text-[#172033] border-[#E5EAF2] hover:border-[#2563EB]/40 font-medium'
                 }`}
               >
                 <Icon
-                  className={`w-4 h-4 shrink-0 ${isActive ? 'text-[#F4A62A]' : 'text-[#2563EB]'}`}
+                  className={`w-4 h-4 shrink-0 ${isActive ? 'text-white' : 'text-[#2563EB]'}`}
                   aria-hidden="true"
                 />
-                <span>{item.label}</span>
+                <span>{shortLabel}</span>
               </button>
             );
           })}
-          <button
-            type="button"
-            onClick={() => onNavigateHome('courses')}
-            className="inline-flex items-center gap-2 px-3.5 py-2.5 min-h-[44px] text-xs sm:text-sm font-medium rounded-xl border bg-white text-[#172033] border-[#E5EAF2] hover:border-[#2563EB]/40 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
-          >
-            <ArrowRight className="w-4 h-4 text-[#2563EB] shrink-0" aria-hidden="true" />
-            <span>कोर्स सूची</span>
-          </button>
         </nav>
 
         {/* Desktop Sidebar Navigation */}

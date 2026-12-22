@@ -2,16 +2,16 @@ import { ResilientImage } from './ResilientImage';
 
 export function AboutSection() {
   return (
-    <section id="about" className="py-16 sm:py-24 border-b border-[#E5EAF2] bg-white">
+    <section id="about" className="py-12 sm:py-24 border-b border-[#E5EAF2] bg-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-stretch">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-14 items-stretch">
           <div className="lg:col-span-5 flex">
-            <div className="w-full rounded-2xl overflow-hidden border border-[#E5EAF2] bg-[#F7F9FC] shadow-sm">
+            <div className="w-full aspect-[16/10] lg:aspect-auto rounded-2xl overflow-hidden border border-[#E5EAF2] bg-[#F7F9FC] shadow-sm">
               <ResilientImage
                 src="/src/assets/images/about_practical_ai_1797523234458.jpg"
                 alt="नोटबुक र डिजिटल ट्याब्लेटमार्फत व्यावहारिक AI सिकाइको वातावरण"
                 fallbackTitle="Ai Sikau — सरल र व्यावहारिक दृष्टिकोण"
-                className="w-full h-full min-h-[260px] object-cover"
+                className="w-full h-full lg:min-h-[260px] object-cover"
               />
             </div>
           </div>

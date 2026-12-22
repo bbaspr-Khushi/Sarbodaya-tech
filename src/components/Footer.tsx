@@ -19,9 +19,9 @@ export function Footer({
   onlineState,
 }: FooterProps) {
   return (
-    <footer className="border-t border-white/10 bg-[#080E1C] text-white pt-12 pb-[calc(3rem+env(safe-area-inset-bottom,0px))] safe-px">
+    <footer className="border-t border-white/10 bg-[#080E1C] text-white pt-10 lg:pt-12 pb-8 lg:pb-[calc(3rem+env(safe-area-inset-bottom,0px))] safe-px print:hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-8 pb-8 border-b border-white/12">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 sm:gap-8 pb-6 sm:pb-8 border-b border-white/12">
           <div className="space-y-2.5 max-w-md">
             <div className="flex items-center gap-2.5">
               <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true">
