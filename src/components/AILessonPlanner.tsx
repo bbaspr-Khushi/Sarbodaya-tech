@@ -67,14 +67,14 @@ export function AILessonPlanner({ onBack }: AILessonPlannerProps) {
   };
 
   return (
-    <div className="min-h-screen bg-[#F7F9FC] py-8 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-dvh-safe bg-[#F7F9FC] py-8 px-4 sm:px-6 lg:px-8 safe-pb safe-px">
       <div className="max-w-4xl mx-auto">
         {/* Header */}
         <div className="flex flex-wrap items-center justify-between gap-3 mb-8 print:hidden">
           <button
             type="button"
             onClick={onBack}
-            className="inline-flex items-center gap-2 text-[#172033] hover:text-[#2563EB] font-medium transition cursor-pointer"
+            className="inline-flex items-center gap-2 min-h-[44px] px-2 text-[#172033] hover:text-[#2563EB] font-medium transition cursor-pointer"
           >
             <ArrowLeft className="w-5 h-5" aria-hidden="true" />
             फर्किनुहोस् (Back)
@@ -107,7 +107,7 @@ export function AILessonPlanner({ onBack }: AILessonPlannerProps) {
                   type="text"
                   value={grade}
                   onChange={(e) => setGrade(e.target.value)}
-                  className="w-full px-4 py-3 rounded-xl border border-[#CBD5E1] focus:ring-2 focus:ring-[#0F766E] focus:border-[#2563EB] text-[#172033]"
+                  className="w-full min-h-[44px] px-4 py-3 text-base sm:text-sm rounded-xl border border-[#CBD5E1] focus:ring-2 focus:ring-[#2563EB] focus:border-[#2563EB] text-[#172033]"
                   placeholder="जस्तै: कक्षा ८ वा आधारभूत तह"
                   required
                 />
@@ -122,7 +122,7 @@ export function AILessonPlanner({ onBack }: AILessonPlannerProps) {
                   type="text"
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
-                  className="w-full px-4 py-3 rounded-xl border border-[#CBD5E1] focus:ring-2 focus:ring-[#0F766E] focus:border-[#2563EB] text-[#172033]"
+                  className="w-full min-h-[44px] px-4 py-3 text-base sm:text-sm rounded-xl border border-[#CBD5E1] focus:ring-2 focus:ring-[#2563EB] focus:border-[#2563EB] text-[#172033]"
                   placeholder="जस्तै: कम्प्युटर विज्ञान / विज्ञान"
                   required
                 />
@@ -138,7 +138,7 @@ export function AILessonPlanner({ onBack }: AILessonPlannerProps) {
                 type="text"
                 value={topic}
                 onChange={(e) => setTopic(e.target.value)}
-                className="w-full px-4 py-3 rounded-xl border border-[#CBD5E1] focus:ring-2 focus:ring-[#0F766E] focus:border-[#2563EB] text-[#172033]"
+                className="w-full min-h-[44px] px-4 py-3 text-base sm:text-sm rounded-xl border border-[#CBD5E1] focus:ring-2 focus:ring-[#2563EB] focus:border-[#2563EB] text-[#172033]"
                 placeholder="जस्तै: कृत्रिम बुद्धिमत्ताको परिचय"
                 required
               />
@@ -153,7 +153,7 @@ export function AILessonPlanner({ onBack }: AILessonPlannerProps) {
                 value={objective}
                 onChange={(e) => setObjective(e.target.value)}
                 rows={3}
-                className="w-full px-4 py-3 rounded-xl border border-[#CBD5E1] focus:ring-2 focus:ring-[#0F766E] focus:border-[#2563EB] text-[#172033]"
+                className="w-full min-h-[44px] px-4 py-3 text-base sm:text-sm rounded-xl border border-[#CBD5E1] focus:ring-2 focus:ring-[#2563EB] focus:border-[#2563EB] text-[#172033]"
                 placeholder="विद्यार्थीहरूलाई व्यावहारिक ज्ञान दिने..."
                 required
               />

@@ -32,6 +32,7 @@ import { Timestamp } from 'firebase/firestore';
 import { SyncStatusIndicator } from './practice/SyncStatusIndicator';
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
 import { NetworkStatusBadge } from './pwa/NetworkStatusBar';
+import { PWAInstallButton } from './pwa/PWAInstallButton';
 import { useDashboardProgress } from '../hooks/useDashboardProgress';
 import {
   LEVEL_STATUS_LABELS,
@@ -487,7 +488,7 @@ export function LearnerDashboard({
             <button
               type="button"
               onClick={() => void retryLoadUserData()}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-[#DC2626]/30 text-xs font-semibold text-[#991B1B] hover:bg-[#FEE2E2] cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] rounded-lg bg-white border border-[#DC2626]/30 text-xs font-semibold text-[#991B1B] hover:bg-[#FEE2E2] cursor-pointer"
             >
               <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
               <span>क्लाउड पुनः लोड</span>
@@ -524,7 +525,7 @@ export function LearnerDashboard({
         {/* Mobile / Tablet Horizontal Navigation */}
         <nav
           aria-label="ड्यासबोर्ड मेनु"
-          className="w-full lg:hidden flex items-center gap-1.5 overflow-x-auto pb-2"
+          className="w-full lg:hidden flex items-center gap-1.5 overflow-x-auto snap-x no-scrollbar pb-2"
         >
           {navItems.map((item) => {
             const Icon = item.icon;
@@ -534,7 +535,7 @@ export function LearnerDashboard({
                 key={item.id}
                 type="button"
                 onClick={() => onChangeTab(item.id)}
-                className={`inline-flex items-center gap-2 px-3.5 py-2.5 min-h-[44px] text-xs sm:text-sm font-medium rounded-xl border whitespace-nowrap shrink-0 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] ${
+                className={`inline-flex items-center gap-2 px-3.5 py-2.5 min-h-[44px] snap-start text-xs sm:text-sm font-medium rounded-xl border whitespace-nowrap shrink-0 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] ${
                   isActive
                     ? 'bg-[#2563EB] text-white border-[#2563EB] font-semibold'
                     : 'bg-white text-[#172033] border-[#E5EAF2] hover:border-[#2563EB]/40'
@@ -994,7 +995,7 @@ export function LearnerDashboard({
                                 lvlTarget.stageId
                               )
                             }
-                            className="inline-flex items-center gap-2 px-4 py-2 min-h-[40px] text-xs sm:text-sm font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                            className="inline-flex items-center gap-2 px-4 py-2 min-h-[44px] text-xs sm:text-sm font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                           >
                             <PlayCircle className="w-3.5 h-3.5 text-[#F4A62A]" aria-hidden="true" />
                             <span>
@@ -1008,7 +1009,7 @@ export function LearnerDashboard({
                           <button
                             type="button"
                             onClick={() => onSelectLevel(level.id)}
-                            className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] text-xs font-medium text-[#172033] hover:bg-[#F7F9FC] bg-white border border-[#E5EAF2] rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                            className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] text-xs font-medium text-[#172033] hover:bg-[#F7F9FC] bg-white border border-[#E5EAF2] rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                           >
                             <span>सारांश</span>
                           </button>
@@ -1307,7 +1308,7 @@ export function LearnerDashboard({
                       setNotesErrorMsg(null);
                     }}
                     placeholder="यस तहमा सिकेका मुख्य बुँदा, अभ्यासका विचार वा कक्षाकोठामा प्रयोग गर्ने योजना लेख्नुहोस्..."
-                    className="w-full px-4 py-3 text-sm sm:text-base rounded-xl bg-[#F7F9FC] border border-[#E5EAF2] text-[#172033] placeholder:text-[#64748B]/70 focus:outline-none focus:border-[#2563EB] focus-visible:ring-2 focus-visible:ring-[#0F766E] focus:bg-white leading-relaxed disabled:opacity-60"
+                    className="w-full px-4 py-3 text-base rounded-xl bg-[#F7F9FC] border border-[#E5EAF2] text-[#172033] placeholder:text-[#64748B]/70 focus:outline-none focus:border-[#2563EB] focus-visible:ring-2 focus-visible:ring-[#2563EB] focus:bg-white leading-relaxed disabled:opacity-60"
                   />
                 </div>
 
@@ -1370,7 +1371,7 @@ export function LearnerDashboard({
                           <button
                             type="button"
                             onClick={() => setNotesLevel(level.id)}
-                            className="text-xs font-semibold text-[#2563EB] hover:text-[#172033] underline shrink-0 self-start cursor-pointer"
+                            className="inline-flex items-center min-h-[44px] px-2 text-xs font-semibold text-[#2563EB] hover:text-[#172033] underline shrink-0 self-start cursor-pointer"
                           >
                             {notesLevel === level.id ? 'खोलिएको छ' : 'सम्पादन गर्नुहोस्'}
                           </button>
@@ -1543,7 +1544,7 @@ export function LearnerDashboard({
                           learnerGroup: e.target.value as LearnerGroupId,
                         })
                       }
-                      className="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl bg-[#F7F9FC] border border-[#E5EAF2] text-[#172033] focus:outline-none focus:border-[#2563EB] focus-visible:ring-2 focus-visible:ring-[#0F766E] focus:bg-white disabled:opacity-60"
+                      className="w-full px-3.5 py-2.5 min-h-[44px] text-base sm:text-sm rounded-xl bg-[#F7F9FC] border border-[#E5EAF2] text-[#172033] focus:outline-none focus:border-[#2563EB] focus-visible:ring-2 focus-visible:ring-[#2563EB] focus:bg-white disabled:opacity-60"
                     >
                       {AUDIENCE_GROUPS.map((group) => (
                         <option key={group.id} value={group.id}>
@@ -1565,7 +1566,7 @@ export function LearnerDashboard({
                           activeLevel: e.target.value as LevelId,
                         })
                       }
-                      className="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl bg-[#F7F9FC] border border-[#E5EAF2] text-[#172033] focus:outline-none focus:border-[#2563EB] focus-visible:ring-2 focus-visible:ring-[#0F766E] focus:bg-white disabled:opacity-60"
+                      className="w-full px-3.5 py-2.5 min-h-[44px] text-base sm:text-sm rounded-xl bg-[#F7F9FC] border border-[#E5EAF2] text-[#172033] focus:outline-none focus:border-[#2563EB] focus-visible:ring-2 focus-visible:ring-[#2563EB] focus:bg-white disabled:opacity-60"
                     >
                       {COURSE_LEVELS.map((lvl) => (
                         <option key={lvl.id} value={lvl.id}>
@@ -1590,6 +1591,20 @@ export function LearnerDashboard({
                     {prefError}
                   </p>
                 )}
+
+                <div className="pt-4 border-t border-[#E5EAF2] space-y-3">
+                  <div className="space-y-1">
+                    <h3 className="text-sm font-semibold text-[#172033]">
+                      एप इन्स्टल गर्नुहोस् (Install Ai Sikau)
+                    </h3>
+                    <p className="text-xs text-[#64748B]">
+                      छिटो पहुँचका लागि Ai Sikau लाई आफ्नो मोबाइल वा कम्प्युटरको होम स्क्रिनमा थप्नुहोस्।
+                    </p>
+                  </div>
+                  <div className="max-w-xs">
+                    <PWAInstallButton fullWidth />
+                  </div>
+                </div>
 
                 <div className="pt-4 border-t border-[#E5EAF2] flex flex-wrap items-center justify-between gap-4">
                   <p className="text-xs text-[#64748B]">

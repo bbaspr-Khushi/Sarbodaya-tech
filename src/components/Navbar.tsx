@@ -79,21 +79,21 @@ export function Navbar({
 
   return (
     <header
-      className={`sticky top-0 z-40 border-b backdrop-blur-md transition-colors duration-200 print:hidden ${
+      className={`sticky top-0 z-40 border-b backdrop-blur-md transition-colors duration-200 safe-pt safe-px print:hidden ${
         isDarkHeroHeader
-          ? 'bg-[#080E1C]/80 border-white/10 text-white'
+          ? 'bg-[#080E1C]/85 border-white/10 text-white'
           : 'bg-white/95 border-[#E5EAF2] text-[#172033] shadow-xs'
       }`}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-16 py-2 flex items-center justify-between gap-6 lg:gap-8">
-        {/* Zone 1: Single-line Brand Wordmark */}
+      <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 min-h-16 py-2 flex items-center justify-between gap-2.5 sm:gap-4 lg:gap-8">
+        {/* Zone 1: Single-line Brand Wordmark (compact on ultra-narrow <=380px screens) */}
         <a
           href="#home"
           onClick={(e) => {
             e.preventDefault();
             handleHomeClick('home');
           }}
-          className={`flex items-center gap-2.5 font-bold tracking-tight whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 rounded-md py-1 ${
+          className={`flex items-center gap-2 sm:gap-2.5 font-bold tracking-tight whitespace-nowrap min-w-0 shrink focus-visible:outline-none focus-visible:ring-2 rounded-md py-1 ${
             isDarkHeroHeader
               ? 'text-white focus-visible:ring-[#38BDF8]'
               : 'text-[#172033] focus-visible:ring-[#2563EB]'
@@ -125,11 +125,11 @@ export function Navbar({
             <circle cx="16" cy="9.5" r="1.8" fill="#E0F2FE" />
           </svg>
           <span
-            className={`font-display text-base sm:text-lg font-bold leading-snug tracking-tight ${
+            className={`font-display text-base sm:text-lg font-bold leading-snug tracking-tight truncate ${
               isDarkHeroHeader ? 'text-white' : 'text-[#172033]'
             }`}
           >
-            Sarbodaya Tech – Ai Sikau
+            <span className="hidden min-[400px]:inline">Sarbodaya Tech – </span>Ai Sikau
           </span>
         </a>
 
@@ -181,16 +181,16 @@ export function Navbar({
         </nav>
 
         {/* Zone 3: Single Primary Action + PWA Install + Mobile Menu Toggle */}
-        <div className="flex items-center gap-2.5 shrink-0">
-          <div className="hidden sm:block">
+        <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+          <div className="hidden md:block">
             <PWAInstallButton compact />
           </div>
           {user ? (
-            <div className="hidden sm:flex items-center gap-3">
+            <div className="hidden sm:flex items-center gap-2.5">
               <button
                 type="button"
                 onClick={handleDashboardClick}
-                className={`text-sm font-medium max-w-[140px] truncate py-0.5 cursor-pointer transition-colors ${
+                className={`text-sm font-medium max-w-[140px] truncate py-2 min-h-[44px] inline-flex items-center cursor-pointer transition-colors ${
                   isDarkHeroHeader
                     ? 'text-slate-100 hover:text-[#38BDF8]'
                     : 'text-[#172033] hover:text-[#2563EB]'
@@ -203,7 +203,7 @@ export function Navbar({
                 type="button"
                 onClick={() => void signOutUser()}
                 disabled={authBusy}
-                className={`inline-flex items-center gap-2 px-4 py-2 min-h-[40px] text-sm font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 ${
+                className={`inline-flex items-center gap-2 px-3.5 py-2 min-h-[44px] text-sm font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 ${
                   isDarkHeroHeader
                     ? 'text-white bg-white/10 hover:bg-white/15 border-white/20 focus-visible:ring-[#38BDF8]'
                     : 'text-[#172033] bg-white hover:bg-[#F7F9FC] border-[#E5EAF2] focus-visible:ring-[#2563EB]'
@@ -221,9 +221,9 @@ export function Navbar({
               type="button"
               onClick={() => void signInWithGoogle()}
               disabled={authBusy}
-              className="hidden sm:inline-flex items-center gap-2 px-4 py-2 min-h-[40px] text-sm font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] rounded-lg shadow-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0EA5E9]"
+              className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 min-h-[44px] text-xs sm:text-sm font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] rounded-lg shadow-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0EA5E9]"
             >
-              <LogIn className="w-4 h-4" aria-hidden="true" />
+              <LogIn className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>{authBusy ? 'प्रक्रियामा...' : 'लगइन'}</span>
             </button>
           )}
@@ -251,12 +251,12 @@ export function Navbar({
       {/* Auth Notice Banner (only when needed) */}
       {authNotice && (
         <div className="bg-[#EFF6FF] border-b border-[#BFDBFE] px-4 py-2.5">
-          <div className="max-w-7xl mx-auto flex items-center justify-between gap-4 text-sm text-[#1E3A8A]">
-            <span>{authNotice}</span>
+          <div className="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm text-[#1E3A8A]">
+            <span className="break-words leading-relaxed">{authNotice}</span>
             <button
               type="button"
               onClick={clearAuthNotice}
-              className="text-xs font-semibold text-[#2563EB] hover:text-[#172033] underline whitespace-nowrap cursor-pointer"
+              className="inline-flex items-center justify-center self-end sm:self-auto px-3 py-2 min-h-[44px] text-xs font-semibold text-[#2563EB] hover:text-[#172033] underline whitespace-nowrap cursor-pointer shrink-0"
             >
               बन्द गर्नुहोस्
             </button>
@@ -266,7 +266,11 @@ export function Navbar({
 
       {/* Mobile Responsive Navigation Drawer */}
       {mobileOpen && (
-        <div className="lg:hidden bg-white border-b border-[#E5EAF2] px-4 py-4 space-y-2 shadow-lg text-[#172033]">
+        <div className="lg:hidden bg-white border-b border-[#E5EAF2] px-4 py-4 space-y-3 shadow-lg text-[#172033] max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain">
+          {/* Quick Install Action at top of drawer on mobile */}
+          <div className="md:hidden empty:hidden">
+            <PWAInstallButton fullWidth onAction={() => setMobileOpen(false)} />
+          </div>
           <nav aria-label="मोबाइल मेनु" className="flex flex-col space-y-1">
             {homeLinks.map((item) => (
               <a
@@ -305,9 +309,6 @@ export function Navbar({
             </button>
           </nav>
           <div className="pt-3 border-t border-[#E5EAF2] space-y-2.5">
-            <div className="flex justify-start">
-              <PWAInstallButton compact />
-            </div>
             {user ? (
               <div className="flex items-center justify-between gap-3">
                 <button

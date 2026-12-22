@@ -157,19 +157,19 @@ export function LevelModal({ levelId, onClose, onOpenCoursePlayer }: LevelModalP
       role="dialog"
       aria-modal="true"
       aria-labelledby="level-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#080E1C]/70 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-[#080E1C]/70 backdrop-blur-sm safe-pt"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white border border-[#E5EAF2] shadow-2xl"
+        className="w-full max-w-4xl max-h-[92dvh] sm:max-h-[90dvh] overflow-y-auto overscroll-contain rounded-t-3xl sm:rounded-2xl bg-white border border-[#E5EAF2] shadow-2xl safe-pb"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="sticky top-0 z-10 flex items-center justify-between gap-4 px-6 py-4 bg-white/95 backdrop-blur border-b border-[#E5EAF2]">
-          <div>
+        <div className="sticky top-0 z-10 flex items-center justify-between gap-3 px-5 sm:px-6 py-4 bg-white/95 backdrop-blur border-b border-[#E5EAF2]">
+          <div className="min-w-0">
             <p className={`text-xs font-semibold tabular-nums ${LEVEL_ACCENT_META[level.id].pillText}`}>
               {LEVEL_ACCENT_META[level.id].badgeLabel} · {level.code} · {level.formatLabel}
             </p>
-            <h2 id="level-modal-title" className="font-display text-xl font-bold text-[#172033]">
+            <h2 id="level-modal-title" className="font-display text-lg sm:text-xl font-bold text-[#172033] leading-snug">
               {level.englishTitle}
             </h2>
           </div>
@@ -177,13 +177,13 @@ export function LevelModal({ levelId, onClose, onOpenCoursePlayer }: LevelModalP
             type="button"
             onClick={onClose}
             aria-label="बन्द गर्नुहोस्"
-            className="w-10 h-10 rounded-xl bg-[#F7F9FC] hover:bg-[#F1F5FB] border border-[#E5EAF2] text-[#172033] flex items-center justify-center cursor-pointer shrink-0"
+            className="w-11 h-11 rounded-xl bg-[#F7F9FC] hover:bg-[#F1F5FB] border border-[#E5EAF2] text-[#172033] flex items-center justify-center cursor-pointer shrink-0"
           >
             <X className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
 
-        <div className="p-6 space-y-8">
+        <div className="p-5 sm:p-6 space-y-8">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
             <div className="md:col-span-5 aspect-[4/3] rounded-xl overflow-hidden border border-[#E5EAF2] bg-[#0D1B3E]">
               <ResilientImage
@@ -310,7 +310,7 @@ export function LevelModal({ levelId, onClose, onOpenCoursePlayer }: LevelModalP
                   type="button"
                   onClick={() => void signInWithGoogle()}
                   disabled={authBusy}
-                  className="inline-flex items-center gap-2 px-4 py-2 min-h-[40px] text-xs font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] rounded-lg cursor-pointer"
+                  className="inline-flex items-center gap-2 px-4 py-2 min-h-[44px] text-xs font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] rounded-lg cursor-pointer"
                 >
                   <LogIn className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>प्रगति सुरक्षित गर्न लगइन गर्नुहोस्</span>
@@ -320,7 +320,7 @@ export function LevelModal({ levelId, onClose, onOpenCoursePlayer }: LevelModalP
                   type="button"
                   onClick={() => void handleEnroll()}
                   disabled={busyAction === 'enroll'}
-                  className="px-4 py-2 min-h-[40px] text-xs font-semibold text-[#172033] bg-[#F4A62A] hover:bg-[#E5981D] rounded-lg cursor-pointer disabled:opacity-60"
+                  className="px-4 py-2 min-h-[44px] text-xs font-semibold text-[#172033] bg-[#F4A62A] hover:bg-[#E5981D] rounded-lg cursor-pointer disabled:opacity-60"
                 >
                   {busyAction === 'enroll' ? 'सुरु हुँदैछ...' : 'यो तह सुरु गर्नुहोस्'}
                 </button>
@@ -375,7 +375,7 @@ export function LevelModal({ levelId, onClose, onOpenCoursePlayer }: LevelModalP
                       setSaveError(null);
                     }}
                     placeholder="यस तहमा सिक्न चाहेको मुख्य विषय वा लक्ष्य लेख्नुहोस्..."
-                    className="w-full px-3 py-2 text-sm rounded-lg bg-white border border-[#E5EAF2] text-[#172033] placeholder:text-[#64748B]/70 focus:outline-none focus:border-[#2563EB]"
+                    className="w-full px-3 py-2 text-base sm:text-sm rounded-lg bg-white border border-[#E5EAF2] text-[#172033] placeholder:text-[#64748B]/70 focus:outline-none focus:border-[#2563EB]"
                   />
                 </label>
                 <div className="flex items-center justify-between gap-3">
@@ -395,7 +395,7 @@ export function LevelModal({ levelId, onClose, onOpenCoursePlayer }: LevelModalP
                     type="button"
                     onClick={() => void handleSaveNotes()}
                     disabled={busyAction === 'notes' || profileLoading || !profile || isOffline}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[40px] text-xs font-semibold text-[#172033] bg-white hover:bg-[#F1F5FB] border border-[#E5EAF2] rounded-lg cursor-pointer disabled:opacity-60"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[44px] text-xs font-semibold text-[#172033] bg-white hover:bg-[#F1F5FB] border border-[#E5EAF2] rounded-lg cursor-pointer disabled:opacity-60"
                   >
                     <Save className="w-3.5 h-3.5 text-[#2563EB]" aria-hidden="true" />
                     <span>{busyAction === 'notes' ? 'सुरक्षित हुँदैछ...' : 'नोट सुरक्षित गर्नुहोस्'}</span>

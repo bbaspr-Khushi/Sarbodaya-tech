@@ -349,10 +349,38 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await signInWithPopup(auth, googleProvider);
     } catch (error) {
       const code = (error as { code?: string })?.code;
+      const host =
+        typeof window !== 'undefined' && window.location?.hostname
+          ? window.location.hostname
+          : 'यो वेबसाइट';
       if (code === 'auth/popup-closed-by-user') {
         setAuthNotice('Google लगइन पपअप बन्द गरियो। पुनः प्रयास गर्न सक्नुहुन्छ।');
+      } else if (code === 'auth/unauthorized-domain') {
+        setAuthNotice(
+          `यो डोमेन (${host}) Firebase Authentication मा अधिकृत (Authorized) छैन। Firebase Console → Authentication → Settings → Authorized domains मा "${host}" थप्नुहोस्। (${code})`
+        );
+      } else if (code === 'auth/popup-blocked') {
+        setAuthNotice(
+          `ब्राउजरले Google लगइन पपअप रोक्यो। कृपया पपअप अनुमति (Allow pop-ups) अन गरी पुनः प्रयास गर्नुहोस्। (${code})`
+        );
+      } else if (code === 'auth/cancelled-popup-request') {
+        setAuthNotice(
+          `पहिलेको लगइन अनुरोध रद्द भयो। कृपया एक पटक मात्र क्लिक गरी पुनः प्रयास गर्नुहोस्। (${code})`
+        );
+      } else if (code === 'auth/network-request-failed') {
+        setAuthNotice(
+          `इन्टरनेट जडान वा नेटवर्क समस्याले Google लगइन हुन सकेन। जडान जाँच गरी पुनः प्रयास गर्नुहोस्। (${code})`
+        );
+      } else if (code === 'auth/operation-not-allowed') {
+        setAuthNotice(
+          `Firebase Console मा Google Sign-In सक्षम (Enabled) गरिएको छैन। (${code})`
+        );
       } else {
-        setAuthNotice('Google बाट लगइन गर्न सकिएन। कृपया पुनः प्रयास गर्नुहोस्।');
+        setAuthNotice(
+          code
+            ? `Google बाट लगइन गर्न सकिएन। कृपया पुनः प्रयास गर्नुहोस्। (${code})`
+            : 'Google बाट लगइन गर्न सकिएन। कृपया पुनः प्रयास गर्नुहोस्।'
+        );
       }
     } finally {
       setAuthBusy(false);

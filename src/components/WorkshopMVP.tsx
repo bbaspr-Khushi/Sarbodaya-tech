@@ -900,14 +900,14 @@ export function WorkshopMVP({
     : [];
 
   return (
-    <div className="min-h-screen bg-[#F7F9FC] py-8 px-4 sm:px-6 lg:px-8 text-[#172033]">
+    <div className="min-h-dvh-safe bg-[#F7F9FC] py-8 px-4 sm:px-6 lg:px-8 text-[#172033]">
       <div className="max-w-5xl mx-auto space-y-8">
         {/* Top bar */}
         <div className="flex flex-wrap items-center justify-between gap-4 bg-white rounded-2xl border border-[#E5EAF2] p-5 sm:p-6 shadow-xs print:hidden">
           <button
             type="button"
             onClick={onBackToHome}
-            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs sm:text-sm font-semibold text-[#172033] bg-white hover:bg-[#F1F5FB] border border-[#E5EAF2] rounded-xl transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 min-h-[44px] px-3.5 py-2 text-xs sm:text-sm font-semibold text-[#172033] bg-white hover:bg-[#F1F5FB] border border-[#E5EAF2] rounded-xl transition-colors cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4 text-[#2563EB]" aria-hidden="true" />
             <span>मुख्य गृहपृष्ठ (Home)</span>
@@ -922,7 +922,7 @@ export function WorkshopMVP({
             <button
               type="button"
               onClick={() => onOpenVerify(displayedCertificate?.certificateId)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold text-[#172033] bg-[#F8FAFC] hover:bg-[#E5EAF2] border border-[#CBD5E1] rounded-xl transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 text-xs sm:text-sm font-semibold text-[#172033] bg-[#F8FAFC] hover:bg-[#E5EAF2] border border-[#CBD5E1] rounded-xl transition-colors cursor-pointer"
             >
               <ShieldCheck className="w-4 h-4 text-[#2563EB]" aria-hidden="true" />
               <span>प्रमाणपत्र जाँच (Verify)</span>
@@ -933,7 +933,7 @@ export function WorkshopMVP({
                 <button
                   type="button"
                   onClick={() => setActiveTab('learner')}
-                  className={`px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl transition-colors cursor-pointer ${
+                  className={`min-h-[44px] px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl transition-colors cursor-pointer ${
                     activeTab === 'learner'
                       ? 'bg-[#2563EB] text-white shadow-xs'
                       : 'bg-[#F7F9FC] text-[#172033] hover:bg-[#E5EAF2]'
@@ -944,7 +944,7 @@ export function WorkshopMVP({
                 <button
                   type="button"
                   onClick={() => setActiveTab('admin')}
-                  className={`px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl transition-colors cursor-pointer ${
+                  className={`min-h-[44px] px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl transition-colors cursor-pointer ${
                     activeTab === 'admin'
                       ? 'bg-[#0284C7] text-white shadow-xs'
                       : 'bg-[#F7F9FC] text-[#172033] hover:bg-[#E5EAF2]'
@@ -1053,70 +1053,127 @@ export function WorkshopMVP({
                       अहिलेसम्म कुनै प्रमाणपत्र जारी भएको छैन।
                     </div>
                   ) : (
-                    <div className="overflow-x-auto rounded-xl border border-[#E5EAF2]">
-                      <table className="w-full text-left border-collapse text-xs sm:text-sm">
-                        <thead>
-                          <tr className="bg-[#F8FAFC] border-b border-[#E5EAF2] text-[#475569] font-semibold">
-                            <th className="p-3">सहभागीको नाम</th>
-                            <th className="p-3">मोबाइल नं (निजी)</th>
-                            <th className="p-3">प्रमाणपत्र तह</th>
-                            <th className="p-3">Certificate ID</th>
-                            <th className="p-3">स्थिति / कार्य</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-[#E5EAF2]">
-                          {adminCertificates.map((cert) => {
-                            const lvlInfo = getCertificateLevelDisplayInfo(cert.certificateLevel);
-                            return (
-                              <tr key={cert.certificateId}>
-                                <td className="p-3 font-semibold text-[#172033]">
-                                  {cert.learnerName}
-                                </td>
-                                <td className="p-3 font-mono text-xs text-[#172033]">
-                                  {cert.phoneNumber || '—'}
-                                </td>
-                                <td className="p-3 text-xs font-semibold text-[#2563EB]">
-                                  {lvlInfo.badgeText}
-                                </td>
-                                <td className="p-3">
-                                  <button
-                                    type="button"
-                                    onClick={() => onOpenVerify(cert.certificateId)}
-                                    className="font-mono text-xs text-[#2563EB] underline cursor-pointer"
-                                  >
-                                    {cert.certificateId}
-                                  </button>
-                                </td>
-                                <td className="p-3">
-                                  <div className="flex flex-wrap items-center gap-2">
-                                    <span
-                                      className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${
-                                        cert.status === 'valid'
-                                          ? 'bg-[#DCFCE7] text-[#15803D]'
-                                          : 'bg-[#FEE2E2] text-[#B91C1C]'
-                                      }`}
-                                    >
-                                      {cert.status === 'valid' ? 'मान्य' : 'रद्द'}
-                                    </span>
+                    <>
+                      {/* Mobile card view */}
+                      <div className="md:hidden space-y-3">
+                        {adminCertificates.map((cert) => {
+                          const lvlInfo = getCertificateLevelDisplayInfo(cert.certificateLevel);
+                          return (
+                            <div
+                              key={cert.certificateId}
+                              className="p-4 rounded-xl border border-[#E5EAF2] bg-white space-y-2.5 text-xs"
+                            >
+                              <div className="flex items-start justify-between gap-2">
+                                <div className="min-w-0">
+                                  <p className="font-semibold text-sm text-[#172033] break-words">
+                                    {cert.learnerName}
+                                  </p>
+                                  <p className="font-mono text-xs text-[#64748B] mt-0.5">
+                                    {cert.phoneNumber || '—'}
+                                  </p>
+                                </div>
+                                <span
+                                  className={`shrink-0 px-2.5 py-1 rounded-full text-xs font-semibold ${
+                                    cert.status === 'valid'
+                                      ? 'bg-[#DCFCE7] text-[#15803D]'
+                                      : 'bg-[#FEE2E2] text-[#B91C1C]'
+                                  }`}
+                                >
+                                  {cert.status === 'valid' ? 'मान्य' : 'रद्द'}
+                                </span>
+                              </div>
+                              <p className="text-xs font-semibold text-[#2563EB]">
+                                {lvlInfo.badgeText}
+                              </p>
+                              <button
+                                type="button"
+                                onClick={() => onOpenVerify(cert.certificateId)}
+                                className="inline-flex items-center min-h-[44px] font-mono text-xs text-[#2563EB] underline break-all text-left cursor-pointer"
+                              >
+                                {cert.certificateId}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => void handleAdminToggleCertStatus(cert)}
+                                className={`w-full min-h-[44px] px-3 py-2 rounded-xl text-xs font-semibold border cursor-pointer ${
+                                  cert.status === 'valid'
+                                    ? 'border-red-200 text-red-700 hover:bg-red-50'
+                                    : 'border-emerald-200 text-emerald-700 hover:bg-emerald-50'
+                                }`}
+                              >
+                                {cert.status === 'valid' ? 'रद्द गर्नुहोस्' : 'पुनः मान्य गर्नुहोस्'}
+                              </button>
+                            </div>
+                          );
+                        })}
+                      </div>
+
+                      {/* Desktop table view */}
+                      <div className="hidden md:block overflow-x-auto rounded-xl border border-[#E5EAF2]">
+                        <table className="w-full text-left border-collapse text-xs sm:text-sm">
+                          <thead>
+                            <tr className="bg-[#F8FAFC] border-b border-[#E5EAF2] text-[#475569] font-semibold">
+                              <th className="p-3">सहभागीको नाम</th>
+                              <th className="p-3">मोबाइल नं (निजी)</th>
+                              <th className="p-3">प्रमाणपत्र तह</th>
+                              <th className="p-3">Certificate ID</th>
+                              <th className="p-3">स्थिति / कार्य</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-[#E5EAF2]">
+                            {adminCertificates.map((cert) => {
+                              const lvlInfo = getCertificateLevelDisplayInfo(cert.certificateLevel);
+                              return (
+                                <tr key={cert.certificateId}>
+                                  <td className="p-3 font-semibold text-[#172033]">
+                                    {cert.learnerName}
+                                  </td>
+                                  <td className="p-3 font-mono text-xs text-[#172033]">
+                                    {cert.phoneNumber || '—'}
+                                  </td>
+                                  <td className="p-3 text-xs font-semibold text-[#2563EB]">
+                                    {lvlInfo.badgeText}
+                                  </td>
+                                  <td className="p-3">
                                     <button
                                       type="button"
-                                      onClick={() => void handleAdminToggleCertStatus(cert)}
-                                      className={`px-2 py-0.5 rounded-lg text-[11px] font-semibold border cursor-pointer ${
-                                        cert.status === 'valid'
-                                          ? 'border-red-200 text-red-700 hover:bg-red-50'
-                                          : 'border-emerald-200 text-emerald-700 hover:bg-emerald-50'
-                                      }`}
+                                      onClick={() => onOpenVerify(cert.certificateId)}
+                                      className="font-mono text-xs text-[#2563EB] underline cursor-pointer"
                                     >
-                                      {cert.status === 'valid' ? 'रद्द गर्नुहोस्' : 'पुनः मान्य गर्नुहोस्'}
+                                      {cert.certificateId}
                                     </button>
-                                  </div>
-                                </td>
-                              </tr>
-                            );
-                          })}
-                        </tbody>
-                      </table>
-                    </div>
+                                  </td>
+                                  <td className="p-3">
+                                    <div className="flex flex-wrap items-center gap-2">
+                                      <span
+                                        className={`px-2 py-0.5 rounded-full text-xs font-semibold ${
+                                          cert.status === 'valid'
+                                            ? 'bg-[#DCFCE7] text-[#15803D]'
+                                            : 'bg-[#FEE2E2] text-[#B91C1C]'
+                                        }`}
+                                      >
+                                        {cert.status === 'valid' ? 'मान्य' : 'रद्द'}
+                                      </span>
+                                      <button
+                                        type="button"
+                                        onClick={() => void handleAdminToggleCertStatus(cert)}
+                                        className={`px-3 py-2 min-h-[44px] rounded-lg text-xs font-semibold border cursor-pointer ${
+                                          cert.status === 'valid'
+                                            ? 'border-red-200 text-red-700 hover:bg-red-50'
+                                            : 'border-emerald-200 text-emerald-700 hover:bg-emerald-50'
+                                        }`}
+                                      >
+                                        {cert.status === 'valid' ? 'रद्द गर्नुहोस्' : 'पुनः मान्य गर्नुहोस्'}
+                                      </button>
+                                    </div>
+                                  </td>
+                                </tr>
+                              );
+                            })}
+                          </tbody>
+                        </table>
+                      </div>
+                    </>
                   )}
                 </div>
 
@@ -1128,7 +1185,7 @@ export function WorkshopMVP({
                     </h3>
                     <div className="relative w-full sm:w-64">
                       <Search
-                        className="w-4 h-4 text-[#64748B] absolute left-3 top-2.5"
+                        className="w-4 h-4 text-[#64748B] absolute left-3 top-3.5"
                         aria-hidden="true"
                       />
                       <input
@@ -1136,7 +1193,7 @@ export function WorkshopMVP({
                         value={adminSearch}
                         onChange={(e) => setAdminSearch(e.target.value)}
                         placeholder="नाम, तह वा Attempt ID खोज्नुहोस्..."
-                        className="w-full pl-9 pr-3 py-2 text-xs sm:text-sm rounded-xl border border-[#CBD5E1] bg-white"
+                        className="w-full min-h-[44px] pl-9 pr-3 py-2 text-base sm:text-sm rounded-xl border border-[#CBD5E1] bg-white"
                       />
                     </div>
                   </div>
@@ -1148,54 +1205,101 @@ export function WorkshopMVP({
                       अहिलेसम्म कुनै मूल्याङ्कन प्रयास अभिलेख भएको छैन।
                     </div>
                   ) : (
-                    <div className="overflow-x-auto rounded-xl border border-[#E5EAF2]">
-                      <table className="w-full text-left border-collapse text-xs sm:text-sm">
-                        <thead>
-                          <tr className="bg-[#F8FAFC] border-b border-[#E5EAF2] text-[#475569] font-semibold">
-                            <th className="p-3">सहभागीको नाम</th>
-                            <th className="p-3">तह</th>
-                            <th className="p-3">कुल अङ्क</th>
-                            <th className="p-3">तहगत (B / I / A)</th>
-                            <th className="p-3">नतिजा</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-[#E5EAF2]">
-                          {filteredAdminAttempts.map((a) => {
-                            const lvlInfo = getCertificateLevelDisplayInfo(a.assessmentLevel);
-                            return (
-                              <tr key={a.attemptId}>
-                                <td className="p-3 font-semibold text-[#172033]">
-                                  {a.learnerName}
-                                  <div className="text-[11px] font-mono text-[#64748B]">
+                    <>
+                      {/* Mobile card view */}
+                      <div className="md:hidden space-y-3">
+                        {filteredAdminAttempts.map((a) => {
+                          const lvlInfo = getCertificateLevelDisplayInfo(a.assessmentLevel);
+                          return (
+                            <div
+                              key={a.attemptId}
+                              className="p-4 rounded-xl border border-[#E5EAF2] bg-white space-y-2 text-xs"
+                            >
+                              <div className="flex items-start justify-between gap-2">
+                                <div className="min-w-0">
+                                  <p className="font-semibold text-sm text-[#172033] break-words">
+                                    {a.learnerName}
+                                  </p>
+                                  <p className="font-mono text-xs text-[#64748B] break-all mt-0.5">
                                     {a.attemptId}
-                                  </div>
-                                </td>
-                                <td className="p-3 text-xs font-semibold text-[#2563EB]">
+                                  </p>
+                                </div>
+                                <span
+                                  className={`shrink-0 px-2.5 py-1 rounded-full text-xs font-semibold ${
+                                    a.passed
+                                      ? 'bg-[#DCFCE7] text-[#15803D]'
+                                      : 'bg-[#FEE2E2] text-[#B91C1C]'
+                                  }`}
+                                >
+                                  {a.passed ? 'उत्तीर्ण' : 'अनुत्तीर्ण'}
+                                </span>
+                              </div>
+                              <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[#E5EAF2]/80">
+                                <span className="font-semibold text-[#2563EB]">
                                   {lvlInfo.englishLabel}
-                                </td>
-                                <td className="p-3 font-semibold">
+                                </span>
+                                <span className="font-semibold text-[#172033] tabular-nums">
                                   {a.scorePercent}% ({a.totalCorrect}/{a.totalQuestions})
-                                </td>
-                                <td className="p-3 text-xs">
-                                  {a.basicScore}/10 · {a.intermediateScore}/10 · {a.advancedScore}/10
-                                </td>
-                                <td className="p-3">
-                                  <span
-                                    className={`px-2.5 py-1 rounded-full text-xs font-semibold ${
-                                      a.passed
-                                        ? 'bg-[#DCFCE7] text-[#15803D]'
-                                        : 'bg-[#FEE2E2] text-[#B91C1C]'
-                                    }`}
-                                  >
-                                    {a.passed ? 'उत्तीर्ण' : 'अनुत्तीर्ण'}
-                                  </span>
-                                </td>
-                              </tr>
-                            );
-                          })}
-                        </tbody>
-                      </table>
-                    </div>
+                                </span>
+                              </div>
+                              <p className="text-xs text-[#64748B] tabular-nums">
+                                B: {a.basicScore}/10 · I: {a.intermediateScore}/10 · A: {a.advancedScore}/10
+                              </p>
+                            </div>
+                          );
+                        })}
+                      </div>
+
+                      {/* Desktop table view */}
+                      <div className="hidden md:block overflow-x-auto rounded-xl border border-[#E5EAF2]">
+                        <table className="w-full text-left border-collapse text-xs sm:text-sm">
+                          <thead>
+                            <tr className="bg-[#F8FAFC] border-b border-[#E5EAF2] text-[#475569] font-semibold">
+                              <th className="p-3">सहभागीको नाम</th>
+                              <th className="p-3">तह</th>
+                              <th className="p-3">कुल अङ्क</th>
+                              <th className="p-3">तहगत (B / I / A)</th>
+                              <th className="p-3">नतिजा</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-[#E5EAF2]">
+                            {filteredAdminAttempts.map((a) => {
+                              const lvlInfo = getCertificateLevelDisplayInfo(a.assessmentLevel);
+                              return (
+                                <tr key={a.attemptId}>
+                                  <td className="p-3 font-semibold text-[#172033]">
+                                    {a.learnerName}
+                                    <div className="text-xs font-mono text-[#64748B]">
+                                      {a.attemptId}
+                                    </div>
+                                  </td>
+                                  <td className="p-3 text-xs font-semibold text-[#2563EB]">
+                                    {lvlInfo.englishLabel}
+                                  </td>
+                                  <td className="p-3 font-semibold">
+                                    {a.scorePercent}% ({a.totalCorrect}/{a.totalQuestions})
+                                  </td>
+                                  <td className="p-3 text-xs">
+                                    {a.basicScore}/10 · {a.intermediateScore}/10 · {a.advancedScore}/10
+                                  </td>
+                                  <td className="p-3">
+                                    <span
+                                      className={`px-2.5 py-1 rounded-full text-xs font-semibold ${
+                                        a.passed
+                                          ? 'bg-[#DCFCE7] text-[#15803D]'
+                                          : 'bg-[#FEE2E2] text-[#B91C1C]'
+                                      }`}
+                                    >
+                                      {a.passed ? 'उत्तीर्ण' : 'अनुत्तीर्ण'}
+                                    </span>
+                                  </td>
+                                </tr>
+                              );
+                            })}
+                          </tbody>
+                        </table>
+                      </div>
+                    </>
                   )}
                 </div>
               </div>
@@ -1336,7 +1440,7 @@ export function WorkshopMVP({
                           }}
                           placeholder="तपाईँको पूरा नाम लेख्नुहोस्"
                           maxLength={80}
-                          className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-[#CBD5E1] focus:ring-2 focus:ring-[#0F766E] focus:outline-none bg-white"
+                          className="w-full min-h-[44px] px-3.5 py-2.5 text-base sm:text-sm rounded-xl border border-[#CBD5E1] focus:ring-2 focus:ring-[#2563EB] focus:border-[#2563EB] focus:outline-none bg-white"
                           required
                         />
                         {nameError && (
@@ -1355,7 +1459,7 @@ export function WorkshopMVP({
                         </label>
                         <div className="relative">
                           <Phone
-                            className="w-4 h-4 text-[#64748B] absolute left-3.5 top-3"
+                            className="w-4 h-4 text-[#64748B] absolute left-3.5 top-3.5"
                             aria-hidden="true"
                           />
                           <input
@@ -1383,11 +1487,11 @@ export function WorkshopMVP({
                             }}
                             placeholder="98XXXXXXXX वा +97798XXXXXXXX"
                             maxLength={18}
-                            className="w-full pl-10 pr-3.5 py-2.5 text-sm rounded-xl border border-[#CBD5E1] focus:ring-2 focus:ring-[#0F766E] focus:outline-none bg-white font-mono"
+                            className="w-full min-h-[44px] pl-10 pr-3.5 py-2.5 text-base sm:text-sm rounded-xl border border-[#CBD5E1] focus:ring-2 focus:ring-[#2563EB] focus:border-[#2563EB] focus:outline-none bg-white font-mono"
                             required
                           />
                         </div>
-                        <p className="text-[11px] text-[#64748B] mt-1">
+                        <p className="text-xs text-[#64748B] mt-1">
                           केवल निजी प्रमाणपत्र अभिलेख र प्रशिक्षक सम्पर्कका लागि सुरक्षित रहन्छ (सार्वजनिक पृष्ठमा देखाइँदैन)।
                         </p>
                         {phoneError && (
@@ -1402,7 +1506,7 @@ export function WorkshopMVP({
                       <button
                         type="submit"
                         disabled={detailsSaving}
-                        className="px-5 py-2.5 text-xs sm:text-sm font-semibold text-white bg-[#0284C7] hover:bg-[#0369A1] rounded-xl transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap"
+                        className="inline-flex items-center justify-center min-h-[44px] px-5 py-2.5 text-xs sm:text-sm font-semibold text-white bg-[#0284C7] hover:bg-[#0369A1] rounded-xl transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap"
                       >
                         {detailsSaving ? 'सुरक्षित हुँदैछ...' : 'नाम र मोबाइल नम्बर पुष्टि गर्नुहोस्'}
                       </button>
@@ -1591,7 +1695,7 @@ export function WorkshopMVP({
                     </div>
 
                     {/* Section Breakdown Hint */}
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#475569]">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#475569]">
                       <span>
                         {activeExamLevel === 'intermediate'
                           ? typeof activeCarriedScores.basic === 'number'
@@ -1618,7 +1722,7 @@ export function WorkshopMVP({
                     </div>
 
                     {/* Question Grid Navigator */}
-                    <div className="flex flex-wrap gap-1.5" aria-label="प्रश्न नम्बर सूची">
+                    <div className="grid grid-cols-5 sm:grid-cols-10 gap-2" aria-label="प्रश्न नम्बर सूची">
                       {activeQuestions.map((q, idx) => {
                         const isCarried = activeCarriedLevelsSet.has(q.levelId);
                         const isAnswered = isCarried || isMasterQuestionAnswered(q, answers[q.id]);
@@ -1632,8 +1736,8 @@ export function WorkshopMVP({
                               setCurrentQuestionIndex(idx);
                               setConfirmSubmitOpen(false);
                             }}
-                            className={`w-8 h-8 rounded-lg text-xs font-bold transition cursor-pointer flex items-center justify-center ${
-                              isSectionStart ? 'ml-1.5 sm:ml-2' : ''
+                            className={`w-full min-h-[44px] min-w-[44px] rounded-xl text-xs font-bold tabular-nums transition cursor-pointer flex items-center justify-center ${
+                              isSectionStart ? 'ring-1 ring-[#2563EB]/30 ring-offset-1' : ''
                             } ${
                               isCurrent
                                 ? 'bg-[#2563EB] text-white ring-2 ring-[#F4A62A]'
@@ -1642,7 +1746,7 @@ export function WorkshopMVP({
                                   : isAnswered
                                     ? 'bg-[#DCFCE7] text-[#15803D] border border-[#86EFAC]'
                                     : q.levelId === activeExamLevel && activeExamLevel !== 'basic'
-                                      ? 'bg-[#EFF6FF] text-[#2563EB] border border-[#2563EB]/40 hover:bg-[#CCFBF1]/60'
+                                      ? 'bg-[#EFF6FF] text-[#2563EB] border border-[#2563EB]/40 hover:bg-[#DBEAFE]'
                                       : 'bg-white text-[#475569] border border-[#CBD5E1] hover:bg-[#F1F5FB]'
                             }`}
                             aria-label={`प्रश्न ${idx + 1} (${q.levelId})${isCarried ? ' - पहिले नै उत्तीर्ण, स्वतः मान्य' : isAnswered ? ' - उत्तर दिइएको' : ' - बाँकी'}`}
@@ -1727,7 +1831,7 @@ export function WorkshopMVP({
                                     : handleSelectSingleOrTrueFalse(currentQuestion.id, optIdx)
                                 }
                                 aria-pressed={isSelected}
-                                className={`w-full text-left px-4 py-3.5 rounded-xl border text-xs sm:text-sm transition cursor-pointer flex items-center gap-3 ${
+                                className={`w-full min-h-[44px] text-left px-4 py-3.5 rounded-xl border text-xs sm:text-sm transition cursor-pointer flex items-center gap-3 ${
                                   isSelected
                                     ? 'bg-[#EFF6FF] border-[#2563EB] text-[#1E3A8A] font-semibold shadow-2xs'
                                     : 'bg-[#F8FAFC] border-[#E5EAF2] hover:bg-[#F1F5FB] text-[#172033]'
@@ -1790,12 +1894,12 @@ export function WorkshopMVP({
                           ? `अघिल्लो उत्तीर्ण खण्डका ${carriedCount} प्रश्न स्वतः मान्य छन् र तपाईँले नयाँ ${activeQuestions.length - carriedCount} प्रश्नहरूको उत्तर दिइसक्नुभएको छ। बुझाएपछि संयुक्त नतिजा तुरुन्त गणना हुनेछ।`
                           : `तपाईँले सबै ${activeQuestions.length} प्रश्नहरूको उत्तर दिइसक्नुभएको छ। बुझाएपछि नतिजा तुरुन्त गणना हुनेछ र तपाईँको प्रयास इतिहास सुरक्षित रहनेछ।`}
                       </p>
-                      <div className="flex flex-wrap items-center gap-3">
+                      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
                         <button
                           type="button"
                           onClick={() => void handleConfirmFinalSubmit()}
                           disabled={submittingExam}
-                          className="px-5 py-2.5 text-xs sm:text-sm font-semibold text-white bg-[#15803D] hover:bg-[#166534] rounded-xl cursor-pointer disabled:opacity-50"
+                          className="min-h-[44px] px-5 py-2.5 text-xs sm:text-sm font-semibold text-white bg-[#15803D] hover:bg-[#166534] rounded-xl cursor-pointer disabled:opacity-50"
                         >
                           {submittingExam ? 'मूल्याङ्कन हुँदैछ...' : 'हो, अन्तिम उत्तर बुझाउनुहोस्'}
                         </button>
@@ -1803,7 +1907,7 @@ export function WorkshopMVP({
                           type="button"
                           onClick={() => setConfirmSubmitOpen(false)}
                           disabled={submittingExam}
-                          className="px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#172033] bg-white border border-[#CBD5E1] rounded-xl cursor-pointer"
+                          className="min-h-[44px] px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#172033] bg-white border border-[#CBD5E1] rounded-xl cursor-pointer"
                         >
                           उत्तर पुनः जाँच गर्नुहोस्
                         </button>
@@ -1813,7 +1917,7 @@ export function WorkshopMVP({
 
                   {/* Question Prev / Next / Submit Controls */}
                   <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <button
                         type="button"
                         onClick={() => {
@@ -1821,7 +1925,7 @@ export function WorkshopMVP({
                           setConfirmSubmitOpen(false);
                         }}
                         disabled={currentQuestionIndex <= firstActiveQuestionIndex}
-                        className="inline-flex items-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#172033] bg-white hover:bg-[#F1F5FB] border border-[#CBD5E1] rounded-xl cursor-pointer disabled:opacity-40"
+                        className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#172033] bg-white hover:bg-[#F1F5FB] border border-[#CBD5E1] rounded-xl cursor-pointer disabled:opacity-40"
                       >
                         <ArrowLeft className="w-4 h-4" aria-hidden="true" />
                         <span>अघिल्लो प्रश्न</span>
@@ -1834,7 +1938,7 @@ export function WorkshopMVP({
                           setConfirmSubmitOpen(false);
                           setExamError(null);
                         }}
-                        className="px-3.5 py-2.5 text-xs font-semibold text-[#64748B] hover:text-[#172033] cursor-pointer"
+                        className="inline-flex items-center min-h-[44px] px-3.5 py-2.5 text-xs font-semibold text-[#64748B] hover:text-[#172033] cursor-pointer"
                       >
                         बाहिर निस्कनुहोस्
                       </button>
@@ -2398,7 +2502,7 @@ export function WorkshopMVP({
                               <div className="flex items-center justify-between gap-2">
                                 <span className="font-bold text-[#2563EB]">{meta.badgeText}</span>
                                 <span
-                                  className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
+                                  className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${
                                     isValid
                                       ? 'bg-[#DCFCE7] text-[#15803D]'
                                       : 'bg-[#FEE2E2] text-[#B91C1C]'
@@ -2431,7 +2535,7 @@ export function WorkshopMVP({
                                 <button
                                   type="button"
                                   onClick={() => setSelectedCertLevel(cert.certificateLevel)}
-                                  className={`flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl cursor-pointer transition-colors ${
+                                  className={`flex-1 min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl cursor-pointer transition-colors ${
                                     isCurrentlyDisplayed
                                       ? 'bg-[#15803D] text-white'
                                       : 'bg-white text-[#172033] border border-[#CBD5E1] hover:bg-[#F1F5FB]'
@@ -2446,7 +2550,7 @@ export function WorkshopMVP({
                               <button
                                 type="button"
                                 onClick={() => onOpenVerify(cert.certificateId)}
-                                className="inline-flex items-center justify-center gap-1 px-3 py-2 text-xs font-semibold text-[#2563EB] bg-white hover:bg-[#EFF6FF] border border-[#2563EB]/35 rounded-xl cursor-pointer"
+                                className="min-h-[44px] inline-flex items-center justify-center gap-1 px-3 py-2 text-xs font-semibold text-[#2563EB] bg-white hover:bg-[#EFF6FF] border border-[#2563EB]/35 rounded-xl cursor-pointer"
                               >
                                 <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
                                 <span>जाँच (Verify)</span>
@@ -2482,7 +2586,7 @@ export function WorkshopMVP({
                                   onClick={() =>
                                     void handleCopyVerifyLink(displayedCertificate.certificateId)
                                   }
-                                  className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#172033] bg-white hover:bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl cursor-pointer"
+                                  className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#172033] bg-white hover:bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl cursor-pointer"
                                 >
                                   <Copy className="w-4 h-4" aria-hidden="true" />
                                   <span>
@@ -2493,7 +2597,7 @@ export function WorkshopMVP({
                                 <button
                                   type="button"
                                   onClick={() => onOpenVerify(displayedCertificate.certificateId)}
-                                  className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#2563EB] bg-white hover:bg-[#EFF6FF] border border-[#2563EB]/40 rounded-xl cursor-pointer"
+                                  className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#2563EB] bg-white hover:bg-[#EFF6FF] border border-[#2563EB]/40 rounded-xl cursor-pointer"
                                 >
                                   <ExternalLink className="w-4 h-4" aria-hidden="true" />
                                   <span>अनलाइन प्रमाणित हेर्नुहोस्</span>
@@ -2503,7 +2607,7 @@ export function WorkshopMVP({
                                   type="button"
                                   onClick={() => void handleDownloadCertificate(displayedCertificate)}
                                   disabled={isDownloadingCert}
-                                  className="inline-flex items-center gap-2 px-5 py-2.5 text-xs sm:text-sm font-semibold text-white bg-[#15803D] hover:bg-[#166534] rounded-xl shadow-xs cursor-pointer disabled:opacity-50"
+                                  className="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 text-xs sm:text-sm font-semibold text-white bg-[#15803D] hover:bg-[#166534] rounded-xl shadow-xs cursor-pointer disabled:opacity-50"
                                 >
                                   <Download className="w-4 h-4" aria-hidden="true" />
                                   <span>
@@ -2514,7 +2618,7 @@ export function WorkshopMVP({
                                 <button
                                   type="button"
                                   onClick={() => handleSafePrint(displayedCertificate)}
-                                  className="inline-flex items-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#172033] bg-white hover:bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl shadow-xs cursor-pointer"
+                                  className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#172033] bg-white hover:bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl shadow-xs cursor-pointer"
                                 >
                                   <Printer className="w-4 h-4" aria-hidden="true" />
                                   <span>प्रिन्ट / PDF सेभ</span>
@@ -2531,7 +2635,7 @@ export function WorkshopMVP({
                             {/* Printable Mark-Free & Phone-Free Certificate Card */}
                             <div
                               id="printable-certificate"
-                              className="relative overflow-hidden rounded-3xl bg-white border-[3px] border-[#1E3A8A] shadow-xl p-6 sm:p-12 text-center"
+                              className="relative overflow-hidden rounded-3xl bg-white border-[3px] border-[#1E3A8A] shadow-xl p-4 sm:p-12 text-center"
                             >
                               {/* Subtle Royal Blue & Gold Corner Accents */}
                               <div
@@ -2551,7 +2655,7 @@ export function WorkshopMVP({
                                 className="pointer-events-none absolute -bottom-14 -left-14 h-40 w-40 rotate-45 bg-gradient-to-tr from-[#0EA5E9] to-[#2563EB] opacity-25"
                               />
 
-                              <div className="relative z-10 rounded-2xl border border-[#CBD5E1] bg-white/95 p-6 sm:p-10 space-y-6">
+                              <div className="relative z-10 rounded-2xl border border-[#CBD5E1] bg-white/95 p-4 sm:p-10 space-y-6">
                                 {/* Award Crest & Header */}
                                 <div className="space-y-2.5">
                                   <div className="mx-auto w-14 h-14 rounded-2xl bg-gradient-to-br from-[#F59E0B] via-[#FBBF24] to-[#D97706] text-white flex items-center justify-center shadow-md">
@@ -2570,7 +2674,7 @@ export function WorkshopMVP({
 
                                 <div className="py-4 space-y-3">
                                   <p className="text-sm text-[#64748B]">यो प्रमाणित गरिन्छ कि</p>
-                                  <p className="font-display text-2xl sm:text-4xl font-bold text-[#1E3A8A] border-b-2 border-[#2563EB]/40 inline-block px-8 pb-2">
+                                  <p className="font-display text-2xl sm:text-4xl font-bold text-[#1E3A8A] border-b-2 border-[#2563EB]/40 inline-block px-4 sm:px-8 pb-2 break-words max-w-full">
                                     {displayedCertificate.learnerName}
                                   </p>
                                   <p className="text-xs sm:text-sm text-[#334155] max-w-xl mx-auto leading-relaxed pt-2">
@@ -2578,29 +2682,29 @@ export function WorkshopMVP({
                                   </p>
                                 </div>
 
-                                <div className="flex flex-wrap items-center justify-between gap-6 pt-6 border-t border-[#E5EAF2] text-xs text-[#475569]">
-                                  <div className="text-left space-y-1">
-                                    <p className="font-bold text-[#172033] font-mono tabular-nums">
+                                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 pt-6 border-t border-[#E5EAF2] text-xs text-[#475569]">
+                                  <div className="text-center sm:text-left space-y-1 min-w-0">
+                                    <p className="font-bold text-[#172033] font-mono tabular-nums break-all">
                                       प्रमाणपत्र नं: {displayedCertificate.certificateId}
                                     </p>
                                     <p>तह: {certMeta.nepaliLabel}</p>
                                     <p className="tabular-nums">
                                       जारी मिति: {formatTimestampNepali(displayedCertificate.issuedAt)}
                                     </p>
-                                    <p className="text-[11px] text-[#64748B] break-all">
+                                    <p className="text-xs text-[#64748B] break-all">
                                       प्रमाणीकरण लिङ्क:{' '}
                                       {buildCertificateVerificationUrl(displayedCertificate.certificateId)}
                                     </p>
                                   </div>
 
-                                  <div className="flex items-center gap-4">
+                                  <div className="flex flex-col sm:flex-row items-center gap-4 shrink-0">
                                     <CertificateQrCode
                                       value={buildCertificateVerificationUrl(
                                         displayedCertificate.certificateId
                                       )}
                                       size={96}
                                     />
-                                    <div className="text-right">
+                                    <div className="text-center sm:text-right">
                                       <div className="font-display font-bold text-base text-[#172033]">
                                         Sarbodaya Tech – Ai Sikau
                                       </div>
@@ -2635,7 +2739,51 @@ export function WorkshopMVP({
                   </div>
                 </div>
 
-                <div className="overflow-x-auto rounded-xl border border-[#E5EAF2]">
+                {/* Mobile card view */}
+                <div className="md:hidden space-y-3">
+                  {myAttempts.map((att) => {
+                    const isBest = bestAttemptIdsSet.has(att.attemptId);
+                    const lvlInfo = getCertificateLevelDisplayInfo(att.assessmentLevel);
+                    return (
+                      <div
+                        key={att.attemptId}
+                        className="p-4 rounded-xl border border-[#E5EAF2] bg-[#F8FAFC] space-y-2 text-xs"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-semibold text-sm text-[#172033]">
+                            {lvlInfo.englishLabel}
+                          </span>
+                          <span
+                            className={`shrink-0 px-2.5 py-0.5 rounded-full text-xs font-semibold ${
+                              att.passed
+                                ? 'bg-[#DCFCE7] text-[#15803D]'
+                                : 'bg-[#FEE2E2] text-[#B91C1C]'
+                            }`}
+                          >
+                            {att.passed ? 'उत्तीर्ण' : 'अनुत्तीर्ण'}
+                          </span>
+                        </div>
+                        {isBest && (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#FEF3C7] text-[#92400E]">
+                            <Trophy className="w-3 h-3" aria-hidden="true" />
+                            सर्वोत्कृष्ट
+                          </span>
+                        )}
+                        <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[#E5EAF2]">
+                          <span className="font-semibold text-[#172033] tabular-nums">
+                            {att.scorePercent}% ({att.totalCorrect}/{att.totalQuestions})
+                          </span>
+                          <span className="text-xs text-[#64748B]">
+                            {formatTimestampNepali(att.submittedAt)}
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Desktop table view */}
+                <div className="hidden md:block overflow-x-auto rounded-xl border border-[#E5EAF2]">
                   <table className="w-full text-left border-collapse text-xs sm:text-sm">
                     <thead>
                       <tr className="bg-[#F8FAFC] border-b border-[#E5EAF2] text-[#475569] font-semibold">
@@ -2654,7 +2802,7 @@ export function WorkshopMVP({
                             <td className="p-3 font-semibold text-[#172033]">
                               <span>{lvlInfo.englishLabel}</span>
                               {isBest && (
-                                <span className="ml-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FEF3C7] text-[#92400E]">
+                                <span className="ml-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-[#FEF3C7] text-[#92400E]">
                                   <Trophy className="w-3 h-3" aria-hidden="true" />
                                   सर्वोत्कृष्ट
                                 </span>
@@ -2711,7 +2859,7 @@ export function WorkshopMVP({
                       className="p-5 rounded-2xl bg-[#F8FAFC] border border-[#E5EAF2] flex flex-col justify-between space-y-4 shadow-xs"
                     >
                       <div className="space-y-2">
-                        <span className="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#2563EB]/10 text-[#172033]">
+                        <span className="inline-block text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#2563EB]/10 text-[#172033]">
                           {level.code} · {level.englishTitle}
                         </span>
                         <h3 className="font-display font-bold text-[#172033] leading-snug">
@@ -2729,14 +2877,14 @@ export function WorkshopMVP({
                         <button
                           type="button"
                           onClick={() => onOpenCourse(level.id, selectedLevel)}
-                          className="flex-1 px-3 py-2.5 text-xs font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] rounded-xl transition-colors cursor-pointer"
+                          className="flex-1 min-h-[44px] px-3 py-2.5 text-xs font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] rounded-xl transition-colors cursor-pointer"
                         >
                           पाठ अध्ययन (Learn)
                         </button>
                         <button
                           type="button"
                           onClick={() => onOpenQuiz(level.id, selectedLevel)}
-                          className="px-3 py-2.5 text-xs font-semibold text-[#2563EB] bg-white hover:bg-[#F1F5FB] border border-[#2563EB]/30 rounded-xl transition-colors cursor-pointer"
+                          className="min-h-[44px] px-3 py-2.5 text-xs font-semibold text-[#2563EB] bg-white hover:bg-[#F1F5FB] border border-[#2563EB]/30 rounded-xl transition-colors cursor-pointer"
                         >
                           अभ्यास क्विज
                         </button>

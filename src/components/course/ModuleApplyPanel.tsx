@@ -198,7 +198,7 @@ export function ModuleApplyPanel({
                 setLocalError(null);
                 onClearMessages();
               }}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] text-xs font-semibold text-[#172033] bg-white hover:bg-[#F7F9FC] border border-[#E5EAF2] rounded-lg cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] text-xs font-semibold text-[#172033] bg-white hover:bg-[#F7F9FC] border border-[#E5EAF2] rounded-lg cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
             >
               <Edit3 className="w-3.5 h-3.5 text-[#2563EB]" aria-hidden="true" />
               <span>सम्पादन गर्नुहोस् (Edit Reflection)</span>
@@ -234,7 +234,7 @@ export function ModuleApplyPanel({
             <button
               type="button"
               onClick={() => setPreviewMode((prev) => !prev)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] text-xs font-semibold text-[#2563EB] bg-[#EFF6FF] hover:bg-[#CCFBF1]/60 border border-[#2563EB]/30 rounded-lg cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] text-xs font-semibold text-[#2563EB] bg-[#EFF6FF] hover:bg-[#DBEAFE] border border-[#2563EB]/30 rounded-lg cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
             >
               <Eye className="w-3.5 h-3.5" aria-hidden="true" />
               <span>
@@ -271,12 +271,12 @@ export function ModuleApplyPanel({
                 onClearMessages();
               }}
               placeholder={promptMeta.placeholder}
-              className="w-full px-4 py-3 text-sm rounded-xl bg-[#F7F9FC] border border-[#E5EAF2] text-[#172033] placeholder:text-[#64748B]/70 focus:outline-none focus:border-[#2563EB] focus:bg-white focus-visible:ring-2 focus-visible:ring-[#0F766E] leading-relaxed"
+              className="w-full px-4 py-3 text-base sm:text-sm rounded-xl bg-[#F7F9FC] border border-[#E5EAF2] text-[#172033] placeholder:text-[#64748B]/70 focus:outline-none focus:border-[#2563EB] focus:bg-white focus-visible:ring-2 focus-visible:ring-[#2563EB] leading-relaxed"
             />
           )}
 
-          <div className="space-y-2.5 pt-1">
-            <label className="flex items-start gap-2.5 text-xs sm:text-sm text-[#172033] cursor-pointer select-none">
+          <div className="space-y-1.5 pt-1">
+            <label className="flex items-start gap-3 py-2 min-h-[44px] text-xs sm:text-sm text-[#172033] cursor-pointer select-none">
               <input
                 type="checkbox"
                 checked={checklistDone}
@@ -285,13 +285,13 @@ export function ModuleApplyPanel({
                   setLocalError(null);
                   onClearMessages();
                 }}
-                className="mt-1 h-4 w-4 rounded border-[#CBD5E1] text-[#2563EB] focus:ring-[#0F766E] focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2"
+                className="mt-0.5 h-5 w-5 shrink-0 rounded border-[#CBD5E1] text-[#2563EB] focus:ring-[#2563EB] focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2"
               />
               <span>{promptMeta.checklistLabel}</span>
             </label>
 
             {isCapstoneModule && promptMeta.capstoneReviewLabel && (
-              <label className="flex items-start gap-2.5 text-xs sm:text-sm text-[#172033] font-medium cursor-pointer select-none">
+              <label className="flex items-start gap-3 py-2 min-h-[44px] text-xs sm:text-sm text-[#172033] font-medium cursor-pointer select-none">
                 <input
                   type="checkbox"
                   checked={capstoneReviewConfirmed}
@@ -300,7 +300,7 @@ export function ModuleApplyPanel({
                     setLocalError(null);
                     onClearMessages();
                   }}
-                  className="mt-1 h-4 w-4 rounded border-[#CBD5E1] text-[#2563EB] focus:ring-[#0F766E] focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2"
+                  className="mt-0.5 h-5 w-5 shrink-0 rounded border-[#CBD5E1] text-[#2563EB] focus:ring-[#2563EB] focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2"
                 />
                 <span>{promptMeta.capstoneReviewLabel}</span>
               </label>

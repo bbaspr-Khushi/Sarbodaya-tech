@@ -19,7 +19,7 @@ export function Footer({
   onlineState,
 }: FooterProps) {
   return (
-    <footer className="border-t border-white/10 bg-[#080E1C] text-white py-12">
+    <footer className="border-t border-white/10 bg-[#080E1C] text-white pt-12 pb-[calc(3rem+env(safe-area-inset-bottom,0px))] safe-px">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-8 pb-8 border-b border-white/12">
           <div className="space-y-2.5 max-w-md">
@@ -53,7 +53,7 @@ export function Footer({
 
           <nav
             aria-label="फुटर लिङ्कहरू"
-            className="flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-slate-200"
+            className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-slate-200"
           >
             <a
               href="#about"
@@ -63,7 +63,7 @@ export function Footer({
                   onNavigateHome('about');
                 }
               }}
-              className="hover:text-[#38BDF8] transition-colors whitespace-nowrap py-1"
+              className="inline-flex items-center min-h-[44px] hover:text-[#38BDF8] transition-colors whitespace-nowrap py-1"
             >
               About · परिचय
             </a>
@@ -75,7 +75,7 @@ export function Footer({
                   onNavigateHome('courses');
                 }
               }}
-              className="hover:text-[#38BDF8] transition-colors whitespace-nowrap py-1"
+              className="inline-flex items-center min-h-[44px] hover:text-[#38BDF8] transition-colors whitespace-nowrap py-1"
             >
               Courses · कोर्सहरू
             </a>
@@ -87,21 +87,21 @@ export function Footer({
                   onNavigateHome('contact');
                 }
               }}
-              className="hover:text-[#38BDF8] transition-colors whitespace-nowrap py-1"
+              className="inline-flex items-center min-h-[44px] hover:text-[#38BDF8] transition-colors whitespace-nowrap py-1"
             >
               Contact · सम्पर्क
             </a>
             <button
               type="button"
               onClick={() => onOpenLegal('privacy')}
-              className="hover:text-[#38BDF8] transition-colors whitespace-nowrap py-1 cursor-pointer"
+              className="inline-flex items-center min-h-[44px] hover:text-[#38BDF8] transition-colors whitespace-nowrap py-1 cursor-pointer"
             >
               Privacy Policy
             </button>
             <button
               type="button"
               onClick={() => onOpenLegal('terms')}
-              className="hover:text-[#38BDF8] transition-colors whitespace-nowrap py-1 cursor-pointer"
+              className="inline-flex items-center min-h-[44px] hover:text-[#38BDF8] transition-colors whitespace-nowrap py-1 cursor-pointer"
             >
               Terms & Conditions
             </button>
@@ -110,7 +110,7 @@ export function Footer({
 
         <div className="pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-slate-400">
           <p>© 2026 Sarbodaya Tech – Ai Sikau. सर्वाधिकार सुरक्षित।</p>
-          <div className="flex flex-wrap items-center gap-4">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
             {onOpenQuizPrototype && (
               <a
                 href="#quiz/basic"
@@ -118,7 +118,7 @@ export function Footer({
                   e.preventDefault();
                   onOpenQuizPrototype();
                 }}
-                className="text-slate-300 hover:text-[#38BDF8] transition-colors whitespace-nowrap"
+                className="inline-flex items-center min-h-[44px] text-slate-300 hover:text-[#38BDF8] transition-colors whitespace-nowrap"
               >
                 Quiz UX Preview
               </a>
@@ -130,7 +130,7 @@ export function Footer({
                   e.preventDefault();
                   onOpenReviewerPreview();
                 }}
-                className="text-[#93C5FD] hover:text-white transition-colors whitespace-nowrap"
+                className="inline-flex items-center min-h-[44px] text-[#93C5FD] hover:text-white transition-colors whitespace-nowrap"
               >
                 Reviewer UI Preview
               </a>
@@ -142,7 +142,7 @@ export function Footer({
                   e.preventDefault();
                   onOpenVerify();
                 }}
-                className="text-[#7DD3FC] hover:text-white transition-colors whitespace-nowrap"
+                className="inline-flex items-center min-h-[44px] text-[#7DD3FC] hover:text-white transition-colors whitespace-nowrap"
               >
                 प्रमाणपत्र जाँच (Verify)
               </a>

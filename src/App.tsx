@@ -19,6 +19,7 @@ import { LevelId, MethodStepId } from './data/platformContent';
 import { useOnlineStatus } from './hooks/useOnlineStatus';
 import { usePwaLifecycle } from './hooks/usePwaLifecycle';
 import { NetworkStatusBar } from './components/pwa/NetworkStatusBar';
+import { MobileBottomNav } from './components/pwa/MobileBottomNav';
 import { QuizPrototypeWorkspace } from './components/quiz/QuizPrototypeWorkspace';
 import { ReviewerPrototypeWorkspace } from './components/quiz/ReviewerPrototypeWorkspace';
 import { buildCourseHash, buildQuizHash } from './lib/progress/coursePlayerController';
@@ -354,6 +355,17 @@ function HomePageContent() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
+  const navigateToDashboardTab = useCallback((tab: DashboardTab) => {
+    setWorkshopReturnLevel(null);
+    setDashboardTab(tab);
+    setViewMode('dashboard');
+    if (typeof window !== 'undefined') {
+      lastSyncedHashRef.current = '#dashboard';
+      window.history.replaceState(null, '', '#dashboard');
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
   const navigateToCoursePlayer = useCallback(
     (levelId: LevelId, lessonId?: string, stageId?: MethodStepId) => {
       setSelectedLevel(null);
@@ -491,8 +503,28 @@ function HomePageContent() {
     }
   };
 
+  const showBottomNav =
+    isVerifiedUser &&
+    (viewMode === 'dashboard' ||
+      viewMode === 'course' ||
+      viewMode === 'practice' ||
+      viewMode === 'workshop');
+
+  const bottomNavLevelId: LevelId =
+    viewMode === 'practice'
+      ? practiceLevelId
+      : viewMode === 'course'
+        ? courseLevelId
+        : viewMode === 'workshop'
+          ? workshopLevel
+          : 'basic';
+
   return (
-    <div className="min-h-screen flex flex-col bg-[#F7F9FC] text-[#172033]">
+    <div
+      className={`min-h-dvh-safe flex flex-col bg-[#F7F9FC] text-[#172033] ${
+        showBottomNav ? 'safe-bottom-nav-offset' : ''
+      }`}
+    >
       <Navbar
         activeView={viewMode}
         onNavigateHome={navigateToHome}
@@ -672,6 +704,18 @@ function HomePageContent() {
         onOpenCoursePlayer={(lvl) => navigateToCoursePlayer(lvl)}
       />
       <LegalModal type={legalType} onClose={() => setLegalType(null)} />
+      {showBottomNav && (
+        <MobileBottomNav
+          activeView={viewMode}
+          activeDashboardTab={dashboardTab}
+          activeLevelId={bottomNavLevelId}
+          onSelectHome={() => navigateToDashboardTab('overview')}
+          onSelectCourses={() => navigateToDashboardTab('learning')}
+          onSelectPractice={(lvl) => navigateToPractice(lvl)}
+          onSelectCertificate={() => navigateToWorkshop()}
+          onSelectProfile={() => navigateToDashboardTab('profile')}
+        />
+      )}
     </div>
   );
 }

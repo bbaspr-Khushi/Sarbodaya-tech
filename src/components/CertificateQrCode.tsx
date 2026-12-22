@@ -35,7 +35,7 @@ export function CertificateQrCode({ value, size = 112 }: CertificateQrCodeProps)
     return (
       <div
         style={{ width: size, height: size }}
-        className="rounded-lg border border-[#CBD5E1] bg-white flex items-center justify-center text-[10px] text-[#64748B] text-center p-2"
+        className="rounded-lg border border-[#CBD5E1] bg-white flex items-center justify-center text-xs text-[#64748B] text-center p-2"
       >
         QR लोड हुँदैछ...
       </div>

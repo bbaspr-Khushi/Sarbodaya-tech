@@ -1113,7 +1113,7 @@ export function CoursePlayer({
             <button
               type="button"
               onClick={onBackToCatalogue}
-              className="inline-flex items-center gap-2 px-3.5 py-2 min-h-[40px] text-xs sm:text-sm font-medium text-[#172033] bg-[#F7F9FC] hover:bg-[#F1F5FB] border border-[#E5EAF2] rounded-xl transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
+              className="inline-flex items-center gap-2 px-3.5 py-2 min-h-[44px] text-xs sm:text-sm font-medium text-[#172033] bg-[#F7F9FC] hover:bg-[#F1F5FB] border border-[#E5EAF2] rounded-xl transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
             >
               <ArrowLeft className="w-4 h-4 text-[#2563EB]" aria-hidden="true" />
               <span>कोर्स सूची (Courses)</span>
@@ -1122,7 +1122,7 @@ export function CoursePlayer({
             <button
               type="button"
               onClick={onBackToDashboard}
-              className="inline-flex items-center gap-2 px-3.5 py-2 min-h-[40px] text-xs sm:text-sm font-medium text-[#172033] bg-[#F7F9FC] hover:bg-[#F1F5FB] border border-[#E5EAF2] rounded-xl transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
+              className="inline-flex items-center gap-2 px-3.5 py-2 min-h-[44px] text-xs sm:text-sm font-medium text-[#172033] bg-[#F7F9FC] hover:bg-[#F1F5FB] border border-[#E5EAF2] rounded-xl transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
             >
               <LayoutDashboard className="w-4 h-4 text-[#2563EB]" aria-hidden="true" />
               <span>ड्यासबोर्ड (Dashboard)</span>
@@ -1131,7 +1131,7 @@ export function CoursePlayer({
             <button
               type="button"
               onClick={() => onOpenCourseOverview(level.id)}
-              className="inline-flex items-center gap-2 px-3.5 py-2 min-h-[40px] text-xs sm:text-sm font-medium text-[#2563EB] bg-[#EFF6FF] hover:bg-[#CCFBF1]/60 border border-[#2563EB]/30 rounded-xl transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
+              className="inline-flex items-center gap-2 px-3.5 py-2 min-h-[44px] text-xs sm:text-sm font-medium text-[#2563EB] bg-[#EFF6FF] hover:bg-[#DBEAFE] border border-[#2563EB]/30 rounded-xl transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
             >
               <BookOpen className="w-4 h-4 text-[#2563EB]" aria-hidden="true" />
               <span>तह सारांश (Overview)</span>
@@ -1147,7 +1147,7 @@ export function CoursePlayer({
                   key={lvl.id}
                   type="button"
                   onClick={() => onChangeLevel(lvl.id)}
-                  className={`px-3 py-2 min-h-[40px] text-xs font-medium rounded-xl border transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] ${
+                  className={`px-3 py-2 min-h-[44px] text-xs font-medium rounded-xl border transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] ${
                     active
                       ? 'bg-[#2563EB] text-white border-[#2563EB] font-semibold'
                       : 'bg-[#F7F9FC] text-[#172033] border-[#E5EAF2] hover:border-[#2563EB]/45'
@@ -1212,7 +1212,7 @@ export function CoursePlayer({
               />
             </div>
             {levelSummary && (
-              <p className="text-[11px] text-[#64748B] tabular-nums">
+              <p className="text-xs text-[#64748B] tabular-nums">
                 तह समग्र: {levelSummary.completedModulesCount}/{levelSummary.totalModules}{' '}
                 मोड्युल सम्पन्न ({levelSummary.progressPercent}%)
               </p>
@@ -1334,9 +1334,9 @@ export function CoursePlayer({
           />
 
           {/* Drawer Panel */}
-          <div className="relative w-full max-w-sm sm:max-w-md bg-white h-full shadow-2xl flex flex-col z-10 overflow-hidden">
+          <div className="relative w-full max-w-sm sm:max-w-md bg-white h-[100dvh] shadow-2xl flex flex-col z-10 overflow-hidden">
             {/* Drawer Header */}
-            <div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-[#E5EAF2] bg-[#F7F9FC]">
+            <div className="flex items-center justify-between gap-3 px-5 py-4 safe-pt border-b border-[#E5EAF2] bg-[#F7F9FC]">
               <div>
                 <h2
                   id="mobile-curriculum-drawer-title"
@@ -1353,14 +1353,14 @@ export function CoursePlayer({
                 type="button"
                 onClick={closeMobileDrawer}
                 aria-label="मेनु बन्द गर्नुहोस् (Close Menu)"
-                className="p-2 min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl bg-white border border-[#E5EAF2] text-[#172033] hover:bg-[#F1F5FB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] cursor-pointer"
+                className="p-2 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl bg-white border border-[#E5EAF2] text-[#172033] hover:bg-[#F1F5FB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] cursor-pointer"
               >
                 <X className="w-5 h-5 text-[#172033]" aria-hidden="true" />
               </button>
             </div>
 
             {/* Scrollable Curriculum List */}
-            <div className="flex-1 overflow-y-auto p-4 space-y-2.5 overscroll-contain">
+            <div className="flex-1 overflow-y-auto p-4 safe-pb space-y-2.5 overscroll-contain">
               {renderCurriculumModules()}
             </div>
           </div>
@@ -1590,7 +1590,7 @@ export function CoursePlayer({
               </p>
             )}
 
-            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+            <div className="flex overflow-x-auto snap-x snap-mandatory sm:grid sm:grid-cols-5 gap-2 pb-1 no-scrollbar">
               {LEARNING_METHOD_STEPS.map((step) => {
                 const detail = currentModuleSummary.stages[step.id];
                 const isDone = detail.status === 'completed';
@@ -1603,14 +1603,14 @@ export function CoursePlayer({
                     type="button"
                     onClick={() => handleStageClick(step.id)}
                     aria-current={isActive ? 'step' : undefined}
-                    className={`p-3 rounded-xl border text-left transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 ${
+                    className={`min-w-[108px] shrink-0 snap-start sm:min-w-0 min-h-[64px] p-3 rounded-xl border text-left transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 ${
                       isActive
                         ? 'bg-[#2563EB] border-[#2563EB] text-white shadow-xs focus-visible:ring-[#F4A62A]'
                         : isDone
-                          ? 'bg-[#EFF6FF] border-[#2563EB]/45 text-[#172033] focus-visible:ring-[#0F766E]'
+                          ? 'bg-[#EFF6FF] border-[#2563EB]/45 text-[#172033] focus-visible:ring-[#2563EB]'
                           : isInProgress
-                            ? 'bg-[#FFFBEB] border-[#D97706]/35 text-[#172033] focus-visible:ring-[#0F766E]'
-                            : 'bg-[#F7F9FC] border-[#E5EAF2] text-[#172033] hover:border-[#2563EB]/45 focus-visible:ring-[#0F766E]'
+                            ? 'bg-[#FFFBEB] border-[#D97706]/35 text-[#172033] focus-visible:ring-[#2563EB]'
+                            : 'bg-[#F7F9FC] border-[#E5EAF2] text-[#172033] hover:border-[#2563EB]/45 focus-visible:ring-[#2563EB]'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-1 mb-1">
@@ -1652,8 +1652,8 @@ export function CoursePlayer({
                       {step.nepaliLabel}
                     </p>
                     <p
-                      className={`text-[11px] mt-0.5 tabular-nums ${
-                        isActive ? 'text-slate-200' : 'text-[#64748B]'
+                      className={`text-xs mt-0.5 tabular-nums ${
+                        isActive ? 'text-slate-100' : 'text-[#64748B]'
                       }`}
                     >
                       {stageSubLabel(step.id)}
@@ -1678,7 +1678,7 @@ export function CoursePlayer({
                 <button
                   type="button"
                   onClick={() => handleStageClick(nextStageMeta.id)}
-                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[42px] text-xs font-semibold text-[#172033] bg-white hover:bg-[#F1F5FB] border border-[#E5EAF2] rounded-xl sm:whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
+                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] text-xs font-semibold text-[#172033] bg-white hover:bg-[#F1F5FB] border border-[#E5EAF2] rounded-xl sm:whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
                 >
                   <span>अर्को चरण: {nextStageMeta.englishLabel}</span>
                   <ArrowRight className="w-3.5 h-3.5 text-[#2563EB]" aria-hidden="true" />
@@ -1732,7 +1732,7 @@ export function CoursePlayer({
                       />
                     </div>
                     <div
-                      className="flex items-center gap-2 overflow-x-auto pb-1"
+                      className="flex items-center gap-2 overflow-x-auto snap-x no-scrollbar pb-1"
                       role="tablist"
                       aria-label="Learn पाठका साना भागहरू"
                     >
@@ -1748,7 +1748,7 @@ export function CoursePlayer({
                             role="tab"
                             aria-selected={isBiteActive}
                             onClick={() => selectLearnBite(idx)}
-                            className={`inline-flex items-center gap-1.5 px-3 py-2 min-h-[38px] text-xs font-semibold rounded-lg border whitespace-nowrap shrink-0 transition-colors cursor-pointer tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] ${
+                            className={`inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] snap-start text-xs font-semibold rounded-lg border whitespace-nowrap shrink-0 transition-colors cursor-pointer tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] ${
                               isBiteActive
                                 ? 'bg-[#2563EB] text-white border-[#2563EB]'
                                 : isBitePassed
@@ -2903,7 +2903,7 @@ export function CoursePlayer({
                           setNotesErrorMsg(null);
                         }}
                         placeholder="तहगत व्यक्तिगत नोट लेख्नुहोस्..."
-                        className="w-full px-4 py-3 text-sm rounded-xl bg-[#F7F9FC] border border-[#E5EAF2] text-[#172033] placeholder:text-[#64748B]/70 focus:outline-none focus:border-[#2563EB] focus:bg-white focus-visible:ring-2 focus-visible:ring-[#0F766E] leading-relaxed"
+                        className="w-full px-4 py-3 text-base sm:text-sm rounded-xl bg-[#F7F9FC] border border-[#E5EAF2] text-[#172033] placeholder:text-[#64748B]/70 focus:outline-none focus:border-[#2563EB] focus:bg-white focus-visible:ring-2 focus-visible:ring-[#2563EB] leading-relaxed"
                       />
 
                       {profileLoading && (
@@ -2964,7 +2964,7 @@ export function CoursePlayer({
                           type="button"
                           onClick={() => void handleSaveNotes()}
                           disabled={notesSaving || !hasUnsavedNotes || !cloudActionStatus.ok}
-                          className="inline-flex items-center gap-2 px-4 py-2 min-h-[40px] text-xs font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] rounded-xl transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
+                          className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] text-xs font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] rounded-xl transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
                         >
                           <Save className="w-3.5 h-3.5" aria-hidden="true" />
                           <span>{notesSaving ? 'सुरक्षित हुँदैछ...' : 'तहगत नोट सुरक्षित गर्नुहोस्'}</span>

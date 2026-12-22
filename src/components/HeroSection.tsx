@@ -105,11 +105,11 @@ export function HeroSection({ onStartLearning, onSelectLevel }: HeroSectionProps
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-4 pt-2">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 sm:gap-4 pt-2">
               <button
                 type="button"
                 onClick={onStartLearning}
-                className="inline-flex items-center gap-2.5 px-6 py-3.5 min-h-[48px] text-sm sm:text-base font-semibold text-white bg-gradient-to-r from-[#2563EB] to-[#0EA5E9] hover:from-[#1D4ED8] hover:to-[#0284C7] rounded-xl shadow-lg shadow-[#2563EB]/25 transition-all sm:whitespace-nowrap shrink-0 cursor-pointer leading-snug focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3.5 min-h-[48px] text-sm sm:text-base font-semibold text-white bg-gradient-to-r from-[#2563EB] to-[#0EA5E9] hover:from-[#1D4ED8] hover:to-[#0284C7] rounded-xl shadow-lg shadow-[#2563EB]/25 transition-all sm:whitespace-nowrap shrink-0 cursor-pointer leading-snug focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
               >
                 <span>Start Learning</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -117,7 +117,7 @@ export function HeroSection({ onStartLearning, onSelectLevel }: HeroSectionProps
 
               <a
                 href="#levels"
-                className="inline-flex items-center gap-2.5 px-6 py-3.5 min-h-[48px] text-sm sm:text-base font-semibold text-white bg-white/10 hover:bg-white/15 border border-white/20 backdrop-blur-sm rounded-xl transition-colors sm:whitespace-nowrap shrink-0 leading-snug focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3.5 min-h-[48px] text-sm sm:text-base font-semibold text-white bg-white/10 hover:bg-white/15 border border-white/20 backdrop-blur-sm rounded-xl transition-colors sm:whitespace-nowrap shrink-0 leading-snug focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
               >
                 <BookOpen className="w-4 h-4 text-[#7DD3FC]" aria-hidden="true" />
                 <span>Explore Courses</span>
@@ -169,18 +169,18 @@ export function HeroSection({ onStartLearning, onSelectLevel }: HeroSectionProps
             role="region"
             aria-label="5-Step Practice चरणहरू"
             onKeyDown={handleStepperKeyDown}
-            className="lg:col-span-6 rounded-xl border border-white/12 bg-white/[0.06] px-4 py-3 flex flex-col gap-2.5"
+            className="lg:col-span-6 rounded-xl border border-white/12 bg-white/[0.06] px-3.5 sm:px-4 py-3 flex flex-col gap-2"
           >
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-3 min-w-0">
-                <div className="w-9 h-9 rounded-lg bg-[#2563EB]/30 border border-[#60A5FA]/35 flex items-center justify-center shrink-0">
+            <div className="flex items-start sm:items-center justify-between gap-2.5">
+              <div className="flex items-start sm:items-center gap-2.5 min-w-0">
+                <div className="w-9 h-9 rounded-lg bg-[#2563EB]/30 border border-[#60A5FA]/35 flex items-center justify-center shrink-0 mt-0.5 sm:mt-0">
                   <ActiveStepIcon className="w-4.5 h-4.5 text-[#BAE6FD]" aria-hidden="true" />
                 </div>
                 <div key={activeStep.id} aria-live="polite" className="min-w-0 step-fade-in">
-                  <p className="text-[11px] font-semibold text-[#7DD3FC] tabular-nums leading-tight">
+                  <p className="text-xs font-semibold text-[#7DD3FC] tabular-nums leading-tight">
                     5-Step Practice · {heroStepIndex + 1}/{totalSteps}
                   </p>
-                  <p className="font-display text-sm sm:text-base font-bold text-white truncate leading-snug">
+                  <p className="font-display text-sm sm:text-base font-bold text-white leading-snug">
                     {activeStep.order}. {activeStep.englishLabel}{' '}
                     <span className="font-normal text-slate-300 text-xs sm:text-sm">
                       · {activeStep.nepaliLabel}
@@ -194,7 +194,7 @@ export function HeroSection({ onStartLearning, onSelectLevel }: HeroSectionProps
                   type="button"
                   onClick={handlePrevStep}
                   aria-label="अघिल्लो चरण"
-                  className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
+                  className="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
                 >
                   <ChevronLeft className="w-4 h-4" aria-hidden="true" />
                 </button>
@@ -202,16 +202,16 @@ export function HeroSection({ onStartLearning, onSelectLevel }: HeroSectionProps
                   type="button"
                   onClick={handleNextStep}
                   aria-label="अर्को चरण"
-                  className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
+                  className="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
                 >
                   <ChevronRight className="w-4 h-4" aria-hidden="true" />
                 </button>
               </div>
             </div>
 
-            <div className="flex items-center justify-between gap-3">
-              <p className="text-xs text-slate-300 truncate">{activeStep.modeDetail}</p>
-              <div className="flex items-center gap-1.5 shrink-0" role="tablist" aria-label="चरण चयन">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-3">
+              <p className="text-xs text-slate-300 leading-relaxed">{activeStep.modeDetail}</p>
+              <div className="flex items-center justify-center sm:justify-end shrink-0" role="tablist" aria-label="चरण चयन">
                 {LEARNING_METHOD_STEPS.map((step, idx) => {
                   const isActive = idx === heroStepIndex;
                   return (
@@ -223,12 +223,16 @@ export function HeroSection({ onStartLearning, onSelectLevel }: HeroSectionProps
                       aria-current={isActive ? 'step' : undefined}
                       aria-label={`चरण ${idx + 1}: ${step.englishLabel}`}
                       onClick={() => setHeroStepIndex(idx)}
-                      className={`h-2 rounded-full transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] ${
-                        isActive
-                          ? 'w-6 bg-[#38BDF8]'
-                          : 'w-2 bg-white/30 hover:bg-white/55'
-                      }`}
-                    />
+                      className="inline-flex items-center justify-center min-w-[36px] min-h-[44px] sm:min-w-[28px] px-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] rounded-full"
+                    >
+                      <span
+                        className={`block h-2 rounded-full transition-all ${
+                          isActive
+                            ? 'w-6 bg-[#38BDF8]'
+                            : 'w-2 bg-white/30 hover:bg-white/55'
+                        }`}
+                      />
+                    </button>
                   );
                 })}
               </div>

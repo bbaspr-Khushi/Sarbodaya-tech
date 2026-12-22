@@ -69,13 +69,13 @@ export function CertificateVerificationView({
   };
 
   return (
-    <div className="min-h-screen bg-[#F7F9FC] py-10 px-4 sm:px-6 lg:px-8 text-[#172033]">
+    <div className="min-h-dvh-safe bg-[#F7F9FC] py-8 sm:py-10 px-4 sm:px-6 lg:px-8 safe-pt safe-pb safe-px text-[#172033]">
       <div className="max-w-3xl mx-auto space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <button
             type="button"
             onClick={onBackToHome}
-            className="inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold text-[#172033] bg-white hover:bg-[#F1F5FB] border border-[#E5EAF2] rounded-xl cursor-pointer transition-colors"
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] text-xs sm:text-sm font-semibold text-[#172033] bg-white hover:bg-[#F1F5FB] border border-[#E5EAF2] rounded-xl cursor-pointer transition-colors"
           >
             <ArrowLeft className="w-4 h-4 text-[#2563EB]" aria-hidden="true" />
             <span>मुख्य गृहपृष्ठ</span>
@@ -84,7 +84,7 @@ export function CertificateVerificationView({
           <button
             type="button"
             onClick={onOpenWorkshop}
-            className="inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold text-[#2563EB] bg-white hover:bg-[#EFF6FF] border border-[#2563EB]/25 rounded-xl cursor-pointer transition-colors"
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] text-xs sm:text-sm font-semibold text-[#2563EB] bg-white hover:bg-[#EFF6FF] border border-[#2563EB]/25 rounded-xl cursor-pointer transition-colors"
           >
             <Award className="w-4 h-4" aria-hidden="true" />
             <span>प्रमाणपत्र पोर्टल</span>
@@ -124,14 +124,14 @@ export function CertificateVerificationView({
                 value={inputId}
                 onChange={(e) => setInputId(e.target.value)}
                 placeholder="जस्तै: ASW-ABC123-..."
-                className="w-full pl-10 pr-4 py-3 text-sm rounded-xl border border-[#CBD5E1] focus:ring-2 focus:ring-[#2563EB] focus:border-[#2563EB] focus:outline-none bg-[#F7F9FC] focus:bg-white font-mono tabular-nums"
+                className="w-full min-h-[44px] pl-10 pr-4 py-3 text-base sm:text-sm rounded-xl border border-[#CBD5E1] focus:ring-2 focus:ring-[#2563EB] focus:border-[#2563EB] focus:outline-none bg-[#F7F9FC] focus:bg-white font-mono tabular-nums"
                 required
               />
             </div>
             <button
               type="submit"
               disabled={loading}
-              className="px-6 py-3 text-sm font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] rounded-xl transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap shadow-xs"
+              className="inline-flex items-center justify-center min-h-[44px] px-6 py-3 text-sm font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] rounded-xl transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap shadow-xs"
             >
               {loading ? 'जाँच हुँदैछ...' : 'प्रमाणीकरण गर्नुहोस्'}
             </button>
@@ -170,7 +170,7 @@ export function CertificateVerificationView({
                       : 'रद्द गरिएको प्रमाणपत्र (Revoked)'}
                   </span>
                 </div>
-                <span className="text-xs font-mono font-bold text-[#172033] tabular-nums">
+                <span className="text-xs font-mono font-bold text-[#172033] tabular-nums break-all">
                   {result.certificate.certificateId}
                 </span>
               </div>
@@ -190,7 +190,7 @@ export function CertificateVerificationView({
                 </div>
                 <div>
                   <dt className="text-xs text-[#64748B]">प्रमाणपत्र नम्बर (Certificate ID)</dt>
-                  <dd className="font-mono font-semibold text-[#172033] mt-0.5 tabular-nums">
+                  <dd className="font-mono font-semibold text-[#172033] mt-0.5 tabular-nums break-all">
                     {result.certificate.certificateId}
                   </dd>
                 </div>

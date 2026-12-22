@@ -154,7 +154,7 @@ export function LearnBiteQuickCheck({
             }`}
           >
             <p className="text-xl font-bold leading-none">{scoreResult.scorePercent}%</p>
-            <p className="text-[11px] font-medium mt-1">उत्तीर्ण: {BITE_CHECK_PASS_THRESHOLD}%</p>
+            <p className="text-xs font-medium mt-1">उत्तीर्ण: {BITE_CHECK_PASS_THRESHOLD}%</p>
           </div>
         </div>
 
@@ -215,7 +215,7 @@ export function LearnBiteQuickCheck({
               विषय बुझाइ जाँच · प्रश्न {questionIndex + 1} / {totalQuestions}
             </span>
           </p>
-          <p className="text-[11px] text-[#64748B] tabular-nums">
+          <p className="text-xs text-[#64748B] tabular-nums">
             {currentQuestion.type === 'true_false' ? 'सही/गलत (True/False)' : 'बहुविकल्पीय (MCQ)'} ·{' '}
             उत्तीर्ण {BITE_CHECK_PASS_THRESHOLD}%+ · अनगिन्ती प्रयास वा Skip
             {previousRecord?.attempts ? ` · उत्कृष्ट: ${previousRecord.bestScorePercent}%` : ''}
@@ -225,7 +225,7 @@ export function LearnBiteQuickCheck({
         <button
           type="button"
           onClick={onBackToReading}
-          className="text-xs font-semibold text-[#64748B] hover:text-[#172033] underline cursor-pointer px-1 py-0.5 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
+          className="inline-flex items-center min-h-[44px] px-2.5 text-xs font-semibold text-[#64748B] hover:text-[#172033] underline cursor-pointer rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
         >
           पाठ हेर्नुहोस्
         </button>
@@ -287,7 +287,7 @@ export function LearnBiteQuickCheck({
                 className={`w-full min-h-[44px] px-4 py-3 rounded-xl border text-left text-xs sm:text-sm leading-relaxed flex items-start gap-3 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] ${cardStyle}`}
               >
                 <span
-                  className={`mt-0.5 w-5 h-5 rounded-full border shrink-0 flex items-center justify-center text-[11px] font-semibold tabular-nums ${
+                  className={`mt-0.5 w-6 h-6 rounded-full border shrink-0 flex items-center justify-center text-xs font-semibold tabular-nums ${
                     isAnswered && isRightOption
                       ? 'bg-[#15803D] border-[#15803D] text-white'
                       : isAnswered && isPicked && !isRightOption

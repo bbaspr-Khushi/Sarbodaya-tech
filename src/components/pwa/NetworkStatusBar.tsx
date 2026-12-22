@@ -17,11 +17,11 @@ export function NetworkStatusBadge({
         role="status"
         aria-live="polite"
         className={`inline-flex items-center gap-1.5 text-xs font-medium ${
-          onDarkSurface ? 'text-[#F4A62A]' : 'text-[#B45309]'
+          onDarkSurface ? 'text-[#FDE68A]' : 'text-[#B45309]'
         }`}
       >
         <WifiOff
-          className={`w-3.5 h-3.5 shrink-0 ${onDarkSurface ? 'text-[#F4A62A]' : 'text-[#D97706]'}`}
+          className={`w-3.5 h-3.5 shrink-0 ${onDarkSurface ? 'text-[#FBBF24]' : 'text-[#D97706]'}`}
           aria-hidden="true"
         />
         <span>Offline – Using available local resources</span>
@@ -53,7 +53,7 @@ export function NetworkStatusBadge({
       }`}
     >
       <Wifi
-        className={`w-3.5 h-3.5 shrink-0 ${onDarkSurface ? 'text-[#F4A62A]' : 'text-[#0F766E]'}`}
+        className={`w-3.5 h-3.5 shrink-0 ${onDarkSurface ? 'text-[#38BDF8]' : 'text-[#0284C7]'}`}
         aria-hidden="true"
       />
       <span>Online – Internet connected</span>
@@ -77,17 +77,17 @@ export function NetworkStatusBar({ onlineState, pwaState }: NetworkStatusBarProp
   }
 
   return (
-    <div className="border-b border-[#E2E8F0] bg-[#FFFFFF]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 space-y-1.5">
+    <div className="border-b border-[#E5EAF2] bg-[#FFFFFF] safe-px print:hidden">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 space-y-2">
         {showOffline && (
           <div
             role="status"
             aria-live="polite"
-            className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[#FFFBEB] border border-[#FDE68A] px-3 py-2 text-xs text-[#92400E]"
+            className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#FFFBEB] border border-[#FDE68A] px-3.5 py-2.5 text-xs sm:text-sm text-[#92400E]"
           >
-            <div className="flex items-center gap-2">
-              <WifiOff className="w-3.5 h-3.5 text-[#D97706] shrink-0" aria-hidden="true" />
-              <span>
+            <div className="flex items-start gap-2">
+              <WifiOff className="w-4 h-4 text-[#D97706] shrink-0 mt-0.5" aria-hidden="true" />
+              <span className="leading-snug">
                 <strong className="font-semibold text-[#92400E]">
                   Offline – Using available local resources.
                 </strong>{' '}
@@ -101,11 +101,11 @@ export function NetworkStatusBar({ onlineState, pwaState }: NetworkStatusBarProp
           <div
             role="status"
             aria-live="polite"
-            className="flex items-center justify-between gap-3 rounded-lg bg-[#F0FDF4] border border-[#BBF7D0] px-3 py-2 text-xs text-[#15803D]"
+            className="flex items-center justify-between gap-2 rounded-xl bg-[#F0FDF4] border border-[#BBF7D0] pl-3.5 pr-1 py-1 text-xs sm:text-sm text-[#15803D]"
           >
-            <div className="flex items-center gap-2">
-              <CheckCircle2 className="w-3.5 h-3.5 text-[#15803D] shrink-0" aria-hidden="true" />
-              <span>
+            <div className="flex items-start gap-2 py-1.5">
+              <CheckCircle2 className="w-4 h-4 text-[#15803D] shrink-0 mt-0.5" aria-hidden="true" />
+              <span className="leading-snug">
                 <strong className="font-semibold">
                   Reconnected – Internet restored.
                 </strong>{' '}
@@ -116,9 +116,9 @@ export function NetworkStatusBar({ onlineState, pwaState }: NetworkStatusBarProp
               type="button"
               onClick={onlineState.dismissReconnected}
               aria-label="सूचना बन्द गर्नुहोस्"
-              className="text-[#15803D] hover:text-[#142B4A] p-1 cursor-pointer"
+              className="inline-flex items-center justify-center w-11 h-11 rounded-lg text-[#15803D] hover:text-[#172033] hover:bg-black/5 cursor-pointer shrink-0"
             >
-              <X className="w-3.5 h-3.5" aria-hidden="true" />
+              <X className="w-4 h-4" aria-hidden="true" />
             </button>
           </div>
         )}
@@ -127,18 +127,18 @@ export function NetworkStatusBar({ onlineState, pwaState }: NetworkStatusBarProp
           <div
             role="status"
             aria-live="polite"
-            className="flex items-center justify-between gap-3 rounded-lg bg-[#EFF6FF] border border-[#BFDBFE] px-3 py-2 text-xs text-[#1E40AF]"
+            className="flex items-center justify-between gap-2 rounded-xl bg-[#EFF6FF] border border-[#BFDBFE] pl-3.5 pr-1 py-1 text-xs sm:text-sm text-[#1E40AF]"
           >
-            <span>
-              Ai Sikau आवश्यक अफलाइन प्रयोगका लागि तयार भयो (अभ्यास डेटा यस उपकरणमा सुरक्षित रहन्छ)।
+            <span className="py-1.5 leading-snug">
+              Ai Sikau आवश्यक स्थानीय प्रयोगका लागि तयार भयो (अभ्यास डेटा यस उपकरणमा सुरक्षित रहन्छ)।
             </span>
             <button
               type="button"
               onClick={pwaState.dismissOfflineReady}
               aria-label="सूचना बन्द गर्नुहोस्"
-              className="text-[#2563EB] hover:text-[#142B4A] p-1 cursor-pointer"
+              className="inline-flex items-center justify-center w-11 h-11 rounded-lg text-[#2563EB] hover:text-[#172033] hover:bg-black/5 cursor-pointer shrink-0"
             >
-              <X className="w-3.5 h-3.5" aria-hidden="true" />
+              <X className="w-4 h-4" aria-hidden="true" />
             </button>
           </div>
         )}
@@ -147,27 +147,27 @@ export function NetworkStatusBar({ onlineState, pwaState }: NetworkStatusBarProp
           <div
             role="status"
             aria-live="polite"
-            className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-[#EFF6FF] border border-[#BFDBFE] px-3 py-2 text-xs text-[#1E3A8A]"
+            className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl bg-[#EFF6FF] border border-[#BFDBFE] p-3.5 text-xs sm:text-sm text-[#1E3A8A]"
           >
-            <div className="flex items-center gap-2">
-              <RefreshCw className="w-3.5 h-3.5 text-[#2563EB] shrink-0" aria-hidden="true" />
-              <span>
+            <div className="flex items-start gap-2">
+              <RefreshCw className="w-4 h-4 text-[#2563EB] shrink-0 mt-0.5" aria-hidden="true" />
+              <span className="leading-snug">
                 Ai Sikau को नयाँ संस्करण तयार छ। तपाईँको हालको काम सुरक्षित राख्दै सुरक्षित रूपमा अद्यावधिक गर्न सक्नुहुन्छ।
               </span>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 shrink-0">
               <button
                 type="button"
                 onClick={() => void pwaState.applyUpdate()}
                 disabled={pwaState.applyingUpdate}
-                className="px-3 py-1.5 min-h-[36px] rounded-md bg-[#0F766E] hover:bg-[#0D645D] text-white font-semibold cursor-pointer disabled:opacity-60"
+                className="flex-1 sm:flex-none px-4 py-2.5 min-h-[44px] rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs sm:text-sm font-semibold cursor-pointer disabled:opacity-60 transition-colors"
               >
                 {pwaState.applyingUpdate ? 'अद्यावधिक हुँदै...' : 'अद्यावधिक लागू गर्नुहोस्'}
               </button>
               <button
                 type="button"
                 onClick={pwaState.dismissUpdate}
-                className="px-2.5 py-1.5 min-h-[36px] rounded-md bg-white border border-[#E2E8F0] text-[#1E293B] hover:bg-[#F7F9FC] cursor-pointer"
+                className="px-4 py-2.5 min-h-[44px] rounded-xl bg-white border border-[#BFDBFE] text-[#172033] text-xs sm:text-sm font-medium hover:bg-[#F7F9FC] cursor-pointer transition-colors"
               >
                 पछि
               </button>

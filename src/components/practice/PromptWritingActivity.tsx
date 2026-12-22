@@ -84,7 +84,7 @@ export function PromptWritingActivity({
             activity.starterHint ??
             'भूमिका, सन्दर्भ, स्पष्ट कार्य र नतिजाको ढाँचा समेटेर नेपाली वा अङ्ग्रेजी Prompt लेख्नुहोस्...'
           }
-          className="w-full px-4 py-3 text-sm sm:text-base rounded-xl bg-[#F7F9FC] border border-[#E2E8F0] text-[#1E293B] placeholder:text-[#64748B]/70 focus:outline-none focus:border-[#0F766E] focus:bg-white leading-relaxed"
+          className="w-full px-4 py-3 text-base rounded-xl bg-[#F7F9FC] border border-[#E2E8F0] text-[#1E293B] placeholder:text-[#64748B]/70 focus:outline-none focus:border-[#2563EB] focus:bg-white leading-relaxed"
         />
       </div>
 

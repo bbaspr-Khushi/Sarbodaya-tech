@@ -201,7 +201,7 @@ export function CtaAndContactSection({ onExploreCourses }: CtaAndContactSectionP
                       value={senderName}
                       onChange={(e) => setSenderName(e.target.value)}
                       placeholder="जस्तै: सिता शर्मा"
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F9FC] border border-[#E5EAF2] text-[#172033] placeholder:text-[#64748B]/70 focus:outline-none focus:border-[#2563EB] focus:bg-white"
+                      className="w-full px-3.5 py-2.5 min-h-[44px] text-base sm:text-sm rounded-xl bg-[#F7F9FC] border border-[#E5EAF2] text-[#172033] placeholder:text-[#64748B]/70 focus:outline-none focus:border-[#2563EB] focus:bg-white"
                     />
                   </label>
 
@@ -210,7 +210,7 @@ export function CtaAndContactSection({ onExploreCourses }: CtaAndContactSectionP
                     <select
                       value={audienceRole}
                       onChange={(e) => setAudienceRole(e.target.value as LearnerGroupId)}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F9FC] border border-[#E5EAF2] text-[#172033] focus:outline-none focus:border-[#2563EB] focus:bg-white"
+                      className="w-full px-3.5 py-2.5 min-h-[44px] text-base sm:text-sm rounded-xl bg-[#F7F9FC] border border-[#E5EAF2] text-[#172033] focus:outline-none focus:border-[#2563EB] focus:bg-white"
                     >
                       {AUDIENCE_GROUPS.map((g) => (
                         <option key={g.id} value={g.id}>
@@ -227,7 +227,7 @@ export function CtaAndContactSection({ onExploreCourses }: CtaAndContactSectionP
                     <select
                       value={interestedLevel}
                       onChange={(e) => setInterestedLevel(e.target.value as LevelId)}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F9FC] border border-[#E5EAF2] text-[#172033] focus:outline-none focus:border-[#2563EB] focus:bg-white"
+                      className="w-full px-3.5 py-2.5 min-h-[44px] text-base sm:text-sm rounded-xl bg-[#F7F9FC] border border-[#E5EAF2] text-[#172033] focus:outline-none focus:border-[#2563EB] focus:bg-white"
                     >
                       {COURSE_LEVELS.map((l) => (
                         <option key={l.id} value={l.id}>
@@ -242,7 +242,7 @@ export function CtaAndContactSection({ onExploreCourses }: CtaAndContactSectionP
                     <select
                       value={trainingMode}
                       onChange={(e) => setTrainingMode(e.target.value as TrainingMode)}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F9FC] border border-[#E5EAF2] text-[#172033] focus:outline-none focus:border-[#2563EB] focus:bg-white"
+                      className="w-full min-h-[44px] px-3.5 py-2.5 text-base sm:text-sm rounded-xl bg-[#F7F9FC] border border-[#E5EAF2] text-[#172033] focus:outline-none focus:border-[#2563EB] focus:bg-white"
                     >
                       <option value="hybrid">Online + Offline (दुवै)</option>
                       <option value="online">Online मात्र</option>
@@ -263,7 +263,7 @@ export function CtaAndContactSection({ onExploreCourses }: CtaAndContactSectionP
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
                     placeholder="तपाईँ वा तपाईँको संस्था के सिक्न चाहनुहुन्छ, छोटकरीमा लेख्नुहोस्..."
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F9FC] border border-[#E5EAF2] text-[#172033] placeholder:text-[#64748B]/70 focus:outline-none focus:border-[#2563EB] focus:bg-white"
+                    className="w-full px-3.5 py-2.5 text-base sm:text-sm rounded-xl bg-[#F7F9FC] border border-[#E5EAF2] text-[#172033] placeholder:text-[#64748B]/70 focus:outline-none focus:border-[#2563EB] focus:bg-white"
                   />
                   <span className="block text-xs text-[#64748B] text-right tabular-nums">
                     {message.length}/{BLUEPRINT_LIMITS.MESSAGE_MAX}

@@ -159,7 +159,7 @@ export function LearningMethodSection() {
               <span>अघिल्लो चरण</span>
             </button>
 
-            <div className="flex items-center gap-1" role="tablist" aria-label="सिकाइ चरण चयन">
+            <div className="flex items-center justify-center gap-0.5 order-first w-full sm:order-none sm:w-auto" role="tablist" aria-label="सिकाइ चरण चयन">
               {LEARNING_METHOD_STEPS.map((step, idx) => {
                 const isActive = idx === activeIndex;
                 return (
@@ -171,7 +171,7 @@ export function LearningMethodSection() {
                     aria-current={isActive ? 'step' : undefined}
                     aria-label={`चरण ${idx + 1}: ${step.englishLabel} (${step.nepaliLabel})`}
                     onClick={() => setActiveIndex(idx)}
-                    className="inline-flex items-center justify-center min-h-[40px] min-w-[28px] px-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] rounded-full"
+                    className="inline-flex items-center justify-center min-h-[44px] min-w-[40px] px-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] rounded-full"
                   >
                     <span
                       className={`block h-2.5 rounded-full transition-all duration-200 ${

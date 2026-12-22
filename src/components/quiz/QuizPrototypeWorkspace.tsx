@@ -1138,7 +1138,7 @@ export function QuizPrototypeWorkspace({
                     onClick={() => setQuestionIndex((idx) => Math.max(0, idx - 1))}
                     className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] text-sm font-medium text-[#142B4A] bg-[#F7F9FC] hover:bg-[#F1F5F9] border border-[#E2E8F0] rounded-xl cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                   >
-                    <ArrowLeft className="w-4 h-4 text-[#0F766E]" aria-hidden="true" />
+                    <ArrowLeft className="w-4 h-4 text-[#2563EB]" aria-hidden="true" />
                     <span>अघिल्लो (Previous)</span>
                   </button>
 
@@ -1149,7 +1149,7 @@ export function QuizPrototypeWorkspace({
                         onClick={() =>
                           setQuestionIndex((idx) => Math.min(questions.length - 1, idx + 1))
                         }
-                        className="inline-flex items-center gap-2 px-5 py-2.5 min-h-[44px] text-sm font-semibold text-white bg-[#142B4A] hover:bg-[#0F223B] rounded-xl cursor-pointer"
+                        className="inline-flex items-center gap-2 px-5 py-2.5 min-h-[44px] text-sm font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] rounded-xl cursor-pointer"
                       >
                         <span>अर्को (Next)</span>
                         <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -1160,7 +1160,7 @@ export function QuizPrototypeWorkspace({
                       type="button"
                       disabled={isSubmitting}
                       onClick={handleOpenSubmitConfirm}
-                      className="inline-flex items-center gap-2 px-5 py-2.5 min-h-[44px] text-sm font-semibold text-[#142B4A] bg-[#F4A62A] hover:bg-[#E5981D] rounded-xl cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                      className="inline-flex items-center gap-2 px-5 py-2.5 min-h-[44px] text-sm font-semibold text-[#172033] bg-[#F4A62A] hover:bg-[#E5981D] rounded-xl cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                     >
                       <ClipboardCheck className="w-4 h-4" aria-hidden="true" />
                       <span>Submit Quiz (बुझाउनुहोस्)</span>
@@ -1170,10 +1170,10 @@ export function QuizPrototypeWorkspace({
               </div>
 
               {/* Right Question Navigator Deck */}
-              <aside className="lg:col-span-4 rounded-2xl bg-white border border-[#E2E8F0] shadow-xs p-6 space-y-4">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-semibold text-[#142B4A]">प्रश्न प्रगति</span>
-                  <span className="text-[#0F766E] font-semibold tabular-nums">
+              <aside className="lg:col-span-4 rounded-2xl bg-white border border-[#E5EAF2] shadow-xs p-5 sm:p-6 space-y-4">
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span className="font-semibold text-[#172033]">प्रश्न प्रगति</span>
+                  <span className="text-[#2563EB] font-semibold tabular-nums">
                     {answeredCount} उत्तर छानियो · {unansweredCount} बाँकी
                   </span>
                 </div>
@@ -1188,12 +1188,12 @@ export function QuizPrototypeWorkspace({
                         aria-label={`प्रश्न ${idx + 1} (${isCurrent ? 'हालको' : isAnswered ? 'उत्तर छानिएको' : 'बाँकी'})`}
                         aria-current={isCurrent ? 'step' : undefined}
                         onClick={() => setQuestionIndex(idx)}
-                        className={`h-11 rounded-lg text-xs font-semibold tabular-nums border cursor-pointer transition-colors flex items-center justify-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] ${
+                        className={`min-h-[44px] rounded-lg text-xs font-semibold tabular-nums border cursor-pointer transition-colors flex items-center justify-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] ${
                           isCurrent
-                            ? 'bg-[#142B4A] text-white border-[#142B4A]'
+                            ? 'bg-[#2563EB] text-white border-[#2563EB]'
                             : isAnswered
-                              ? 'bg-[#F0FDFA] text-[#0F766E] border-[#0F766E]'
-                              : 'bg-[#F7F9FC] text-[#64748B] border-[#E2E8F0] hover:border-[#0F766E]/45'
+                              ? 'bg-[#EFF6FF] text-[#2563EB] border-[#2563EB]'
+                              : 'bg-[#F7F9FC] text-[#64748B] border-[#E5EAF2] hover:border-[#2563EB]/45'
                         }`}
                       >
                         <span>{idx + 1}</span>
@@ -1204,9 +1204,9 @@ export function QuizPrototypeWorkspace({
                     );
                   })}
                 </div>
-                <div className="pt-2 border-t border-[#E2E8F0] flex flex-wrap items-center gap-3 text-[11px] text-[#64748B]">
+                <div className="pt-2 border-t border-[#E5EAF2] flex flex-wrap items-center gap-3 text-xs text-[#64748B]">
                   <span className="inline-flex items-center gap-1">
-                    <Check className="w-3 h-3 text-[#0F766E]" aria-hidden="true" />
+                    <Check className="w-3 h-3 text-[#2563EB]" aria-hidden="true" />
                     उत्तर छानिएको ({answeredCount})
                   </span>
                   <span className="inline-flex items-center gap-1">
@@ -1670,15 +1670,15 @@ export function QuizPrototypeWorkspace({
           role="dialog"
           aria-modal="true"
           aria-labelledby="quiz-submit-confirm-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#142B4A]/65 backdrop-blur-sm p-4"
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#080E1C]/65 backdrop-blur-sm p-4 safe-pb safe-px"
         >
-          <div className="w-full max-w-md rounded-2xl bg-white border border-[#E2E8F0] p-6 shadow-2xl space-y-4">
+          <div className="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl bg-white border border-[#E5EAF2] p-5 sm:p-6 shadow-2xl space-y-4">
             <div className="flex items-start gap-3">
               <ShieldAlert className="w-6 h-6 text-[#D97706] shrink-0 mt-0.5" aria-hidden="true" />
               <div className="space-y-1.5">
                 <h3
                   id="quiz-submit-confirm-title"
-                  className="font-display text-lg font-semibold text-[#142B4A]"
+                  className="font-display text-lg font-semibold text-[#172033]"
                 >
                   के तपाईँ क्विज बुझाउन निश्चित हुनुहुन्छ?
                 </h3>
@@ -1693,12 +1693,12 @@ export function QuizPrototypeWorkspace({
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-end gap-2.5 pt-2">
+            <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5 pt-2">
               <button
                 type="button"
                 disabled={isSubmitting}
                 onClick={() => setConfirmSubmitOpen(false)}
-                className="px-4 py-2.5 min-h-[44px] text-xs sm:text-sm font-medium text-[#142B4A] bg-[#F7F9FC] hover:bg-[#F1F5F9] border border-[#E2E8F0] rounded-xl cursor-pointer disabled:opacity-40"
+                className="px-4 py-2.5 min-h-[44px] text-xs sm:text-sm font-medium text-[#172033] bg-[#F7F9FC] hover:bg-[#F1F5FB] border border-[#E5EAF2] rounded-xl cursor-pointer disabled:opacity-40"
               >
                 फर्केर जाँच्नुहोस्
               </button>
@@ -1706,7 +1706,7 @@ export function QuizPrototypeWorkspace({
                 type="button"
                 disabled={isSubmitting}
                 onClick={() => void handleConfirmSubmit()}
-                className="px-5 py-2.5 min-h-[44px] text-xs sm:text-sm font-semibold text-[#142B4A] bg-[#F4A62A] hover:bg-[#E5981D] rounded-xl cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                className="px-5 py-2.5 min-h-[44px] text-xs sm:text-sm font-semibold text-[#172033] bg-[#F4A62A] hover:bg-[#E5981D] rounded-xl cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 {isSubmitting ? 'सुरक्षित हुँदैछ...' : 'अन्तिम बुझाइ पुष्टि गर्नुहोस्'}
               </button>

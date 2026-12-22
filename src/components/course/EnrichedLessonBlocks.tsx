@@ -516,7 +516,7 @@ export function EnrichedTestSupplement({ enriched }: { enriched: EnrichedLessonC
                       setDraftAnswers((prev) => ({ ...prev, [sq.id]: e.target.value }))
                     }
                     placeholder="तपाईँको छोटो उत्तर यहाँ अभ्यासका लागि लेख्नुहोस्..."
-                    className="w-full px-3 py-2 text-xs sm:text-sm rounded-lg bg-[#F7F9FC] border border-[#E5EAF2] text-[#172033] focus:outline-none focus:border-[#2563EB] focus:bg-white"
+                    className="w-full px-3 py-2 text-base sm:text-sm rounded-lg bg-[#F7F9FC] border border-[#E5EAF2] text-[#172033] focus:outline-none focus:border-[#2563EB] focus:bg-white"
                   />
                   <div className="flex items-center justify-between gap-2">
                     <button
@@ -524,7 +524,7 @@ export function EnrichedTestSupplement({ enriched }: { enriched: EnrichedLessonC
                       onClick={() =>
                         setRevealedIds((prev) => ({ ...prev, [sq.id]: !prev[sq.id] }))
                       }
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[34px] text-xs font-semibold text-[#2563EB] bg-[#EFF6FF] hover:bg-[#CCFBF1]/60 border border-[#2563EB]/30 rounded-lg cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] text-xs font-semibold text-[#2563EB] bg-[#EFF6FF] hover:bg-[#DBEAFE] border border-[#2563EB]/30 rounded-lg cursor-pointer"
                     >
                       <Eye className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>{isShown ? 'नमुना उत्तर लुकाउनुहोस्' : 'नमुना उत्तर र व्याख्या हेर्नुहोस्'}</span>

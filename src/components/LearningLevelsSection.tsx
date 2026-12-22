@@ -79,7 +79,7 @@ export function LearningLevelsSection({ onSelectLevel }: LearningLevelsSectionPr
                     />
                   </div>
 
-                  <div className="p-6 sm:p-7 flex flex-col flex-1 justify-between space-y-5">
+                  <div className="p-5 sm:p-7 flex flex-col flex-1 justify-between space-y-5">
                     <div className="space-y-3">
                       <div className="flex items-center justify-between gap-2 text-xs font-semibold tabular-nums">
                         <span className={accent.pillText}>
@@ -115,7 +115,7 @@ export function LearningLevelsSection({ onSelectLevel }: LearningLevelsSectionPr
                       </p>
 
                       {level.highlights && level.highlights.length > 0 && (
-                        <div className="pt-2 grid grid-cols-2 gap-x-3 gap-y-2 text-xs text-[#64748B]">
+                        <div className="pt-2 grid grid-cols-1 min-[380px]:grid-cols-2 gap-x-3 gap-y-2 text-xs text-[#64748B]">
                           {level.highlights.map((item) => {
                             const Icon = HIGHLIGHT_ICONS[item.icon];
                             return (
@@ -124,7 +124,7 @@ export function LearningLevelsSection({ onSelectLevel }: LearningLevelsSectionPr
                                   className={`w-3.5 h-3.5 ${accent.pillText} shrink-0`}
                                   aria-hidden="true"
                                 />
-                                <span className="truncate py-0.5">{item.label}</span>
+                                <span className="leading-snug py-0.5">{item.label}</span>
                               </div>
                             );
                           })}

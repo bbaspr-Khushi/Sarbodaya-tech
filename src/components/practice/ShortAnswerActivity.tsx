@@ -53,7 +53,7 @@ export function ShortAnswerActivity({
           value={explanationText}
           onChange={(e) => onChange({ ...payload, explanationText: e.target.value })}
           placeholder="आफ्नै सरल शब्दमा उत्तर लेख्नुहोस् (फरक शब्दमा लेखिएको सही उत्तर पनि मान्य हुन्छ)..."
-          className="w-full px-4 py-3 text-sm sm:text-base rounded-xl bg-[#F7F9FC] border border-[#E2E8F0] text-[#1E293B] placeholder:text-[#64748B]/70 focus:outline-none focus:border-[#0F766E] focus:bg-white leading-relaxed"
+          className="w-full px-4 py-3 text-base rounded-xl bg-[#F7F9FC] border border-[#E2E8F0] text-[#1E293B] placeholder:text-[#64748B]/70 focus:outline-none focus:border-[#2563EB] focus:bg-white leading-relaxed"
         />
       </div>
 

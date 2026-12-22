@@ -68,7 +68,7 @@ export function DocumentTaskActivity({
               value={docValues[field.id] ?? ''}
               onChange={(e) => updateField(field.id, e.target.value)}
               placeholder={field.placeholder}
-              className="w-full px-4 py-2.5 text-sm rounded-xl bg-[#F7F9FC] border border-[#E2E8F0] text-[#1E293B] placeholder:text-[#64748B]/70 focus:outline-none focus:border-[#0F766E] focus:bg-white leading-relaxed"
+              className="w-full px-4 py-2.5 text-base sm:text-sm rounded-xl bg-[#F7F9FC] border border-[#E2E8F0] text-[#1E293B] placeholder:text-[#64748B]/70 focus:outline-none focus:border-[#2563EB] focus:bg-white leading-relaxed"
             />
           </label>
         ))}
