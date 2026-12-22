@@ -16,6 +16,7 @@ import {
   PlayCircle,
   RefreshCw,
   Save,
+  Share2,
   User as UserIcon,
 } from 'lucide-react';
 import {
@@ -39,6 +40,11 @@ import {
   resolveLevelContinueTarget,
 } from '../lib/progress/dashboardProgressController';
 import { LevelModulesProgressList } from './dashboard/LevelModulesProgressList';
+import { LessonShareModal } from './course/LessonShareModal';
+import {
+  buildCourseCompleteSharePayload,
+  LessonSharePayload,
+} from '../lib/lessonShareCard';
 
 export type DashboardTab = 'overview' | 'learning' | 'notes' | 'inquiries' | 'profile';
 
@@ -135,6 +141,7 @@ export function LearnerDashboard({
   } = useDashboardProgress(profile?.activeLevel);
 
   const [avatarFailed, setAvatarFailed] = useState(false);
+  const [courseSharePayload, setCourseSharePayload] = useState<LessonSharePayload | null>(null);
 
   // Collapsible module list states
   const [spotlightModulesExpanded, setSpotlightModulesExpanded] = useState(false);
@@ -1188,6 +1195,33 @@ export function LearnerDashboard({
                             <span>अभ्यास प्रयोगशाला</span>
                           </button>
 
+                          {lvlSummary.totalModules > 0 &&
+                            lvlSummary.completedModulesCount === lvlSummary.totalModules && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setCourseSharePayload(
+                                    buildCourseCompleteSharePayload({
+                                      levelId: level.id,
+                                      levelLabel: level.englishTitle.split('–')[0].trim(),
+                                      courseTitleEnglish: level.englishTitle,
+                                      courseTitleNepali: level.nepaliTitle,
+                                      completedModulesCount: lvlSummary.completedModulesCount,
+                                      totalModules: lvlSummary.totalModules,
+                                      topicTitles: level.modules.map((m) => m.title),
+                                      artworkPath: level.imagePath,
+                                      learnerName:
+                                        profile?.displayName || user?.displayName || undefined,
+                                    })
+                                  )
+                                }
+                                className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[44px] text-xs sm:text-sm font-semibold text-[#15803D] bg-[#F0FDF4] hover:bg-[#DCFCE7] border border-[#15803D]/35 rounded-xl transition-colors sm:whitespace-nowrap cursor-pointer leading-snug"
+                              >
+                                <Share2 className="w-4 h-4 shrink-0" aria-hidden="true" />
+                                <span>कोर्स सेयर (Share)</span>
+                              </button>
+                            )}
+
                           <button
                             type="button"
                             onClick={() => onSelectLevel(level.id)}
@@ -1629,6 +1663,13 @@ export function LearnerDashboard({
           )}
         </div>
       </div>
+      {courseSharePayload && (
+        <LessonShareModal
+          isOpen={true}
+          payload={courseSharePayload}
+          onClose={() => setCourseSharePayload(null)}
+        />
+      )}
     </section>
   );
 }

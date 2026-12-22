@@ -51,7 +51,12 @@ import { SyncStatusIndicator } from './practice/SyncStatusIndicator';
 import { NetworkStatusBadge } from './pwa/NetworkStatusBar';
 import { ModuleApplyPanel } from './course/ModuleApplyPanel';
 import { LessonShareModal } from './course/LessonShareModal';
-import { buildLessonSharePayload } from '../lib/lessonShareCard';
+import {
+  buildCourseCompleteSharePayload,
+  buildLessonSharePayload,
+  buildQuizPassSharePayload,
+  type LessonSharePayload,
+} from '../lib/lessonShareCard';
 import {
   coursePlayerService,
   getModuleWatchAvailability,
@@ -219,7 +224,7 @@ export function CoursePlayer({
   const [biteCheckMap, setBiteCheckMap] = useState<BiteCheckMap>({});
   const [resumedNotice, setResumedNotice] = useState<string | null>(null);
   const [videoEmbedFailed, setVideoEmbedFailed] = useState(false);
-  const [shareModalOpen, setShareModalOpen] = useState(false);
+  const [activeSharePayload, setActiveSharePayload] = useState<LessonSharePayload | null>(null);
 
   const [enrollBusy, setEnrollBusy] = useState(false);
   const [enrollFeedback, setEnrollFeedback] = useState<string | null>(null);
@@ -881,6 +886,36 @@ export function CoursePlayer({
     ]
   );
 
+  const courseCompleteSharePayload = useMemo(() => {
+    if (
+      !levelSummary ||
+      levelSummary.totalModules === 0 ||
+      levelSummary.completedModulesCount < levelSummary.totalModules
+    ) {
+      return null;
+    }
+    return buildCourseCompleteSharePayload({
+      levelId: level.id,
+      levelLabel: level.englishTitle.split('–')[0].trim(),
+      courseTitleEnglish: level.englishTitle,
+      courseTitleNepali: level.nepaliTitle,
+      completedModulesCount: levelSummary.completedModulesCount,
+      totalModules: levelSummary.totalModules,
+      topicTitles: level.modules.map((m) => m.title),
+      artworkPath: level.imagePath,
+      learnerName: profile?.displayName || user?.displayName || undefined,
+    });
+  }, [
+    levelSummary,
+    level.id,
+    level.englishTitle,
+    level.nepaliTitle,
+    level.modules,
+    level.imagePath,
+    profile?.displayName,
+    user?.displayName,
+  ]);
+
   const stageSubLabel = (stepId: MethodStepId): string => {
     const st = currentModuleSummary.stages[stepId];
     switch (stepId) {
@@ -1473,6 +1508,37 @@ export function CoursePlayer({
 
         {/* Right Column: Focused Lesson Experience */}
         <div className="lg:col-span-8 space-y-6 min-w-0">
+          {/* Full Course Completed Celebration Banner */}
+          {courseCompleteSharePayload && (
+            <div
+              role="status"
+              className="rounded-2xl bg-gradient-to-br from-[#F0FDF4] via-[#EFF6FF] to-white border border-[#15803D]/35 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs"
+            >
+              <div className="space-y-1">
+                <p className="text-xs font-semibold text-[#15803D] flex items-center gap-1.5 tabular-nums">
+                  <GraduationCap className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>
+                    पूरा कोर्स सम्पन्न ({levelSummary?.completedModulesCount}/{levelSummary?.totalModules} मोड्युल · १००%)
+                  </span>
+                </p>
+                <p className="font-display text-base font-bold text-[#172033]">
+                  बधाई छ! तपाईँले &ldquo;{level.englishTitle.split('–')[0].trim()}&rdquo; तहका सबै मोड्युल पूरा गर्नुभयो।
+                </p>
+                <p className="text-xs text-[#64748B]">
+                  पाठ र मुख्य विषयहरूसहितको स्मार्ट कार्ड परिवार र साथीहरूसँग सेयर गर्नुहोस्।
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveSharePayload(courseCompleteSharePayload)}
+                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] text-xs sm:text-sm font-semibold text-white bg-[#15803D] hover:bg-[#166534] rounded-xl whitespace-nowrap cursor-pointer shrink-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#15803D]"
+              >
+                <Share2 className="w-4 h-4" aria-hidden="true" />
+                <span>कोर्स सफलता सेयर गर्नुहोस् (Share Course)</span>
+              </button>
+            </div>
+          )}
+
           {/* Module Completed Banner (Only when ALL 5 stages === completed) */}
           {currentModuleSummary.status === 'completed' && (
             <div
@@ -1491,7 +1557,7 @@ export function CoursePlayer({
               <div className="flex flex-wrap items-center gap-2.5 shrink-0">
                 <button
                   type="button"
-                  onClick={() => setShareModalOpen(true)}
+                  onClick={() => setActiveSharePayload(lessonSharePayload)}
                   className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] text-xs sm:text-sm font-semibold text-[#172033] bg-white hover:bg-[#F7F9FC] border border-[#15803D]/35 rounded-xl whitespace-nowrap cursor-pointer shrink-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#15803D]"
                 >
                   <Share2 className="w-4 h-4 text-[#15803D]" aria-hidden="true" />
@@ -1887,6 +1953,19 @@ export function CoursePlayer({
                     onSkipAndProceed={handleSkipBiteCheck}
                     onBackToReading={() => setBiteMode('reading')}
                     onProceedNext={handleAdvanceAfterBite}
+                    onSharePass={() =>
+                      setActiveSharePayload(
+                        buildQuizPassSharePayload({
+                          levelId: level.id,
+                          levelLabel: level.englishTitle.split('–')[0].trim(),
+                          moduleIndex: currentLesson.moduleIndex,
+                          moduleTitle: currentModule.title,
+                          topicTitle: `${currentLesson.title} — ${currentLearnBite.title}`,
+                          lessonId: currentLesson.id,
+                          contextKind: 'quick_check',
+                        })
+                      )
+                    }
                   />
                 ) : (
                   <div key={currentLearnBite.id} className="step-fade-in space-y-6">
@@ -2876,6 +2955,28 @@ export function CoursePlayer({
                                 : 'Test क्विज सुरु गर्नुहोस् (Open Quiz)'}
                           </span>
                         </button>
+                        {currentModuleSummary.testSubProgress.hasPassedAttempt && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setActiveSharePayload(
+                                buildQuizPassSharePayload({
+                                  levelId: level.id,
+                                  levelLabel: level.englishTitle.split('–')[0].trim(),
+                                  moduleIndex: currentLesson.moduleIndex,
+                                  moduleTitle: currentModule.title,
+                                  topicTitle: currentLesson.title,
+                                  lessonId: currentLesson.id,
+                                  contextKind: 'module_quiz',
+                                })
+                              )
+                            }
+                            className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] text-xs sm:text-sm font-semibold text-[#15803D] bg-[#F0FDF4] hover:bg-[#DCFCE7] border border-[#15803D]/30 rounded-xl transition-colors sm:whitespace-nowrap cursor-pointer leading-snug focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#15803D]"
+                          >
+                            <Share2 className="w-4 h-4 shrink-0" aria-hidden="true" />
+                            <span>क्विज सफलता सेयर गर्नुहोस् (Share)</span>
+                          </button>
+                        )}
                         {onOpenReviewerPreview && (
                           <button
                             type="button"
@@ -3073,7 +3174,7 @@ export function CoursePlayer({
                 <div className="flex flex-wrap items-center justify-end gap-2.5">
                   <button
                     type="button"
-                    onClick={() => setShareModalOpen(true)}
+                    onClick={() => setActiveSharePayload(lessonSharePayload)}
                     className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] text-xs sm:text-sm font-semibold text-[#172033] bg-[#F7F9FC] hover:bg-[#EFF6FF] border border-[#E5EAF2] rounded-xl transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
                   >
                     <Share2 className="w-4 h-4 text-[#2563EB]" aria-hidden="true" />
@@ -3117,7 +3218,7 @@ export function CoursePlayer({
               </span>
               <button
                 type="button"
-                onClick={() => setShareModalOpen(true)}
+                onClick={() => setActiveSharePayload(lessonSharePayload)}
                 aria-label="यो पाठ सोसल मिडियामा सेयर गर्नुहोस्"
                 className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 min-h-[40px] text-xs font-semibold text-[#2563EB] bg-[#EFF6FF] hover:bg-[#DBEAFE] border border-[#BFDBFE] rounded-xl transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
               >
@@ -3142,9 +3243,9 @@ export function CoursePlayer({
       </div>
 
       <LessonShareModal
-        isOpen={shareModalOpen}
-        payload={lessonSharePayload}
-        onClose={() => setShareModalOpen(false)}
+        isOpen={activeSharePayload !== null}
+        payload={activeSharePayload ?? lessonSharePayload}
+        onClose={() => setActiveSharePayload(null)}
       />
     </section>
   );

@@ -21,6 +21,7 @@ import {
   RefreshCw,
   RotateCcw,
   Search,
+  Share2,
   ShieldCheck,
   Sparkles,
   Square,
@@ -60,8 +61,10 @@ import {
   isPermissionDeniedFirestoreError,
   loadAdminWorkshopOverview,
   loadLearnerExamRecords,
+  makeValidDocId,
   MasterExamAttemptRecord,
   saveMasterExamAttemptAndCertificate,
+  syncLocalCertificateToFirestore,
   updateConfirmedDisplayName,
   WorkshopCertificateRecord,
 } from '../lib/exam/workshopFirestore';
@@ -69,11 +72,16 @@ import { Timestamp } from 'firebase/firestore';
 import { exportCertificateAsPng, safePrintCertificate } from '../lib/exam/certificateExporter';
 import {
   getLocalCertificates,
-  mergeCertificatesWithLocal,
+  reconcileLocalCertificatesWithRemote,
   saveLocalCertificate,
 } from '../lib/exam/localCertificateStore';
 import { CertificateQrCode } from './CertificateQrCode';
 import { AiBrandMark } from './AiBrandMark';
+import { LessonShareModal } from './course/LessonShareModal';
+import {
+  buildCertificateSharePayload,
+  LessonSharePayload,
+} from '../lib/lessonShareCard';
 
 export interface WorkshopParticipantSessionState {
   uid: string;
@@ -206,8 +214,12 @@ export function WorkshopMVP({
   // Firestore learner records (attempts + private certificates)
   const [myAttempts, setMyAttempts] = useState<MasterExamAttemptRecord[]>([]);
   const [myCertificates, setMyCertificates] = useState<WorkshopCertificateRecord[]>([]);
+  const [cloudSyncedCertificateIds, setCloudSyncedCertificateIds] = useState<Set<string>>(
+    () => new Set()
+  );
   const [recordsLoading, setRecordsLoading] = useState(false);
   const [cloudNotice, setCloudNotice] = useState<string | null>(null);
+  const [cloudSyncSuccessNotice, setCloudSyncSuccessNotice] = useState<string | null>(null);
 
   // Local IndexedDB platform progress (used for course readiness indicators)
   const [platformProgress, setPlatformProgress] = useState<PlatformProgressSummary | null>(null);
@@ -313,15 +325,18 @@ export function WorkshopMVP({
     if (!user || !user.emailVerified) {
       setMyAttempts([]);
       setMyCertificates([]);
+      setCloudSyncedCertificateIds(new Set());
       setIsAdmin(false);
       setAdminCheckError(null);
       setCloudNotice(null);
+      setCloudSyncSuccessNotice(null);
       setActiveTab('learner');
       return;
     }
 
     setRecordsLoading(true);
     setCloudNotice(null);
+    setCloudSyncSuccessNotice(null);
     const [adminRes, historyRes] = await Promise.all([
       checkUserAdminStatus(user.uid),
       loadLearnerExamRecords(user.uid).catch((err) => ({ error: err })),
@@ -351,13 +366,68 @@ export function WorkshopMVP({
       if (localCerts.length > 0) {
         setMyCertificates(localCerts);
       }
+      setCloudSyncedCertificateIds(new Set());
     } else {
       setMyAttempts(historyRes.attempts);
-      const mergedCerts = mergeCertificatesWithLocal(historyRes.certificates, user.uid);
-      setMyCertificates(mergedCerts);
+      const syncedCloudIds = new Set(historyRes.certificates.map((c) => c.certificateId));
+      let workingRemoteCerts = [...historyRes.certificates];
+      const initialReconciliation = reconcileLocalCertificatesWithRemote(
+        workingRemoteCerts,
+        user.uid
+      );
+
+      const newlySyncedIds: string[] = [];
+      const pendingSyncIds: string[] = [];
+      let syncRulesDenied = false;
+
+      if (initialReconciliation.unsyncedLocalCertificates.length > 0) {
+        for (const localCert of initialReconciliation.unsyncedLocalCertificates) {
+          try {
+            const synced = await syncLocalCertificateToFirestore({
+              uid: user.uid,
+              localCert,
+              remoteAttempts: historyRes.attempts,
+              fallbackLearnerName: profile?.displayName || user.displayName || undefined,
+            });
+            if (synced) {
+              syncedCloudIds.add(synced.certificateId);
+              workingRemoteCerts = [
+                synced,
+                ...workingRemoteCerts.filter((c) => c.certificateId !== synced.certificateId),
+              ];
+              saveLocalCertificate(user.uid, synced);
+              newlySyncedIds.push(synced.certificateId);
+            } else {
+              pendingSyncIds.push(localCert.certificateId);
+            }
+          } catch (syncErr) {
+            if (isPermissionDeniedFirestoreError(syncErr)) {
+              syncRulesDenied = true;
+            }
+            pendingSyncIds.push(localCert.certificateId);
+          }
+        }
+      }
+
+      const finalReconciled = reconcileLocalCertificatesWithRemote(workingRemoteCerts, user.uid);
+      setCloudSyncedCertificateIds(syncedCloudIds);
+      setMyCertificates(finalReconciled.merged);
+
+      if (newlySyncedIds.length > 0) {
+        setCloudSyncSuccessNotice(
+          `प्रमाणपत्र (${newlySyncedIds.join(', ')}) सफलतापूर्वक अनलाइन प्रमाणीकरण प्रणालीमा दर्ता भयो। अब सार्वजनिक जाँचमा तुरुन्त देखिनेछ।`
+        );
+      }
+      if (pendingSyncIds.length > 0) {
+        setCloudNotice(
+          syncRulesDenied
+            ? `प्रमाणपत्र (${pendingSyncIds.join(', ')}) क्लाउडमा दर्ता गर्न Firestore अनुमति उपलब्ध भएन।`
+            : `स्थानीय प्रमाणपत्र (${pendingSyncIds.join(', ')}) को अनलाइन परीक्षा अभिलेख नभेटिएकाले सार्वजनिक प्रमाणीकरणका लागि सम्बन्धित तहको परीक्षा पुनः बुझाउनुहोस्।`
+        );
+      }
     }
     setRecordsLoading(false);
-  }, [user]);
+  }, [user, profile?.displayName]);
 
   useEffect(() => {
     void refreshLearnerAndAdminState();
@@ -391,6 +461,7 @@ export function WorkshopMVP({
   const [copiedLink, setCopiedLink] = useState(false);
   const [isDownloadingCert, setIsDownloadingCert] = useState(false);
   const [downloadNotice, setDownloadNotice] = useState<string | null>(null);
+  const [certSharePayload, setCertSharePayload] = useState<LessonSharePayload | null>(null);
 
   // Selected earned certificate to preview/print (never hidden when viewing other levels)
   const [selectedCertLevel, setSelectedCertLevel] = useState<LevelId>('basic');
@@ -700,24 +771,35 @@ export function WorkshopMVP({
     setSaveAttemptWarning(null);
     const grade = gradeLevelAssessment(activeExamLevel, answers, undefined, activeCarriedScores);
     const existingCertForLevel = validCertificatesByLevel[activeExamLevel];
+    const existingCloudCertForLevel =
+      existingCertForLevel && cloudSyncedCertificateIds.has(existingCertForLevel.certificateId)
+        ? existingCertForLevel
+        : null;
     let issuedNewCertificate = false;
     let reusedExistingCertificate = false;
 
     // IMMEDIATE LOCAL PERSISTENCE: If the learner met the 60% threshold, guarantee certificate is immediately saved and visible
     let localCert: WorkshopCertificateRecord | null = null;
     if (grade.passed) {
-      if (existingCertForLevel) {
-        localCert = existingCertForLevel;
+      if (existingCloudCertForLevel) {
+        localCert = existingCloudCertForLevel;
         reusedExistingCertificate = true;
+      } else if (existingCertForLevel) {
+        // Reuse the existing un-synced certificate ID so cloud registration preserves the ID already shown to the learner
+        localCert = {
+          ...existingCertForLevel,
+          learnerName: confirmedName.trim() || user.displayName || existingCertForLevel.learnerName,
+          phoneNumber: phoneRes.normalized,
+        };
+        issuedNewCertificate = false;
       } else {
         const levelPrefix =
           activeExamLevel === 'basic' ? 'ASB' : activeExamLevel === 'intermediate' ? 'ASI' : 'ASW';
-        const seed = user.uid.replace(/[^a-zA-Z0-9]/g, '').slice(0, 6).toUpperCase() || 'USER';
-        const localCertId = `${levelPrefix}-${seed}-${Date.now().toString(36).toUpperCase()}`;
+        const localCertId = makeValidDocId(levelPrefix, user.uid);
         localCert = {
           certificateId: localCertId,
           userId: user.uid,
-          attemptId: `ATT-${seed}-${Date.now().toString(36).toUpperCase()}`,
+          attemptId: makeValidDocId('ATT', user.uid),
           learnerName: confirmedName.trim() || user.displayName || 'Ai Sikau Learner',
           phoneNumber: phoneRes.normalized,
           certificateLevel: activeExamLevel,
@@ -741,13 +823,19 @@ export function WorkshopMVP({
         phoneNumber: phoneRes.normalized,
         assessmentLevel: activeExamLevel,
         grade,
-        existingValidCertificate: existingCertForLevel || localCert,
+        existingValidCertificate: existingCloudCertForLevel,
+        preferredCertificateId: existingCloudCertForLevel ? undefined : localCert?.certificateId,
       });
       setMyAttempts((prev) => [res.attempt, ...prev]);
       issuedNewCertificate = res.issuedNewCertificate;
       reusedExistingCertificate = grade.passed && !res.issuedNewCertificate && Boolean(res.certificate);
       if (res.certificate) {
         saveLocalCertificate(user.uid, res.certificate);
+        setCloudSyncedCertificateIds((prev) => {
+          const next = new Set(prev);
+          next.add(res.certificate!.certificateId);
+          return next;
+        });
         setMyCertificates((prev) => {
           const filtered = prev.filter(
             (c) =>
@@ -827,6 +915,25 @@ export function WorkshopMVP({
     if (res.fallbackNeeded) {
       void handleDownloadCertificate(cert);
     }
+  };
+
+  const handleOpenCertificateShare = (
+    targetLevel: LevelId,
+    cert?: WorkshopCertificateRecord | null
+  ) => {
+    const certMeta = getCertificateLevelDisplayInfo(targetLevel);
+    const certId = cert?.certificateId;
+    setCertSharePayload(
+      buildCertificateSharePayload({
+        levelId: targetLevel,
+        levelLabel: certMeta.englishLabel.split(' ')[0],
+        certificateTitle: certMeta.courseTitleLabel,
+        learnerName:
+          cert?.learnerName || confirmedName.trim() || user?.displayName || undefined,
+        certificateId: certId,
+        isCloudVerified: certId ? cloudSyncedCertificateIds.has(certId) : false,
+      })
+    );
   };
 
   const handleCopyVerifyLink = async (certificateId: string) => {
@@ -2146,14 +2253,29 @@ export function WorkshopMVP({
                                   तपाईँले उत्तीर्ण गर्नुभएको {resultMeta.englishLabel} को अङ्क-रहित QR प्रमाणपत्र हेर्नुहोस्, डाउनलोड गर्नुहोस् वा प्रिन्ट गर्नुहोस्।
                                 </p>
                               </div>
-                              <button
-                                type="button"
-                                onClick={() => handleOpenCertificateSection(latestResult.level)}
-                                className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white bg-[#15803D] hover:bg-[#166534] rounded-xl cursor-pointer"
-                              >
-                                <Award className="w-4 h-4" aria-hidden="true" />
-                                <span>प्रमाणपत्र प्राप्त गर्नुहोस्</span>
-                              </button>
+                              <div className="space-y-2">
+                                <button
+                                  type="button"
+                                  onClick={() => handleOpenCertificateSection(latestResult.level)}
+                                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white bg-[#15803D] hover:bg-[#166534] rounded-xl cursor-pointer"
+                                >
+                                  <Award className="w-4 h-4" aria-hidden="true" />
+                                  <span>प्रमाणपत्र प्राप्त गर्नुहोस्</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    handleOpenCertificateShare(
+                                      latestResult.level,
+                                      validCertificatesByLevel[latestResult.level]
+                                    )
+                                  }
+                                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-semibold text-[#15803D] bg-[#F0FDF4] hover:bg-[#DCFCE7] border border-[#15803D]/35 rounded-xl cursor-pointer"
+                                >
+                                  <Share2 className="w-3.5 h-3.5" aria-hidden="true" />
+                                  <span>सफलता सेयर गर्नुहोस् (Share)</span>
+                                </button>
+                              </div>
                             </div>
 
                             {/* 2. RETAKE THE EXAM */}
@@ -2487,6 +2609,16 @@ export function WorkshopMVP({
                   </div>
                 </div>
 
+                {cloudSyncSuccessNotice && (
+                  <div
+                    role="status"
+                    className="p-3.5 rounded-xl bg-[#F0FDF4] border border-[#86EFAC] text-xs sm:text-sm text-[#15803D] flex items-center gap-2 print:hidden"
+                  >
+                    <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    <span>{cloudSyncSuccessNotice}</span>
+                  </div>
+                )}
+
                 {myCertificates.length === 0 ? (
                   <div className="p-5 rounded-xl bg-[#F8FAFC] border border-dashed border-[#CBD5E1] text-xs sm:text-sm text-[#475569] print:hidden">
                     तपाईँको खातामा हालसम्म कुनै प्रमाणपत्र जारी भएको छैन। माथिको कुनै पनि तहको मूल्याङ्कन (≥६०%) पास गरेपछि तपाईँको प्रमाणपत्र यहाँ सुरक्षित रूपमा देखिनेछ।
@@ -2498,6 +2630,7 @@ export function WorkshopMVP({
                       {myCertificates.map((cert) => {
                         const meta = getCertificateLevelDisplayInfo(cert.certificateLevel);
                         const isValid = cert.status === 'valid';
+                        const isCloudVerified = cloudSyncedCertificateIds.has(cert.certificateId);
                         const isCurrentlyDisplayed =
                           displayedCertificate?.certificateId === cert.certificateId;
 
@@ -2511,16 +2644,22 @@ export function WorkshopMVP({
                             }`}
                           >
                             <div className="space-y-1.5 text-xs">
-                              <div className="flex items-center justify-between gap-2">
+                              <div className="flex items-center justify-between gap-2 flex-wrap">
                                 <span className="font-bold text-[#2563EB]">{meta.badgeText}</span>
                                 <span
                                   className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${
                                     isValid
-                                      ? 'bg-[#DCFCE7] text-[#15803D]'
+                                      ? isCloudVerified
+                                        ? 'bg-[#DCFCE7] text-[#15803D]'
+                                        : 'bg-[#FEF3C7] text-[#B45309]'
                                       : 'bg-[#FEE2E2] text-[#B91C1C]'
                                   }`}
                                 >
-                                  {isValid ? 'मान्य (Valid)' : 'रद्द (Revoked)'}
+                                  {isValid
+                                    ? isCloudVerified
+                                      ? 'मान्य (Valid)'
+                                      : 'सिङ्क बाँकी (Local Only)'
+                                    : 'रद्द (Revoked)'}
                                 </span>
                               </div>
                               <p className="font-display font-bold text-sm text-[#172033]">
@@ -2540,6 +2679,11 @@ export function WorkshopMVP({
                                 <span className="text-[#64748B]">जारी मिति:</span>{' '}
                                 {formatTimestampNepali(cert.issuedAt)}
                               </p>
+                              {isValid && !isCloudVerified && (
+                                <p className="text-[11px] text-[#92400E] pt-1 leading-relaxed">
+                                  सार्वजनिक जाँचको लागि यो प्रमाणपत्र क्लाउडमा दर्ता हुन बाँकी छ।
+                                </p>
+                              )}
                             </div>
 
                             <div className="flex flex-wrap items-center gap-2 pt-1">
@@ -2559,6 +2703,20 @@ export function WorkshopMVP({
                                   </span>
                                 </button>
                               )}
+                              {isValid && !isCloudVerified && (
+                                <button
+                                  type="button"
+                                  onClick={() => void refreshLearnerAndAdminState()}
+                                  disabled={recordsLoading}
+                                  className="min-h-[44px] inline-flex items-center justify-center gap-1 px-3 py-2 text-xs font-semibold text-[#B45309] bg-[#FFFBEB] hover:bg-[#FEF3C7] border border-[#F59E0B]/40 rounded-xl cursor-pointer disabled:opacity-50"
+                                >
+                                  <RefreshCw
+                                    className={`w-3.5 h-3.5 ${recordsLoading ? 'animate-spin' : ''}`}
+                                    aria-hidden="true"
+                                  />
+                                  <span>सिङ्क गर्नुहोस्</span>
+                                </button>
+                              )}
                               <button
                                 type="button"
                                 onClick={() => onOpenVerify(cert.certificateId)}
@@ -2567,6 +2725,18 @@ export function WorkshopMVP({
                                 <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
                                 <span>जाँच (Verify)</span>
                               </button>
+                              {isValid && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    handleOpenCertificateShare(cert.certificateLevel, cert)
+                                  }
+                                  className="min-h-[44px] inline-flex items-center justify-center gap-1 px-3 py-2 text-xs font-semibold text-[#15803D] bg-[#F0FDF4] hover:bg-[#DCFCE7] border border-[#15803D]/35 rounded-xl cursor-pointer"
+                                >
+                                  <Share2 className="w-3.5 h-3.5" aria-hidden="true" />
+                                  <span>सेयर (Share)</span>
+                                </button>
+                              )}
                             </div>
                           </div>
                         );
@@ -2625,6 +2795,20 @@ export function WorkshopMVP({
                                   <span>
                                     {isDownloadingCert ? 'डाउनलोड हुँदैछ...' : 'प्रमाणपत्र डाउनलोड (PNG)'}
                                   </span>
+                                </button>
+
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    handleOpenCertificateShare(
+                                      displayedCertificate.certificateLevel,
+                                      displayedCertificate
+                                    )
+                                  }
+                                  className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#15803D] bg-white hover:bg-[#DCFCE7]/50 border border-[#15803D]/40 rounded-xl shadow-xs cursor-pointer"
+                                >
+                                  <Share2 className="w-4 h-4" aria-hidden="true" />
+                                  <span>सेयर (Share)</span>
                                 </button>
 
                                 <button
@@ -2912,6 +3096,13 @@ export function WorkshopMVP({
           </div>
         )}
       </div>
+      {certSharePayload && (
+        <LessonShareModal
+          isOpen={true}
+          payload={certSharePayload}
+          onClose={() => setCertSharePayload(null)}
+        />
+      )}
     </div>
   );
 }

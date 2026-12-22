@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Check,
   Copy,
@@ -7,11 +7,22 @@ import {
   Share2,
   X,
 } from 'lucide-react';
+import { LevelId } from '../../data/platformContent';
 import {
+  buildSocialShareLinks,
   LessonSharePayload,
   renderLessonShareCardPng,
 } from '../../lib/lessonShareCard';
 import { trapFocusInContainer } from '../../lib/accessibility';
+import basicArtworkUrl from '../../assets/images/level_basic_literacy_1797523235731.jpg';
+import intermediateArtworkUrl from '../../assets/images/level_intermediate_skills_1797523235785.jpg';
+import advancedArtworkUrl from '../../assets/images/level_advanced_educators_1797523878947.jpg';
+
+const BUNDLED_LEVEL_ARTWORK: Record<LevelId, string> = {
+  basic: basicArtworkUrl,
+  intermediate: intermediateArtworkUrl,
+  advanced: advancedArtworkUrl,
+};
 
 interface LessonShareModalProps {
   isOpen: boolean;
@@ -25,6 +36,7 @@ export function LessonShareModal({ isOpen, payload, onClose }: LessonShareModalP
   const [rendering, setRendering] = useState(false);
   const [copied, setCopied] = useState(false);
   const [shareNote, setShareNote] = useState<string | null>(null);
+  const [captionText, setCaptionText] = useState(payload.shareText);
 
   const modalRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
@@ -39,8 +51,12 @@ export function LessonShareModal({ isOpen, payload, onClose }: LessonShareModalP
     setRendering(true);
     setShareNote(null);
     setCopied(false);
+    setCaptionText(payload.shareText);
 
-    void renderLessonShareCardPng(payload)
+    const resolvedArtwork =
+      payload.kind === 'course_complete' ? BUNDLED_LEVEL_ARTWORK[payload.levelId] : undefined;
+
+    void renderLessonShareCardPng(payload, resolvedArtwork)
       .then((res) => {
         if (cancelled) return;
         if (res) {
@@ -91,6 +107,12 @@ export function LessonShareModal({ isOpen, payload, onClose }: LessonShareModalP
     };
   }, [isOpen, onClose]);
 
+  const effectiveCaption = captionText.trim() || payload.shareText;
+  const dynamicLinks = useMemo(
+    () => buildSocialShareLinks(payload.shareUrl, effectiveCaption),
+    [payload.shareUrl, effectiveCaption]
+  );
+
   if (!isOpen) return null;
 
   const handleNativeShare = async () => {
@@ -107,7 +129,7 @@ export function LessonShareModal({ isOpen, payload, onClose }: LessonShareModalP
           await navigator.share({
             files: [file],
             title: payload.shareTitle,
-            text: payload.shareText,
+            text: effectiveCaption,
             url: payload.shareUrl,
           });
           return;
@@ -116,32 +138,32 @@ export function LessonShareModal({ isOpen, payload, onClose }: LessonShareModalP
 
       await navigator.share({
         title: payload.shareTitle,
-        text: payload.shareText,
+        text: effectiveCaption,
         url: payload.shareUrl,
       });
     } catch (err) {
       if (err instanceof Error && err.name === 'AbortError') return;
-      setShareNote('सीधा सेयर खुल्न सकेन — तलबाट PNG डाउनलोड वा लिङ्क कपी गर्नुहोस्।');
+      setShareNote('सीधा सेयर खुल्न सकेन — तलबाट PNG डाउनलोड वा सन्देश कपी गर्नुहोस्।');
     }
   };
 
-  const handleCopyLink = async () => {
-    const content = `${payload.shareText}\n${payload.shareUrl}`;
+  const handleCopyPostAndLink = async () => {
+    const content = `${effectiveCaption}\n${payload.shareUrl}`;
     try {
       await navigator.clipboard.writeText(content);
       setCopied(true);
       setShareNote(null);
       window.setTimeout(() => setCopied(false), 2400);
     } catch {
-      setShareNote('लिङ्क कपी गर्न सकिएन — कृपया तलको URL कपी गर्नुहोस्।');
+      setShareNote('सन्देश कपी गर्न सकिएन — कृपया तलको सन्देश म्यानुअल रूपमा कपी गर्नुहोस्।');
     }
   };
 
   const socialPlatforms = [
-    { label: 'WhatsApp', href: payload.socialLinks.whatsapp },
-    { label: 'Facebook', href: payload.socialLinks.facebook },
-    { label: 'LinkedIn', href: payload.socialLinks.linkedin },
-    { label: 'X', href: payload.socialLinks.x },
+    { label: 'WhatsApp', href: dynamicLinks.whatsapp },
+    { label: 'Facebook', href: dynamicLinks.facebook },
+    { label: 'LinkedIn', href: dynamicLinks.linkedin },
+    { label: 'X', href: dynamicLinks.x },
   ];
 
   return (
@@ -164,7 +186,7 @@ export function LessonShareModal({ isOpen, payload, onClose }: LessonShareModalP
               id="lesson-share-title"
               className="font-display text-lg sm:text-xl font-bold text-[#172033] leading-snug"
             >
-              पाठ सेयर गर्नुहोस् · Share Lesson
+              {payload.modalHeading}
             </h2>
           </div>
 
@@ -179,17 +201,18 @@ export function LessonShareModal({ isOpen, payload, onClose }: LessonShareModalP
           </button>
         </div>
 
-        {/* Dynamic 1200x630 Lesson Share Card Preview */}
+        {/* Dynamic 1200x630 Smart Share Card Preview */}
         <div className="rounded-xl overflow-hidden border border-[#E5EAF2] bg-[#080E1C] aspect-[1200/630] flex items-center justify-center">
           {rendering ? (
             <p className="text-xs text-slate-300 px-4 text-center">
-              पाठ कार्ड चित्र तयार हुँदैछ...
+              उपलब्धि कार्ड चित्र तयार हुँदैछ...
             </p>
           ) : previewUrl ? (
             <img
               src={previewUrl}
               alt={`${payload.lessonTitle} — Ai Sikau सामाजिक सेयर कार्ड`}
               className="w-full h-full object-cover"
+              referrerPolicy="no-referrer"
             />
           ) : (
             <p className="text-xs text-slate-300 px-4 text-center">
@@ -198,13 +221,33 @@ export function LessonShareModal({ isOpen, payload, onClose }: LessonShareModalP
           )}
         </div>
 
-        {/* Primary Actions: Native Share, Download PNG, Copy Link */}
+        {/* Editable Bilingual Motivational Social Post Caption */}
+        <div className="space-y-1.5">
+          <div className="flex items-center justify-between gap-2">
+            <label
+              htmlFor="share-motivational-caption"
+              className="text-xs font-semibold text-[#172033]"
+            >
+              परिवार र साथीहरूका लागि पोस्ट सन्देश (Post Caption)
+            </label>
+            <span className="text-[11px] text-[#64748B]">नेपाली + English</span>
+          </div>
+          <textarea
+            id="share-motivational-caption"
+            rows={3}
+            value={captionText}
+            onChange={(e) => setCaptionText(e.target.value)}
+            className="w-full rounded-xl border border-[#CBD5E1] bg-[#F7F9FC] focus:bg-white px-3.5 py-2.5 text-xs sm:text-sm text-[#172033] leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#2563EB] focus:border-[#2563EB]"
+          />
+        </div>
+
+        {/* Primary Actions: Native Share, Download PNG, Copy Post */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
           {canNativeShare && (
             <button
               type="button"
               onClick={() => void handleNativeShare()}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
             >
               <Share2 className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>Share</span>
@@ -215,7 +258,7 @@ export function LessonShareModal({ isOpen, payload, onClose }: LessonShareModalP
             <a
               href={previewUrl}
               download={payload.filename}
-              className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl text-xs sm:text-sm font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] ${
+              className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] ${
                 canNativeShare
                   ? 'bg-[#0D1B3E] hover:bg-[#172033] text-white'
                   : 'bg-[#2563EB] hover:bg-[#1D4ED8] text-white sm:col-span-2'
@@ -228,7 +271,7 @@ export function LessonShareModal({ isOpen, payload, onClose }: LessonShareModalP
             <button
               type="button"
               disabled
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl bg-[#E5EAF2] text-[#64748B] text-xs sm:text-sm font-semibold"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl bg-[#E5EAF2] text-[#64748B] text-xs sm:text-sm font-semibold whitespace-nowrap"
             >
               <Download className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>Download PNG</span>
@@ -237,8 +280,8 @@ export function LessonShareModal({ isOpen, payload, onClose }: LessonShareModalP
 
           <button
             type="button"
-            onClick={() => void handleCopyLink()}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl bg-[#F7F9FC] hover:bg-[#EFF6FF] border border-[#E5EAF2] text-[#172033] text-xs sm:text-sm font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+            onClick={() => void handleCopyPostAndLink()}
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl bg-[#F7F9FC] hover:bg-[#EFF6FF] border border-[#E5EAF2] text-[#172033] text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
           >
             {copied ? (
               <>
@@ -248,7 +291,7 @@ export function LessonShareModal({ isOpen, payload, onClose }: LessonShareModalP
             ) : (
               <>
                 <Copy className="w-4 h-4 text-[#2563EB] shrink-0" aria-hidden="true" />
-                <span>Copy Link</span>
+                <span>Copy Post</span>
               </>
             )}
           </button>
@@ -266,7 +309,7 @@ export function LessonShareModal({ isOpen, payload, onClose }: LessonShareModalP
                 href={platform.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 min-h-[42px] rounded-xl border border-[#E5EAF2] bg-white hover:bg-[#F7F9FC] hover:border-[#2563EB]/40 text-xs sm:text-sm font-semibold text-[#172033] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 min-h-[44px] rounded-xl border border-[#E5EAF2] bg-white hover:bg-[#F7F9FC] hover:border-[#2563EB]/40 text-xs sm:text-sm font-semibold text-[#172033] whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
               >
                 <span>{platform.label}</span>
                 <ExternalLink className="w-3.5 h-3.5 text-[#64748B] shrink-0" aria-hidden="true" />
@@ -276,7 +319,10 @@ export function LessonShareModal({ isOpen, payload, onClose }: LessonShareModalP
         </div>
 
         {shareNote && (
-          <p role="status" className="text-xs text-[#92400E] bg-[#FFFBEB] border border-[#FDE68A] rounded-xl px-3 py-2">
+          <p
+            role="status"
+            className="text-xs text-[#92400E] bg-[#FFFBEB] border border-[#FDE68A] rounded-xl px-3 py-2"
+          >
             {shareNote}
           </p>
         )}

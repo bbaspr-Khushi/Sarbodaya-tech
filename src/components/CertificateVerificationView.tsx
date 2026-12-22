@@ -213,7 +213,7 @@ export function CertificateVerificationView({
           )}
 
           {!loading && result && !result.found && (
-            <div className="p-6 rounded-2xl bg-[#FFFBEB] border border-[#FDE68A] space-y-2">
+            <div className="p-6 rounded-2xl bg-[#FFFBEB] border border-[#FDE68A] space-y-3">
               <div className="flex items-center gap-2 text-[#B45309] font-bold">
                 {result.reason === 'rules_unavailable' ? (
                   <AlertTriangle className="w-5 h-5" aria-hidden="true" />
@@ -228,13 +228,25 @@ export function CertificateVerificationView({
                       : 'यो प्रमाणपत्र फेला परेन'}
                 </span>
               </div>
-              <p className="text-xs sm:text-sm text-[#92400E]">
+              <p className="text-xs sm:text-sm text-[#92400E] leading-relaxed">
                 {result.reason === 'invalid_id'
                   ? 'प्रमाणपत्र नम्बरमा अक्षर, अङ्क, हाइफन (-) वा अन्डरस्कोर (_) मात्र हुनुपर्छ।'
                   : result.reason === 'rules_unavailable'
                     ? 'नयाँ Firestore Security Rules डिप्लोय भएपछि मात्र सार्वजनिक प्रमाणपत्र जाँच उपलब्ध हुनेछ।'
-                    : `प्रमाणपत्र नम्बर "${searchedId}" प्रणालीमा दर्ता भएको भेटिएन। कृपया नम्बर राम्ररी जाँच गरी पुनः प्रयास गर्नुहोस्।`}
+                    : `प्रमाणपत्र नम्बर "${searchedId}" प्रणालीमा दर्ता भएको भेटिएन। कृपया ठूला अक्षर (UPPERCASE, जस्तै: ASW-...) ठीकसँग मिलान गरी जाँच गर्नुहोस्। यदि तपाईँले यो प्रमाणपत्र हालै प्राप्त गर्नुभएको हो भने लगइन गरी प्रमाणपत्र पोर्टल खोलेमा स्वतः क्लाउड प्रमाणीकरणमा दर्ता हुनेछ।`}
               </p>
+              {result.reason === 'not_found' && (
+                <div>
+                  <button
+                    type="button"
+                    onClick={onOpenWorkshop}
+                    className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 text-xs font-semibold text-[#92400E] bg-white hover:bg-[#FEF3C7] border border-[#F59E0B]/40 rounded-xl cursor-pointer transition-colors"
+                  >
+                    <Award className="w-4 h-4 text-[#B45309]" aria-hidden="true" />
+                    <span>प्रमाणपत्र पोर्टलमा सिङ्क जाँच गर्नुहोस्</span>
+                  </button>
+                </div>
+              )}
             </div>
           )}
         </div>

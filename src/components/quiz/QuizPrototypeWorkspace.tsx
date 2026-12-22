@@ -18,6 +18,7 @@ import {
   Lock,
   RefreshCw,
   RotateCcw,
+  Share2,
   ShieldAlert,
   WifiOff,
   XCircle,
@@ -51,6 +52,8 @@ import {
 import { PersistedLearnerResumeRecord } from '../../lib/progress/progressEngine';
 import { localProgressRepository } from '../../lib/progress/progressRepository';
 import { resolveQuizReturnTarget } from '../../lib/progress/coursePlayerController';
+import { LessonShareModal } from '../course/LessonShareModal';
+import { buildQuizPassSharePayload } from '../../lib/lessonShareCard';
 
 export type QuizScreenMode = 'overview' | 'taking' | 'result' | 'review' | 'history';
 
@@ -176,6 +179,27 @@ export function QuizPrototypeWorkspace({
   const [completionBusy, setCompletionBusy] = useState(false);
   const [completionNotice, setCompletionNotice] = useState<string | null>(null);
   const [completionError, setCompletionError] = useState<string | null>(null);
+  const [quizShareModalOpen, setQuizShareModalOpen] = useState(false);
+
+  const quizSharePayload = useMemo(
+    () =>
+      buildQuizPassSharePayload({
+        levelId: level.id,
+        levelLabel: level.englishTitle.split('–')[0].trim(),
+        moduleIndex: validInitialModuleIndex,
+        moduleTitle:
+          validInitialModuleIndex !== undefined
+            ? level.modules[validInitialModuleIndex]?.title
+            : level.englishTitle,
+        topicTitle:
+          validInitialModuleIndex !== undefined
+            ? level.modules[validInitialModuleIndex]?.title
+            : `${level.englishTitle.split('–')[0].trim()} AI Quiz`,
+        lessonId: initialLessonId,
+        contextKind: 'module_quiz',
+      }),
+    [level.id, level.englishTitle, level.modules, validInitialModuleIndex, initialLessonId]
+  );
 
   const hydrateFromIndexedDb = useCallback(async () => {
     const seq = ++loadSeqRef.current;
@@ -1337,6 +1361,15 @@ export function QuizPrototypeWorkspace({
                       </span>
                     </button>
 
+                    <button
+                      type="button"
+                      onClick={() => setQuizShareModalOpen(true)}
+                      className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] text-sm font-semibold text-[#15803D] bg-white hover:bg-[#F0FDF4] border border-[#15803D]/35 rounded-xl whitespace-nowrap cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#15803D]"
+                    >
+                      <Share2 className="w-4 h-4 shrink-0" aria-hidden="true" />
+                      <span>सफलता सेयर गर्नुहोस् (Share)</span>
+                    </button>
+
                     {isFirestoreTestStepCompleted && (
                       <span className="text-xs font-semibold text-[#15803D]">
                         Firestore स्थिति: Test चरण पूरा भएको
@@ -1714,6 +1747,11 @@ export function QuizPrototypeWorkspace({
           </div>
         </div>
       )}
+      <LessonShareModal
+        isOpen={quizShareModalOpen}
+        payload={quizSharePayload}
+        onClose={() => setQuizShareModalOpen(false)}
+      />
     </section>
   );
 }

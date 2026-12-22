@@ -7,6 +7,7 @@ import {
   FastForward,
   HelpCircle,
   RotateCcw,
+  Share2,
 } from 'lucide-react';
 import type { PrototypeQuizQuestion } from '../../data/quizPrototypeData';
 import {
@@ -25,6 +26,7 @@ interface LearnBiteQuickCheckProps {
   onSkipAndProceed: () => void;
   onBackToReading: () => void;
   onProceedNext: () => void;
+  onSharePass?: () => void;
 }
 
 export function LearnBiteQuickCheck({
@@ -36,6 +38,7 @@ export function LearnBiteQuickCheck({
   onSkipAndProceed,
   onBackToReading,
   onProceedNext,
+  onSharePass,
 }: LearnBiteQuickCheckProps) {
   const [questionIndex, setQuestionIndex] = useState(0);
   const [selectedAnswers, setSelectedAnswers] = useState<Record<string, number>>({});
@@ -181,14 +184,26 @@ export function LearnBiteQuickCheck({
           </div>
 
           {passed ? (
-            <button
-              type="button"
-              onClick={onProceedNext}
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[44px] text-xs sm:text-sm font-semibold text-white bg-[#15803D] hover:bg-[#166534] rounded-xl cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
-            >
-              <span>{nextLabel}</span>
-              <ArrowRight className="w-4 h-4" aria-hidden="true" />
-            </button>
+            <div className="flex flex-wrap items-center gap-2.5">
+              {onSharePass && (
+                <button
+                  type="button"
+                  onClick={onSharePass}
+                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] text-xs sm:text-sm font-semibold text-[#15803D] bg-white hover:bg-[#F0FDF4] border border-[#15803D]/35 rounded-xl cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#15803D]"
+                >
+                  <Share2 className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>सेयर (Share)</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={onProceedNext}
+                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[44px] text-xs sm:text-sm font-semibold text-white bg-[#15803D] hover:bg-[#166534] rounded-xl cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
+              >
+                <span>{nextLabel}</span>
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              </button>
+            </div>
           ) : (
             <button
               type="button"

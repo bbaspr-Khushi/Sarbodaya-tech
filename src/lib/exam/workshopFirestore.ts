@@ -82,7 +82,7 @@ export function buildCertificateVerificationHash(certificateId: string): string 
 export function buildCertificateVerificationUrl(certificateId: string): string {
   const hash = buildCertificateVerificationHash(certificateId);
   if (typeof window === 'undefined') {
-    return `https://aisikau.sarbodayatech.com/${hash}`;
+    return `https://www.sarbodaya.com.np/${hash}`;
   }
   return `${window.location.origin}/${hash}`;
 }
@@ -131,7 +131,7 @@ function formatTimestampNepali(ts?: Timestamp): string {
   });
 }
 
-function makeValidDocId(prefix: string, seed: string): string {
+export function makeValidDocId(prefix: string, seed: string): string {
   const cleanSeed = seed.replace(/[^a-zA-Z0-9]/g, '').slice(0, 6).toUpperCase() || 'USER';
   const timePart = Date.now().toString(36).toUpperCase();
   const randPart = Math.random().toString(36).slice(2, 6).toUpperCase();
@@ -217,6 +217,118 @@ export async function loadLearnerExamRecords(uid: string): Promise<{
   }
 }
 
+export function findMatchingPassingAttemptForCertificate(
+  attempts: Pick<
+    MasterExamAttemptRecord,
+    'attemptId' | 'assessmentLevel' | 'passed' | 'learnerName'
+  >[],
+  certificate: Pick<WorkshopCertificateRecord, 'attemptId' | 'certificateLevel'>
+): Pick<
+  MasterExamAttemptRecord,
+  'attemptId' | 'assessmentLevel' | 'passed' | 'learnerName'
+> | null {
+  const exactMatch = attempts.find(
+    (a) =>
+      a.passed === true &&
+      a.assessmentLevel === certificate.certificateLevel &&
+      a.attemptId === certificate.attemptId
+  );
+  if (exactMatch) return exactMatch;
+
+  return (
+    attempts.find(
+      (a) => a.passed === true && a.assessmentLevel === certificate.certificateLevel
+    ) ?? null
+  );
+}
+
+/**
+ * Registers an existing local-only valid certificate into both private /certificates/{id}
+ * and public /certificateVerifications/{id} using the learner's verified passing Firestore attempt.
+ */
+export async function syncLocalCertificateToFirestore(params: {
+  uid: string;
+  localCert: WorkshopCertificateRecord;
+  remoteAttempts: MasterExamAttemptRecord[];
+  fallbackLearnerName?: string;
+}): Promise<WorkshopCertificateRecord | null> {
+  const { uid, localCert, remoteAttempts, fallbackLearnerName } = params;
+  if (
+    !BLUEPRINT_LIMITS.VALID_ID_PATTERN.test(uid) ||
+    !BLUEPRINT_LIMITS.VALID_ID_PATTERN.test(localCert.certificateId) ||
+    localCert.userId !== uid ||
+    localCert.status !== 'valid'
+  ) {
+    return null;
+  }
+
+  const matchingAttempt = findMatchingPassingAttemptForCertificate(remoteAttempts, localCert);
+  if (!matchingAttempt || !BLUEPRINT_LIMITS.VALID_ID_PATTERN.test(matchingAttempt.attemptId)) {
+    return null;
+  }
+
+  const rawName = (
+    localCert.learnerName ||
+    matchingAttempt.learnerName ||
+    fallbackLearnerName ||
+    ''
+  )
+    .trim()
+    .slice(0, BLUEPRINT_LIMITS.DISPLAY_NAME_MAX);
+  if (rawName.length < 2) {
+    return null;
+  }
+
+  const phoneCheck = normalizeAndValidateNepalPhone(localCert.phoneNumber);
+  if (!phoneCheck.valid) {
+    return null;
+  }
+
+  const certId = localCert.certificateId;
+  const certPath = `certificates/${certId}`;
+  const sharedIssuedAt = serverTimestamp();
+
+  const privateCertPayload = {
+    certificateId: certId,
+    userId: uid,
+    attemptId: matchingAttempt.attemptId,
+    learnerName: rawName,
+    phoneNumber: phoneCheck.normalized,
+    certificateLevel: localCert.certificateLevel,
+    status: 'valid' as const,
+    issuedAt: sharedIssuedAt,
+  };
+
+  const publicVerificationPayload = {
+    certificateId: certId,
+    learnerName: rawName,
+    certificateLevel: localCert.certificateLevel,
+    status: 'valid' as const,
+    issuedAt: sharedIssuedAt,
+  };
+
+  try {
+    const batch = writeBatch(db);
+    batch.set(doc(db, 'certificates', certId), privateCertPayload);
+    batch.set(doc(db, 'certificateVerifications', certId), publicVerificationPayload);
+    await batch.commit();
+  } catch (error) {
+    logStructuredFirestoreError(error, OperationType.CREATE, certPath);
+    throw error;
+  }
+
+  return {
+    certificateId: certId,
+    userId: uid,
+    attemptId: matchingAttempt.attemptId,
+    learnerName: rawName,
+    phoneNumber: phoneCheck.normalized,
+    certificateLevel: localCert.certificateLevel,
+    status: 'valid',
+    issuedAt: Timestamp.now(),
+  };
+}
+
 export async function saveMasterExamAttemptAndCertificate(params: {
   uid: string;
   learnerName: string;
@@ -224,12 +336,21 @@ export async function saveMasterExamAttemptAndCertificate(params: {
   assessmentLevel: LevelId;
   grade: MasterExamGradeResult;
   existingValidCertificate?: WorkshopCertificateRecord | null;
+  preferredCertificateId?: string;
 }): Promise<{
   attempt: MasterExamAttemptRecord;
   certificate: WorkshopCertificateRecord | null;
   issuedNewCertificate: boolean;
 }> {
-  const { uid, learnerName, phoneNumber, assessmentLevel, grade, existingValidCertificate } = params;
+  const {
+    uid,
+    learnerName,
+    phoneNumber,
+    assessmentLevel,
+    grade,
+    existingValidCertificate,
+    preferredCertificateId,
+  } = params;
   const trimmedName = learnerName.trim().slice(0, BLUEPRINT_LIMITS.DISPLAY_NAME_MAX);
   if (trimmedName.length < 2) {
     throw new Error('कृपया कम्तीमा २ अक्षरको मान्य पूरा नाम प्रविष्ट गर्नुहोस्।');
@@ -296,13 +417,25 @@ export async function saveMasterExamAttemptAndCertificate(params: {
     return { attempt: savedAttempt, certificate: null, issuedNewCertificate: false };
   }
 
-  // Keep one valid certificate per participant per level (avoid unnecessary duplicates on retake).
-  let existingForLevel: WorkshopCertificateRecord | null =
+  // Only reuse an existing certificate if it genuinely has a public verification record in Firestore.
+  let existingForLevel: WorkshopCertificateRecord | null = null;
+  if (
     existingValidCertificate &&
     existingValidCertificate.status === 'valid' &&
-    normalizeLevelId(existingValidCertificate.certificateLevel) === assessmentLevel
-      ? existingValidCertificate
-      : null;
+    normalizeLevelId(existingValidCertificate.certificateLevel) === assessmentLevel &&
+    BLUEPRINT_LIMITS.VALID_ID_PATTERN.test(existingValidCertificate.certificateId)
+  ) {
+    try {
+      const verifySnap = await getDoc(
+        doc(db, 'certificateVerifications', existingValidCertificate.certificateId)
+      );
+      if (verifySnap.exists()) {
+        existingForLevel = existingValidCertificate;
+      }
+    } catch {
+      // Fall through to authoritative /certificates query below
+    }
+  }
 
   if (!existingForLevel) {
     try {
@@ -316,9 +449,17 @@ export async function saveMasterExamAttemptAndCertificate(params: {
           certificateLevel: normalizeLevelId(raw.certificateLevel),
         };
       });
-      existingForLevel = findValidCertificateForLevel(loadedCerts, assessmentLevel);
+      const candidate = findValidCertificateForLevel(loadedCerts, assessmentLevel);
+      if (candidate && BLUEPRINT_LIMITS.VALID_ID_PATTERN.test(candidate.certificateId)) {
+        const verifySnap = await getDoc(
+          doc(db, 'certificateVerifications', candidate.certificateId)
+        );
+        if (verifySnap.exists()) {
+          existingForLevel = candidate;
+        }
+      }
     } catch {
-      // Proceed if pre-check query is temporarily unavailable; existingValidCertificate still protects state
+      // Proceed to atomic batch issuance below when pre-check cannot confirm cloud record
     }
   }
 
@@ -336,7 +477,11 @@ export async function saveMasterExamAttemptAndCertificate(params: {
       : assessmentLevel === 'intermediate'
         ? 'ASI'
         : 'ASW';
-  const certificateId = makeValidDocId(levelPrefix, uid);
+  const cleanedPreferredId = preferredCertificateId?.trim();
+  const certificateId =
+    cleanedPreferredId && BLUEPRINT_LIMITS.VALID_ID_PATTERN.test(cleanedPreferredId)
+      ? cleanedPreferredId.slice(0, 64)
+      : makeValidDocId(levelPrefix, uid);
   const certPath = `certificates/${certificateId}`;
   const sharedIssuedAt = serverTimestamp();
 

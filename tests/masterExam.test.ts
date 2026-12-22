@@ -721,5 +721,114 @@ describe('Carry-Over Passed Level Scores & Submit Validation', () => {
   });
 });
 
+describe('Certificate Verification Sync & Reconciliation Regression Guards', () => {
+  it('identifies un-synced local certificates (like ASW-RTBFIA-MXYS76LE) and prunes stale drafts once cloud cert exists', async () => {
+    const { reconcileLocalCertificatesWithRemote } = await import(
+      '../src/lib/exam/localCertificateStore'
+    );
+
+    const localUnsyncedAdv = {
+      certificateId: 'ASW-RTBFIA-MXYS76LE',
+      userId: 'rtbfia123456',
+      attemptId: 'ATT-RTBFIA-MXYS76LE',
+      learnerName: 'Test Learner',
+      phoneNumber: '+9779841234567',
+      certificateLevel: 'advanced' as const,
+      status: 'valid' as const,
+    };
+
+    // Case 1: Remote has no advanced certificate -> local certificate must be flagged as unsynced for backfill
+    const resPending = reconcileLocalCertificatesWithRemote([], 'rtbfia123456', [localUnsyncedAdv]);
+    assert.equal(resPending.unsyncedLocalCertificates.length, 1);
+    assert.equal(resPending.unsyncedLocalCertificates[0].certificateId, 'ASW-RTBFIA-MXYS76LE');
+    assert.equal(resPending.staleLocalIdsRemoved.length, 0);
+    assert.equal(resPending.merged.length, 1);
+
+    // Case 2: Remote already holds the same ID -> nothing unsynced, nothing stale
+    const resSynced = reconcileLocalCertificatesWithRemote([localUnsyncedAdv], 'rtbfia123456', [
+      localUnsyncedAdv,
+    ]);
+    assert.equal(resSynced.unsyncedLocalCertificates.length, 0);
+    assert.equal(resSynced.staleLocalIdsRemoved.length, 0);
+    assert.equal(resSynced.merged.length, 1);
+
+    // Case 3: Remote holds a different canonical valid certificate for the same level -> stale local draft pruned
+    const remoteCanonicalAdv = {
+      ...localUnsyncedAdv,
+      certificateId: 'ASW-RTBFIA-MXYS9999-AB12',
+    };
+    const resStale = reconcileLocalCertificatesWithRemote([remoteCanonicalAdv], 'rtbfia123456', [
+      localUnsyncedAdv,
+    ]);
+    assert.equal(resStale.unsyncedLocalCertificates.length, 0);
+    assert.deepEqual(resStale.staleLocalIdsRemoved, ['ASW-RTBFIA-MXYS76LE']);
+    assert.equal(resStale.merged.length, 1);
+    assert.equal(resStale.merged[0].certificateId, 'ASW-RTBFIA-MXYS9999-AB12');
+  });
+
+  it('matches local-only certificates to verified passing remote attempts for cloud backfill', async () => {
+    const { findMatchingPassingAttemptForCertificate } = await import(
+      '../src/lib/exam/workshopFirestore'
+    );
+
+    const attempts = [
+      {
+        attemptId: 'ATT-ADV-FAIL',
+        assessmentLevel: 'advanced' as const,
+        passed: false,
+        learnerName: 'Test Learner',
+      },
+      {
+        attemptId: 'ATT-BASIC-PASS',
+        assessmentLevel: 'basic' as const,
+        passed: true,
+        learnerName: 'Test Learner',
+      },
+      {
+        attemptId: 'ATT-ADV-PASS-CLOUD',
+        assessmentLevel: 'advanced' as const,
+        passed: true,
+        learnerName: 'Test Learner',
+      },
+    ];
+
+    const matched = findMatchingPassingAttemptForCertificate(attempts, {
+      attemptId: 'ATT-RTBFIA-MXYS76LE',
+      certificateLevel: 'advanced',
+    });
+    assert.equal(matched?.attemptId, 'ATT-ADV-PASS-CLOUD');
+
+    const noMatch = findMatchingPassingAttemptForCertificate(
+      attempts.filter((a) => !a.passed || a.assessmentLevel !== 'advanced'),
+      {
+        attemptId: 'ATT-RTBFIA-MXYS76LE',
+        certificateLevel: 'advanced',
+      }
+    );
+    assert.equal(noMatch, null);
+  });
+
+  it('never passes optimistic localCert as existingValidCertificate and keeps exact-case verification lookup', () => {
+    const workshopSource = fs.readFileSync(
+      path.resolve(process.cwd(), 'src/components/WorkshopMVP.tsx'),
+      'utf8'
+    );
+    assert.equal(workshopSource.includes('existingCertForLevel || localCert'), false);
+    assert.ok(workshopSource.includes('existingValidCertificate: existingCloudCertForLevel'));
+    assert.ok(workshopSource.includes('syncLocalCertificateToFirestore'));
+    assert.ok(workshopSource.includes('reconcileLocalCertificatesWithRemote'));
+
+    const firestoreSource = fs.readFileSync(
+      path.resolve(process.cwd(), 'src/lib/exam/workshopFirestore.ts'),
+      'utf8'
+    );
+    assert.ok(firestoreSource.includes("doc(db, 'certificateVerifications', existingValidCertificate.certificateId)"));
+    assert.ok(firestoreSource.includes('const certificateId = rawCertificateId.trim();'));
+    assert.equal(firestoreSource.includes('rawCertificateId.trim().toUpperCase()'), false);
+    assert.ok(buildCertificateVerificationUrl('ASW-RTBFIA-MXYS76LE').startsWith('https://www.sarbodaya.com.np/'));
+  });
+});
+
+
 
 

@@ -50,26 +50,20 @@ export function getLocalCertificates(uid: string): WorkshopCertificateRecord[] {
   }
 }
 
-/**
- * Persists a new or updated certificate record into the user's local storage.
- * Ensures one valid certificate per level is prioritized while keeping records intact.
- */
-export function saveLocalCertificate(
+export function saveLocalCertificatesList(
   uid: string,
-  certificate: WorkshopCertificateRecord
-): WorkshopCertificateRecord[] {
-  if (typeof window === 'undefined' || !uid) return [certificate];
+  certificates: WorkshopCertificateRecord[]
+): void {
+  if (typeof window === 'undefined' || !uid) return;
   try {
-    const existing = getLocalCertificates(uid);
-    // Remove duplicate entry with same certificateId if present
-    const filtered = existing.filter((c) => c.certificateId !== certificate.certificateId);
-    const updated = [certificate, ...filtered];
-
-    const serialized: SerializedCertificateRecord[] = updated.map((c) => {
+    const serialized: SerializedCertificateRecord[] = certificates.map((c) => {
       let millis = Date.now();
       if (c.issuedAt && typeof c.issuedAt.toMillis === 'function') {
         millis = c.issuedAt.toMillis();
-      } else if (c.issuedAt && typeof (c.issuedAt as unknown as { seconds: number }).seconds === 'number') {
+      } else if (
+        c.issuedAt &&
+        typeof (c.issuedAt as unknown as { seconds: number }).seconds === 'number'
+      ) {
         millis = (c.issuedAt as unknown as { seconds: number }).seconds * 1000;
       }
       return {
@@ -83,12 +77,99 @@ export function saveLocalCertificate(
         issuedAtMillis: millis,
       };
     });
-
     window.localStorage.setItem(`${STORAGE_KEY_PREFIX}${uid}`, JSON.stringify(serialized));
-    return updated;
   } catch {
-    return [certificate];
+    // Ignore storage quota or serialization errors in restricted contexts
   }
+}
+
+/**
+ * Persists a new or updated certificate record into the user's local storage.
+ * Ensures one valid certificate per level is prioritized while keeping records intact.
+ */
+export function saveLocalCertificate(
+  uid: string,
+  certificate: WorkshopCertificateRecord
+): WorkshopCertificateRecord[] {
+  if (typeof window === 'undefined' || !uid) return [certificate];
+  const existing = getLocalCertificates(uid);
+  const filtered = existing.filter((c) => c.certificateId !== certificate.certificateId);
+  const updated = [certificate, ...filtered];
+  saveLocalCertificatesList(uid, updated);
+  return updated;
+}
+
+export interface CertificateReconciliationResult {
+  merged: WorkshopCertificateRecord[];
+  unsyncedLocalCertificates: WorkshopCertificateRecord[];
+  staleLocalIdsRemoved: string[];
+}
+
+/**
+ * Reconciles cached local certificates against authoritative Firestore records:
+ * - Keeps remote certificates as the source of truth
+ * - Prunes stale local drafts whose level already has a valid remote certificate with a different ID
+ * - Identifies local-only valid certificates awaiting Firestore registration
+ */
+export function reconcileLocalCertificatesWithRemote(
+  remoteCertificates: WorkshopCertificateRecord[],
+  uid: string,
+  localOverride?: WorkshopCertificateRecord[]
+): CertificateReconciliationResult {
+  const localCertificates = localOverride ?? getLocalCertificates(uid);
+  if (localCertificates.length === 0) {
+    return {
+      merged: [...remoteCertificates].sort(
+        (a, b) => (b.issuedAt?.toMillis?.() ?? 0) - (a.issuedAt?.toMillis?.() ?? 0)
+      ),
+      unsyncedLocalCertificates: [],
+      staleLocalIdsRemoved: [],
+    };
+  }
+
+  const remoteById = new Set(remoteCertificates.map((c) => c.certificateId));
+  const remoteValidLevels = new Set(
+    remoteCertificates.filter((c) => c.status === 'valid').map((c) => c.certificateLevel)
+  );
+
+  const merged = [...remoteCertificates];
+  const unsyncedLocalCertificates: WorkshopCertificateRecord[] = [];
+  const staleLocalIdsRemoved: string[] = [];
+  const retainedLocal: WorkshopCertificateRecord[] = [...remoteCertificates];
+  const retainedIds = new Set(remoteCertificates.map((c) => c.certificateId));
+
+  for (const localCert of localCertificates) {
+    if (remoteById.has(localCert.certificateId)) {
+      continue;
+    }
+
+    // If Firestore already holds a valid cloud certificate for this same level, the un-synced draft is stale.
+    if (localCert.status === 'valid' && remoteValidLevels.has(localCert.certificateLevel)) {
+      staleLocalIdsRemoved.push(localCert.certificateId);
+      continue;
+    }
+
+    if (!retainedIds.has(localCert.certificateId)) {
+      retainedIds.add(localCert.certificateId);
+      merged.push(localCert);
+      retainedLocal.push(localCert);
+      if (localCert.status === 'valid') {
+        unsyncedLocalCertificates.push(localCert);
+      }
+    }
+  }
+
+  if (!localOverride && (staleLocalIdsRemoved.length > 0 || remoteCertificates.length > 0)) {
+    saveLocalCertificatesList(uid, retainedLocal);
+  }
+
+  merged.sort((a, b) => (b.issuedAt?.toMillis?.() ?? 0) - (a.issuedAt?.toMillis?.() ?? 0));
+
+  return {
+    merged,
+    unsyncedLocalCertificates,
+    staleLocalIdsRemoved,
+  };
 }
 
 /**
@@ -100,20 +181,6 @@ export function mergeCertificatesWithLocal(
   remoteCertificates: WorkshopCertificateRecord[],
   uid: string
 ): WorkshopCertificateRecord[] {
-  const localCertificates = getLocalCertificates(uid);
-  if (localCertificates.length === 0) return remoteCertificates;
-
-  const seenIds = new Set(remoteCertificates.map((c) => c.certificateId));
-  const merged = [...remoteCertificates];
-
-  for (const localCert of localCertificates) {
-    if (!seenIds.has(localCert.certificateId)) {
-      seenIds.add(localCert.certificateId);
-      merged.push(localCert);
-    }
-  }
-
-  return merged.sort(
-    (a, b) => (b.issuedAt?.toMillis?.() ?? 0) - (a.issuedAt?.toMillis?.() ?? 0)
-  );
+  return reconcileLocalCertificatesWithRemote(remoteCertificates, uid).merged;
 }
+
