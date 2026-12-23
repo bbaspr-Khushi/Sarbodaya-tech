@@ -1,4 +1,5 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Timestamp } from 'firebase/firestore';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -22,6 +23,7 @@ import {
   RotateCcw,
   Search,
   Share2,
+  Calendar,
   ShieldCheck,
   Sparkles,
   Square,
@@ -31,6 +33,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
+import { useCertificateTemplateConfig } from '../lib/exam/certificateConfig';
 import { COURSE_LEVELS, LevelId } from '../data/platformContent';
 import { MasterExamQuestion } from '../data/masterExamData';
 import { getCurriculumLevelMap } from '../lib/progress/curriculumMap';
@@ -68,8 +71,11 @@ import {
   updateConfirmedDisplayName,
   WorkshopCertificateRecord,
 } from '../lib/exam/workshopFirestore';
-import { Timestamp } from 'firebase/firestore';
-import { exportCertificateAsPng, safePrintCertificate } from '../lib/exam/certificateExporter';
+import {
+  exportCertificateAsPng,
+  exportCertificateAsPdf,
+  safePrintCertificate,
+} from '../lib/exam/certificateExporter';
 import {
   getLocalCertificates,
   reconcileLocalCertificatesWithRemote,
@@ -164,6 +170,7 @@ export function WorkshopMVP({
 }: WorkshopMVPProps) {
   const { user, profile, enrollments, signInWithGoogle, signOutUser, authBusy } = useAuth();
   const isVerifiedUser = Boolean(user && user.emailVerified);
+  const certTemplate = useCertificateTemplateConfig();
 
   // Assessment level selection (Basic = 10, Intermediate = 20, Advanced/Master = 30)
   const [selectedLevel, setSelectedLevel] = useState<LevelId>(initialLevel);
@@ -908,6 +915,24 @@ export function WorkshopMVP({
       const ok = await exportCertificateAsPng(cert);
       if (ok) {
         setDownloadNotice('प्रमाणपत्र PNG फाइल सफलतापूर्वक डाउनलोड भयो!');
+      } else {
+        setDownloadNotice('डाउनलोड गर्न समस्या भयो, कृपया पुन: प्रयास गर्नुहोस्।');
+      }
+    } catch {
+      setDownloadNotice('डाउनलोड गर्न समस्या भयो, कृपया पुन: प्रयास गर्नुहोस्।');
+    } finally {
+      setIsDownloadingCert(false);
+      setTimeout(() => setDownloadNotice(null), 4000);
+    }
+  };
+
+  const handleDownloadCertificatePdf = async (cert: WorkshopCertificateRecord) => {
+    setIsDownloadingCert(true);
+    setDownloadNotice(null);
+    try {
+      const ok = await exportCertificateAsPdf(cert);
+      if (ok) {
+        setDownloadNotice('प्रमाणपत्र PDF फाइल सफलतापूर्वक डाउनलोड भयो!');
       } else {
         setDownloadNotice('डाउनलोड गर्न समस्या भयो, कृपया पुन: प्रयास गर्नुहोस्।');
       }
@@ -2816,84 +2841,204 @@ export function WorkshopMVP({
                             {/* Printable Mark-Free & Phone-Free Certificate Card */}
                             <div
                               id="printable-certificate"
-                              className="relative overflow-hidden rounded-3xl bg-white border-[3px] border-[#1E3A8A] shadow-xl p-4 sm:p-12 text-center"
+                              className="relative overflow-hidden rounded-3xl bg-white border-[3px] border-[#1E3A8A] shadow-2xl p-3 sm:p-10 text-center"
                             >
-                              {/* Subtle Royal Blue & Gold Corner Accents */}
+                              {/* Royal Blue & Gold Corner Fold Accents matching sample */}
                               <div
                                 aria-hidden="true"
-                                className="pointer-events-none absolute -top-16 -left-16 h-44 w-44 rotate-45 bg-gradient-to-br from-[#2563EB] to-[#0EA5E9] opacity-90"
+                                className="pointer-events-none absolute -top-14 -left-14 h-40 w-40 rotate-45 bg-gradient-to-br from-[#1E3A8A] via-[#2563EB] to-[#0EA5E9] opacity-90"
                               />
                               <div
                                 aria-hidden="true"
-                                className="pointer-events-none absolute -top-14 -right-14 h-40 w-40 rotate-45 bg-gradient-to-bl from-[#F59E0B] to-[#FBBF24] opacity-85"
+                                className="pointer-events-none absolute -top-12 -right-12 h-36 w-36 rotate-45 bg-gradient-to-bl from-[#D97706] to-[#F59E0B] opacity-85"
                               />
                               <div
                                 aria-hidden="true"
-                                className="pointer-events-none absolute -bottom-16 -right-16 h-44 w-44 rotate-45 bg-gradient-to-tl from-[#1E3A8A] to-[#2563EB] opacity-90"
+                                className="pointer-events-none absolute -bottom-14 -right-14 h-40 w-40 rotate-45 bg-gradient-to-tl from-[#1E3A8A] to-[#2563EB] opacity-90"
                               />
                               <div
                                 aria-hidden="true"
-                                className="pointer-events-none absolute -bottom-14 -left-14 h-40 w-40 rotate-45 bg-gradient-to-tr from-[#0EA5E9] to-[#2563EB] opacity-25"
+                                className="pointer-events-none absolute -bottom-12 -left-12 h-36 w-36 rotate-45 bg-gradient-to-tr from-[#D97706] to-[#F59E0B] opacity-80"
                               />
 
-                              <div className="relative z-10 rounded-2xl border border-[#CBD5E1] bg-white/95 p-4 sm:p-10 space-y-6">
-                                {/* Flat Typographic Ai Brand Crest & Header */}
-                                <div className="space-y-2.5">
-                                  <div className="flex items-center justify-center gap-2 pb-1">
-                                    <AiBrandMark surface="light" className="h-10 sm:h-12 w-auto" />
-                                  </div>
-                                  <p className="font-display text-xs uppercase tracking-[0.18em] font-bold text-[#0D1B3E]">
-                                    Sarbodaya Tech – Ai Sikau Platform
-                                  </p>
-                                  <h3 className="font-display text-2xl sm:text-4xl font-extrabold text-[#172033]">
-                                    {certMeta.certificateHeadingNepali}
-                                  </h3>
-                                  <p className="text-xs sm:text-sm font-medium text-[#64748B]">
-                                    {certMeta.certificateSubheadingEnglish}
-                                  </p>
-                                </div>
+                              {/* Circuit Board Trace Watermarks along sides */}
+                              <div
+                                aria-hidden="true"
+                                className="pointer-events-none absolute top-28 left-3 w-16 h-80 opacity-20 bg-contain bg-no-repeat"
+                                style={{ backgroundImage: `url(${certTemplate.circuitWatermarkUrl || '/assets/certificate/circuit_trace_watermark.svg'})` }}
+                              />
+                              <div
+                                aria-hidden="true"
+                                className="pointer-events-none absolute top-28 right-3 w-16 h-80 opacity-20 bg-contain bg-no-repeat scale-x-[-1]"
+                                style={{ backgroundImage: `url(${certTemplate.circuitWatermarkUrl || '/assets/certificate/circuit_trace_watermark.svg'})` }}
+                              />
 
-                                <div className="py-4 space-y-3">
-                                  <p className="text-sm text-[#64748B]">यो प्रमाणित गरिन्छ कि</p>
-                                  <p className="font-display text-2xl sm:text-4xl font-bold text-[#1E3A8A] border-b-2 border-[#2563EB]/40 inline-block px-4 sm:px-8 pb-2 break-words max-w-full">
-                                    {displayedCertificate.learnerName}
-                                  </p>
-                                  <p className="text-xs sm:text-sm text-[#334155] max-w-xl mx-auto leading-relaxed pt-2">
-                                    {certMeta.completionDescriptionNepali}
-                                  </p>
-                                </div>
+                              {/* Himalayan Mountain Panorama Backdrop (Only Mountains, clean vector) */}
+                              <div
+                                aria-hidden="true"
+                                className="pointer-events-none absolute bottom-16 left-0 right-0 h-44 opacity-25 bg-cover bg-bottom bg-no-repeat"
+                                style={{ backgroundImage: `url(${certTemplate.mountainBackdropUrl || '/assets/certificate/himalayan_mountains_clean.svg'})` }}
+                              />
 
-                                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 pt-6 border-t border-[#E5EAF2] text-xs text-[#475569]">
-                                  <div className="text-center sm:text-left space-y-1 min-w-0">
-                                    <p className="font-bold text-[#172033] font-mono tabular-nums break-all">
-                                      प्रमाणपत्र नं: {displayedCertificate.certificateId}
-                                    </p>
-                                    <p>तह: {certMeta.nepaliLabel}</p>
-                                    <p className="tabular-nums">
-                                      जारी मिति: {formatTimestampNepali(displayedCertificate.issuedAt)}
-                                    </p>
-                                    <p className="text-xs text-[#64748B] break-all">
-                                      प्रमाणीकरण लिङ्क:{' '}
-                                      {buildCertificateVerificationUrl(displayedCertificate.certificateId)}
-                                    </p>
-                                  </div>
-
-                                  <div className="flex flex-col sm:flex-row items-center gap-4 shrink-0">
-                                    <CertificateQrCode
-                                      value={buildCertificateVerificationUrl(
-                                        displayedCertificate.certificateId
-                                      )}
-                                      size={96}
+                              <div className="relative z-10 rounded-2xl border border-[#CBD5E1] bg-white/95 p-3 sm:p-8 space-y-6">
+                                {/* 3-Zone Header matching reference (with vertical gold dividers) */}
+                                <div className="flex flex-col sm:flex-row items-center justify-between gap-4 sm:gap-2">
+                                  {/* Left: Nepal Government Emblem (Enlarged) */}
+                                  <div className="flex items-center justify-center sm:justify-start w-full sm:w-44 shrink-0">
+                                    <img
+                                      src={certTemplate.organizerLogoUrl}
+                                      alt="Government of Nepal Emblem"
+                                      className="h-20 sm:h-24 w-auto object-contain mx-auto sm:mx-0"
                                     />
-                                    <div className="text-center sm:text-right">
-                                      <div className="font-display font-bold text-base text-[#172033] inline-flex items-center justify-center sm:justify-end gap-1.5">
-                                        <span>Sarbodaya Tech –</span>
-                                        <AiBrandMark surface="light" className="h-5 w-auto" />
-                                        <span className="sr-only">Ai </span>
-                                        <span>Sikau</span>
-                                      </div>
-                                      <p>प्रशिक्षक तथा प्रमाणपत्र संयोजक</p>
+                                  </div>
+
+                                  {/* Left Gold Vertical Divider */}
+                                  <div className="hidden sm:block w-[1.5px] h-16 bg-[#D97706]/70 shrink-0" />
+
+                                  {/* Center: Municipal Organizer Header */}
+                                  <div className="space-y-1 text-center flex-1 px-2">
+                                    <h3 className="font-display text-2xl sm:text-3xl font-black text-[#1E3A8A] tracking-tight">
+                                      {certTemplate.organizerOffice}
+                                    </h3>
+                                    <p className="font-display text-base sm:text-lg font-bold text-[#172033]">
+                                      {certTemplate.organizerWard}
+                                    </p>
+                                  </div>
+
+                                  {/* Right Gold Vertical Divider */}
+                                  <div className="hidden sm:block w-[1.5px] h-16 bg-[#D97706]/70 shrink-0" />
+
+                                  {/* Right: Sarbodaya Tech / Partner Logo (Enlarged) */}
+                                  <div className="flex items-center justify-center sm:justify-end w-full sm:w-56 shrink-0">
+                                    <img
+                                      src={certTemplate.partnerLogoUrl}
+                                      alt="Sarbodaya Tech Logo"
+                                      className="h-16 sm:h-20 w-auto max-w-[240px] object-contain mx-auto sm:mr-0"
+                                    />
+                                  </div>
+                                </div>
+
+                                {/* Dark Blue Partner Ribbon Banner (Matching Reference) */}
+                                <div className="flex items-center justify-center pt-1">
+                                  <div className="relative px-6 sm:px-10 py-1.5 rounded-sm bg-[#1E3A8A] border border-[#D97706] shadow-xs text-white text-xs sm:text-sm font-bold tracking-wide">
+                                    <span className="relative z-10">{certTemplate.technicalPartnerText}</span>
+                                  </div>
+                                </div>
+
+                                {/* Certificate Titles */}
+                                <div className="pt-2 space-y-1 text-center">
+                                  <h4 className="font-display text-xl sm:text-3xl font-black text-[#1E3A8A]">
+                                    {certMeta.certificateHeadingNepali}
+                                  </h4>
+                                  <div className="flex items-center justify-center gap-3">
+                                    <div className="hidden sm:block h-px w-20 bg-[#D97706]/60" />
+                                    <p className="text-xs sm:text-base font-medium italic text-[#475569]">
+                                      {certMeta.certificateSubheadingEnglish}
+                                    </p>
+                                    <div className="hidden sm:block h-px w-20 bg-[#D97706]/60" />
+                                  </div>
+                                </div>
+
+                                {/* Certified Learner Name & Star Accent */}
+                                <div className="py-2.5 space-y-3 text-center">
+                                  <p className="text-xs sm:text-sm font-medium text-[#64748B]">यो प्रमाणित गरिन्छ कि</p>
+                                  <div>
+                                    <span className="font-display text-2xl sm:text-4xl font-black text-[#1D4ED8] tracking-tight break-words">
+                                      {displayedCertificate.learnerName}
+                                    </span>
+                                  </div>
+                                  {/* Centered Gold Star Ornament flanked by gold hairline rules */}
+                                  <div className="flex items-center justify-center gap-3 py-0.5">
+                                    <div className="h-[1.5px] w-24 sm:w-40 bg-[#D97706]/70" />
+                                    <span className="text-[#D97706] text-sm">★</span>
+                                    <div className="h-[1.5px] w-24 sm:w-40 bg-[#D97706]/70" />
+                                  </div>
+                                  <p className="text-xs sm:text-base text-[#334155] max-w-2xl mx-auto leading-relaxed pt-1">
+                                    {certTemplate.organizerOffice}, {certTemplate.organizerWard} द्वारा आयोजित AI साक्षरता तथा व्यावहारिक प्रयोगसम्बन्धी कार्यक्रममा {certTemplate.rightSignatoryOffice} को प्राविधिक तथा शैक्षिक सहयोगमा सफलतापूर्वक सम्पन्न गर्नुभएको छ ।
+                                  </p>
+                                </div>
+
+                                {/* 3-Column Footer: Ward Chairperson | Municipal Seal & QR | Coordinator */}
+                                <div className="grid grid-cols-1 sm:grid-cols-3 items-end gap-6 pt-5 border-t border-[#E5EAF2]">
+                                  {/* Left Column: Ward Chairperson Signature (Enlarged) */}
+                                  <div className="space-y-1.5 text-center">
+                                    <div className="h-16 sm:h-20 flex items-center justify-center">
+                                      <img
+                                        src={certTemplate.leftSignatureUrl}
+                                        alt={certTemplate.leftSignatoryTitle}
+                                        className="max-h-full w-auto object-contain mx-auto"
+                                      />
                                     </div>
+                                    <div className="w-44 mx-auto border-t border-[#CBD5E1]" />
+                                    <p className="font-bold text-sm sm:text-base text-[#172033]">
+                                      {certTemplate.leftSignatoryTitle}
+                                    </p>
+                                    <p className="text-xs sm:text-sm font-medium text-[#475569]">
+                                      {certTemplate.leftSignatoryOffice}
+                                    </p>
+                                  </div>
+
+                                  {/* Center Column: Enlarged Municipal Seal (130px) & QR Code */}
+                                  <div className="space-y-2 text-center flex flex-col items-center justify-center">
+                                    <div className="flex items-center justify-center gap-4">
+                                      <div className="h-20 sm:h-24 w-20 sm:w-24 shrink-0 flex items-center justify-center">
+                                        <img
+                                          src={certTemplate.officialSealUrl}
+                                          alt="Municipal Official Seal"
+                                          className="max-h-full max-w-full object-contain"
+                                        />
+                                      </div>
+                                      <div className="p-1 rounded-lg bg-white border border-[#CBD5E1] shadow-2xs">
+                                        <CertificateQrCode
+                                          value={buildCertificateVerificationUrl(displayedCertificate.certificateId)}
+                                          size={80}
+                                        />
+                                      </div>
+                                    </div>
+                                    <div className="space-y-1 text-center">
+                                      <p className="font-mono text-xs sm:text-sm font-bold text-[#1E3A8A] tabular-nums">
+                                        Certificate ID: {displayedCertificate.certificateId}
+                                      </p>
+                                      <p className="text-xs font-medium text-[#475569] break-all">
+                                        Verify at: www.sarbodaya.com.np/#verify/{displayedCertificate.certificateId}
+                                      </p>
+                                    </div>
+                                  </div>
+
+                                  {/* Right Column: Project Coordinator Signature (Enlarged) */}
+                                  <div className="space-y-1.5 text-center">
+                                    <div className="h-16 sm:h-20 flex items-center justify-center">
+                                      <img
+                                        src={certTemplate.rightSignatureUrl}
+                                        alt={certTemplate.rightSignatoryTitle}
+                                        className="max-h-full w-auto object-contain mx-auto"
+                                      />
+                                    </div>
+                                    <div className="w-44 mx-auto border-t border-[#CBD5E1]" />
+                                    <p className="font-bold text-sm sm:text-base text-[#172033]">
+                                      {certTemplate.rightSignatoryTitle}
+                                    </p>
+                                    <p className="text-xs sm:text-sm font-medium text-[#475569]">
+                                      {certTemplate.rightSignatoryOffice}
+                                    </p>
+                                  </div>
+                                </div>
+
+                                {/* Bottom Metadata Bar */}
+                                <div className="flex items-center justify-between pt-3 border-t border-[#E5EAF2]/80 text-xs sm:text-sm text-[#475569]">
+                                  <div className="flex items-center gap-1.5 font-bold">
+                                    <Calendar className="w-4 h-4 text-[#2563EB]" aria-hidden="true" />
+                                    <span>जारी मिति (Issue Date): {formatTimestampNepali(displayedCertificate.issuedAt)}</span>
+                                  </div>
+                                  <div className="font-bold">
+                                    <span>तह: {certMeta.nepaliLabel}</span>
+                                  </div>
+                                </div>
+
+                                {/* Base Curved Ribbon: Smart Learning... Brighter Future... */}
+                                <div className="pt-2 flex justify-center">
+                                  <div className="px-8 py-1.5 rounded-full bg-[#1E3A8A] border border-[#D97706] text-white text-xs sm:text-sm font-serif italic tracking-wide">
+                                    — Smart Learning... Brighter Future... —
                                   </div>
                                 </div>
                               </div>

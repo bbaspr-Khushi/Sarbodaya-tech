@@ -1873,43 +1873,9 @@ export function CoursePlayer({
                     >
                       {step.nepaliLabel}
                     </p>
-                    <p
-                      className={`text-xs mt-0.5 tabular-nums ${
-                        isActive ? 'text-slate-100' : 'text-[#64748B]'
-                      }`}
-                    >
-                      {stageSubLabel(step.id)}
-                    </p>
                   </button>
                 );
               })}
-            </div>
-
-            {/* Active Stage Guidance Bar (Single-Bite Window Indicator) */}
-            <div className="p-4 rounded-xl bg-[#F7F9FC] border border-[#E5EAF2] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div className="space-y-1">
-                <p className="text-xs font-semibold text-[#2563EB] tabular-nums">
-                  सक्रिय विन्डो: चरण {activeStageMeta.order}/५ · {activeStageMeta.englishLabel} (
-                  {activeStageMeta.nepaliLabel}) · स्थिति:{' '}
-                  {STAGE_STATUS_LABELS[activeStageDetail.status]}
-                </p>
-                <p className="text-sm text-[#172033]">{activeStageMeta.description}</p>
-              </div>
-
-              {nextStageMeta ? (
-                <button
-                  type="button"
-                  onClick={() => handleStageClick(nextStageMeta.id)}
-                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] text-xs font-semibold text-[#172033] bg-white hover:bg-[#F1F5FB] border border-[#E5EAF2] rounded-xl sm:whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
-                >
-                  <span>अर्को चरण: {nextStageMeta.englishLabel}</span>
-                  <ArrowRight className="w-3.5 h-3.5 text-[#2563EB]" aria-hidden="true" />
-                </button>
-              ) : (
-                <span className="text-xs font-semibold text-[#15803D] sm:whitespace-nowrap shrink-0">
-                  अन्तिम चरण (Apply)
-                </span>
-              )}
             </div>
           </div>
 

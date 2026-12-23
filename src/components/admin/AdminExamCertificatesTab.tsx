@@ -8,6 +8,8 @@ import {
 } from '../../lib/exam/workshopFirestore';
 import { getCertificateLevelDisplayInfo } from '../../lib/exam/masterExamEngine';
 
+import { AdminCertificateStudio } from './AdminCertificateStudio';
+
 interface AdminExamCertificatesTabProps {
   adminEmail: string | null;
   adminUid: string;
@@ -117,6 +119,9 @@ export function AdminExamCertificatesTab({
 
   return (
     <div className="space-y-6">
+      {/* Certificate Template & Signature Studio */}
+      <AdminCertificateStudio />
+
       <div className="rounded-2xl bg-white border border-[#E5EAF2] p-5 sm:p-6 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5EAF2] pb-4">
           <div>

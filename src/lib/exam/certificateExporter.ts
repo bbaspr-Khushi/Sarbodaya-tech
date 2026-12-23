@@ -1,6 +1,10 @@
 import QRCode from 'qrcode';
 import { getCertificateLevelDisplayInfo } from './masterExamEngine';
 import { buildCertificateVerificationUrl, WorkshopCertificateRecord } from './workshopFirestore';
+import {
+  CertificateTemplateConfig,
+  getCertificateTemplateConfig,
+} from './certificateConfig';
 
 function wrapText(
   ctx: CanvasRenderingContext2D,
@@ -40,303 +44,530 @@ function formatDateNepali(issuedAt?: { toDate?: () => Date }): string {
   }
 }
 
-/**
- * Renders a high-resolution certificate card onto an HTML5 Canvas
- * and triggers an immediate client-side PNG file download.
- * Completely immune to iframe printing sandbox restrictions.
- */
-export async function exportCertificateAsPng(
-  certificate: WorkshopCertificateRecord,
-  customVerificationUrl?: string
-): Promise<boolean> {
-  if (typeof document === 'undefined') return false;
+function loadImageSafe(src: string): Promise<HTMLImageElement | null> {
+  return new Promise((resolve) => {
+    if (!src) {
+      resolve(null);
+      return;
+    }
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => resolve(img);
+    img.onerror = () => {
+      console.warn('Failed to load image for certificate export:', src);
+      resolve(null);
+    };
+    img.src = src;
+  });
+}
 
+function drawImageContain(
+  ctx: CanvasRenderingContext2D,
+  img: HTMLImageElement,
+  boxX: number,
+  boxY: number,
+  boxW: number,
+  boxH: number,
+  alignX: 'left' | 'center' | 'right' = 'center',
+  alignY: 'top' | 'center' | 'bottom' = 'center'
+): void {
+  const natW = img.naturalWidth || img.width || boxW;
+  const natH = img.naturalHeight || img.height || boxH;
+  if (natW <= 0 || natH <= 0) return;
+
+  const scale = Math.min(boxW / natW, boxH / natH);
+  const drawW = natW * scale;
+  const drawH = natH * scale;
+
+  let dx = boxX;
+  if (alignX === 'center') dx = boxX + (boxW - drawW) / 2;
+  else if (alignX === 'right') dx = boxX + (boxW - drawW);
+
+  let dy = boxY;
+  if (alignY === 'center') dy = boxY + (boxH - drawH) / 2;
+  else if (alignY === 'bottom') dy = boxY + (boxH - drawH);
+
+  ctx.drawImage(img, dx, dy, drawW, drawH);
+}
+
+function drawCalendarIcon(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  size: number,
+  color: string
+): void {
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.fillStyle = color;
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.roundRect(x, y + size * 0.16, size, size * 0.84, 2.5);
+  ctx.stroke();
+  ctx.fillRect(x, y + size * 0.16, size, size * 0.28);
+  ctx.fillRect(x + size * 0.22, y, 2.2, size * 0.26);
+  ctx.fillRect(x + size * 0.78 - 2.2, y, 2.2, size * 0.26);
+  ctx.restore();
+}
+
+/**
+ * Builds the HTML5 Canvas representing the authentic A4 Landscape municipal workshop certificate.
+ * Used as the single source of truth for high-DPI image and PDF exports.
+ */
+export async function renderCertificateCanvas(
+  certificate: WorkshopCertificateRecord,
+  customVerificationUrl?: string,
+  customConfig?: CertificateTemplateConfig
+): Promise<HTMLCanvasElement | null> {
+  if (typeof document === 'undefined') return null;
+
+  // A4 Landscape proportions: 1400 x 990 (exact 1.414 : 1 A4 ratio)
   const width = 1400;
-  const height = 950;
+  const height = 990;
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
 
   const ctx = canvas.getContext('2d');
-  if (!ctx) return false;
+  if (!ctx) return null;
 
   const meta = getCertificateLevelDisplayInfo(certificate.certificateLevel);
   const verifyUrl =
     customVerificationUrl || buildCertificateVerificationUrl(certificate.certificateId);
+  const template = customConfig || getCertificateTemplateConfig();
 
-  // Generate QR Code data URL
-  let qrImage: HTMLImageElement | null = null;
-  try {
-    const qrDataUrl = await QRCode.toDataURL(verifyUrl, {
-      width: 140,
-      margin: 1,
-      color: {
-        dark: '#142B4A',
-        light: '#FFFFFF',
-      },
-    });
-    qrImage = await new Promise<HTMLImageElement>((resolve, reject) => {
-      const img = new Image();
-      img.onload = () => resolve(img);
-      img.onerror = reject;
-      img.src = qrDataUrl;
-    });
-  } catch {
-    // QR code image will be skipped if generation fails
-  }
+  // Load images in parallel
+  const [
+    qrImage,
+    organizerLogoImg,
+    partnerLogoImg,
+    leftSigImg,
+    rightSigImg,
+    sealImg,
+    mountainImg,
+    circuitImg,
+  ] = await Promise.all([
+    (async () => {
+      try {
+        const qrDataUrl = await QRCode.toDataURL(verifyUrl, {
+          width: 240,
+          margin: 1,
+          color: {
+            dark: '#0D1B3E',
+            light: '#FFFFFF',
+          },
+        });
+        return await loadImageSafe(qrDataUrl);
+      } catch {
+        return null;
+      }
+    })(),
+    loadImageSafe(template.organizerLogoUrl),
+    loadImageSafe(template.partnerLogoUrl),
+    loadImageSafe(template.leftSignatureUrl),
+    loadImageSafe(template.rightSignatureUrl),
+    loadImageSafe(template.officialSealUrl),
+    loadImageSafe(template.mountainBackdropUrl || '/assets/certificate/himalayan_mountains_clean.svg'),
+    loadImageSafe(template.circuitWatermarkUrl || '/assets/certificate/circuit_trace_watermark.svg'),
+  ]);
 
-  // Background Gradient
+  // Background Parchment Gradient
   const bgGrad = ctx.createLinearGradient(0, 0, width, height);
-  bgGrad.addColorStop(0, '#FFFDF8');
-  bgGrad.addColorStop(0.5, '#FFFFFF');
-  bgGrad.addColorStop(1, '#F3FBF8');
+  bgGrad.addColorStop(0, '#FFFFFF');
+  bgGrad.addColorStop(0.5, '#FDFEFE');
+  bgGrad.addColorStop(1, '#F1F7FD');
   ctx.fillStyle = bgGrad;
   ctx.fillRect(0, 0, width, height);
 
   // Outer Navy Border
-  ctx.strokeStyle = '#142B4A';
-  ctx.lineWidth = 18;
-  ctx.strokeRect(9, 9, width - 18, height - 18);
+  ctx.strokeStyle = '#1E3A8A';
+  ctx.lineWidth = 16;
+  ctx.strokeRect(8, 8, width - 16, height - 16);
 
   // Inner Gold Accent Border
   ctx.strokeStyle = '#D97706';
-  ctx.lineWidth = 3;
-  ctx.strokeRect(28, 28, width - 56, height - 56);
+  ctx.lineWidth = 2.5;
+  ctx.strokeRect(26, 26, width - 52, height - 52);
 
-  // Corner Accent Flourishes
-  const cornerSize = 40;
-  ctx.strokeStyle = '#B45309';
-  ctx.lineWidth = 2;
-  // Top-Left
-  ctx.strokeRect(34, 34, cornerSize, cornerSize);
-  // Top-Right
-  ctx.strokeRect(width - 34 - cornerSize, 34, cornerSize, cornerSize);
-  // Bottom-Left
-  ctx.strokeRect(34, height - 34 - cornerSize, cornerSize, cornerSize);
-  // Bottom-Right
-  ctx.strokeRect(width - 34 - cornerSize, height - 34 - cornerSize, cornerSize, cornerSize);
-
-  // Flat geometric Ai brand mark (light surface: deep navy A + glowing sky i)
+  // Corner Geometric Ribbons
   ctx.save();
-  const markScale = 1.18;
-  const markCenterX = width / 2;
-  // Geometric center of mark spans x: 3.2..33.0 (mid 18.1), y: 3.8..27.5
-  const markOriginX = markCenterX - 18.1 * markScale;
-  const markOriginY = 39 - 3.8 * markScale;
-  ctx.translate(markOriginX, markOriginY);
-  ctx.scale(markScale, markScale);
-
-  // Subtle sky glow behind the spark dot
-  const dotGlow = ctx.createRadialGradient(30.2, 6.6, 0.4, 30.2, 6.6, 7.2);
-  dotGlow.addColorStop(0, 'rgba(56, 189, 248, 0.48)');
-  dotGlow.addColorStop(0.55, 'rgba(14, 165, 233, 0.14)');
-  dotGlow.addColorStop(1, 'rgba(14, 165, 233, 0)');
-  ctx.fillStyle = dotGlow;
+  // Top-Left Fold (Royal Blue & Cyan)
   ctx.beginPath();
-  ctx.arc(30.2, 6.6, 7.2, 0, Math.PI * 2);
+  ctx.moveTo(8, 8);
+  ctx.lineTo(140, 8);
+  ctx.lineTo(8, 140);
+  ctx.closePath();
+  ctx.fillStyle = '#1E3A8A';
   ctx.fill();
 
-  // Geometric "A" (deep navy with evenodd inner triangle cutout)
-  const aGrad = ctx.createLinearGradient(3.2, 4.5, 23.8, 27.5);
-  aGrad.addColorStop(0, '#0D1B3E');
-  aGrad.addColorStop(1, '#1E3A5F');
-  ctx.fillStyle = aGrad;
   ctx.beginPath();
-  ctx.moveTo(3.2, 27.5);
-  ctx.lineTo(11.2, 4.5);
-  ctx.lineTo(15.8, 4.5);
-  ctx.lineTo(23.8, 27.5);
-  ctx.lineTo(18.9, 27.5);
-  ctx.lineTo(17.3, 22.5);
-  ctx.lineTo(9.7, 22.5);
-  ctx.lineTo(8.1, 27.5);
+  ctx.moveTo(8, 8);
+  ctx.lineTo(108, 8);
+  ctx.lineTo(8, 108);
   ctx.closePath();
-  ctx.moveTo(10.8, 18.4);
-  ctx.lineTo(16.2, 18.4);
-  ctx.lineTo(13.5, 10.6);
-  ctx.closePath();
-  ctx.fill('evenodd');
-
-  // Lowercase "i" stem (sky blue gradient)
-  const iGrad = ctx.createLinearGradient(27.8, 11.8, 32.6, 27.5);
-  iGrad.addColorStop(0, '#38BDF8');
-  iGrad.addColorStop(0.5, '#0EA5E9');
-  iGrad.addColorStop(1, '#0284C7');
-  ctx.fillStyle = iGrad;
-  ctx.beginPath();
-  ctx.roundRect(27.8, 11.8, 4.8, 15.7, 1.2);
+  ctx.fillStyle = '#2563EB';
   ctx.fill();
 
-  // Spark dot above "i"
+  ctx.beginPath();
+  ctx.moveTo(8, 8);
+  ctx.lineTo(72, 8);
+  ctx.lineTo(8, 72);
+  ctx.closePath();
   ctx.fillStyle = '#38BDF8';
+  ctx.fill();
+
+  // Top-Right Fold (Gold & Amber)
   ctx.beginPath();
-  ctx.arc(30.2, 6.6, 2.8, 0, Math.PI * 2);
+  ctx.moveTo(width - 8, 8);
+  ctx.lineTo(width - 130, 8);
+  ctx.lineTo(width - 8, 130);
+  ctx.closePath();
+  ctx.fillStyle = '#B45309';
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.moveTo(width - 8, 8);
+  ctx.lineTo(width - 92, 8);
+  ctx.lineTo(width - 8, 92);
+  ctx.closePath();
+  ctx.fillStyle = '#F59E0B';
+  ctx.fill();
+
+  // Bottom-Right Fold (Deep Navy)
+  ctx.beginPath();
+  ctx.moveTo(width - 8, height - 8);
+  ctx.lineTo(width - 135, height - 8);
+  ctx.lineTo(width - 8, height - 135);
+  ctx.closePath();
+  ctx.fillStyle = '#1E3A8A';
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.moveTo(width - 8, height - 8);
+  ctx.lineTo(width - 95, height - 8);
+  ctx.lineTo(width - 8, height - 95);
+  ctx.closePath();
+  ctx.fillStyle = '#2563EB';
+  ctx.fill();
+
+  // Bottom-Left Fold (Gold accent)
+  ctx.beginPath();
+  ctx.moveTo(8, height - 8);
+  ctx.lineTo(110, height - 8);
+  ctx.lineTo(8, height - 110);
+  ctx.closePath();
+  ctx.fillStyle = '#D97706';
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.moveTo(8, height - 8);
+  ctx.lineTo(72, height - 8);
+  ctx.lineTo(8, height - 72);
+  ctx.closePath();
+  ctx.fillStyle = '#FBBF24';
   ctx.fill();
   ctx.restore();
 
-  // Organization Title
-  ctx.textAlign = 'center';
-  ctx.fillStyle = '#0D1B3E';
-  ctx.font = 'bold 15px system-ui, -apple-system, sans-serif';
-  ctx.letterSpacing = '3px';
-  ctx.fillText('SARBODAYA TECH – AI SIKAU PLATFORM', width / 2, 91);
-  ctx.letterSpacing = '0px';
+  // Circuit Board Watermarks (Left & Right Margins)
+  if (circuitImg) {
+    ctx.save();
+    ctx.globalAlpha = 0.22;
+    ctx.drawImage(circuitImg, 32, 185, 118, 490);
+    ctx.translate(width - 32, 185);
+    ctx.scale(-1, 1);
+    ctx.drawImage(circuitImg, 0, 0, 118, 490);
+    ctx.restore();
+  }
 
-  // Badge pill
-  ctx.fillStyle = '#DCFCE7';
-  const badgeWidth = 420;
-  const badgeHeight = 28;
-  const badgeX = (width - badgeWidth) / 2;
-  const badgeY = 108;
+  // Himalayan Mountain Panorama (Only Mountains, clean vector backdrop)
+  if (mountainImg) {
+    ctx.save();
+    ctx.globalAlpha = 0.34;
+    ctx.drawImage(mountainImg, 28, 470, width - 56, 360);
+    ctx.restore();
+  }
+
+  // ==================== HEADER ZONE (REFERENCE MATCH: 3 ZONES + TWO GOLD DIVIDERS) ====================
+  // Left: Government of Nepal Emblem (natural ratio 220x190 preserved)
+  if (organizerLogoImg) {
+    drawImageContain(ctx, organizerLogoImg, 130, 48, 132, 108, 'center', 'center');
+  }
+
+  // Vertical Gold Divider 1
+  ctx.strokeStyle = '#D97706';
+  ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.roundRect(badgeX, badgeY, badgeWidth, badgeHeight, 14);
+  ctx.moveTo(292, 54);
+  ctx.lineTo(292, 150);
+  ctx.stroke();
+
+  // Center: Municipal Organizer Text
+  ctx.textAlign = 'center';
+  const headerCenterX = 562;
+  ctx.fillStyle = '#1E3A8A';
+  ctx.font = '900 34px system-ui, -apple-system, sans-serif';
+  ctx.fillText(template.organizerOffice, headerCenterX, 94);
+
+  ctx.fillStyle = '#172033';
+  ctx.font = 'bold 21px system-ui, -apple-system, sans-serif';
+  ctx.fillText(template.organizerWard, headerCenterX, 130);
+
+  // Vertical Gold Divider 2
+  ctx.beginPath();
+  ctx.moveTo(832, 54);
+  ctx.lineTo(832, 150);
+  ctx.stroke();
+
+  // Right: Sarbodaya Tech – Ai Sikau Official Logo (full image already contains text, drawn at natural 2.8:1 ratio)
+  if (partnerLogoImg) {
+    drawImageContain(ctx, partnerLogoImg, 864, 48, 390, 108, 'center', 'center');
+  }
+
+  // Dark Blue Partner Ribbon Banner with Notched Tails
+  ctx.textAlign = 'center';
+  const ribbonW = 700;
+  const ribbonH = 40;
+  const ribbonX = (width - ribbonW) / 2;
+  const ribbonY = 178;
+
+  ctx.save();
+  // Left Notch Tail
+  ctx.beginPath();
+  ctx.moveTo(ribbonX - 20, ribbonY);
+  ctx.lineTo(ribbonX, ribbonY);
+  ctx.lineTo(ribbonX, ribbonY + ribbonH);
+  ctx.lineTo(ribbonX - 20, ribbonY + ribbonH);
+  ctx.lineTo(ribbonX - 8, ribbonY + ribbonH / 2);
+  ctx.closePath();
+  ctx.fillStyle = '#172554';
   ctx.fill();
 
-  ctx.fillStyle = '#15803D';
-  ctx.font = 'bold 13px system-ui, -apple-system, sans-serif';
-  ctx.fillText(
-    `${meta.badgeText} · स्थिति: मान्य (VALID)`,
-    width / 2,
-    badgeY + 19
-  );
+  // Right Notch Tail
+  ctx.beginPath();
+  ctx.moveTo(ribbonX + ribbonW + 20, ribbonY);
+  ctx.lineTo(ribbonX + ribbonW, ribbonY);
+  ctx.lineTo(ribbonX + ribbonW, ribbonY + ribbonH);
+  ctx.lineTo(ribbonX + ribbonW + 20, ribbonY + ribbonH);
+  ctx.lineTo(ribbonX + ribbonW + 8, ribbonY + ribbonH / 2);
+  ctx.closePath();
+  ctx.fillStyle = '#172554';
+  ctx.fill();
 
-  // Certificate Heading (Nepali)
-  ctx.fillStyle = '#142B4A';
-  ctx.font = 'bold 36px system-ui, -apple-system, sans-serif';
-  ctx.fillText(meta.certificateHeadingNepali, width / 2, 185);
+  // Ribbon Body
+  ctx.fillStyle = '#1E3A8A';
+  ctx.fillRect(ribbonX, ribbonY, ribbonW, ribbonH);
 
-  // Certificate Subheading (English)
-  ctx.fillStyle = '#475569';
-  ctx.font = '500 17px system-ui, -apple-system, sans-serif';
-  ctx.fillText(meta.certificateSubheadingEnglish, width / 2, 220);
+  ctx.strokeStyle = '#D97706';
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(ribbonX, ribbonY, ribbonW, ribbonH);
 
-  // Divider Line
-  ctx.strokeStyle = '#E2E8F0';
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = 'bold 16.5px system-ui, -apple-system, sans-serif';
+  ctx.fillText(template.technicalPartnerText, width / 2, ribbonY + 26);
+  ctx.restore();
+
+  // ==================== CERTIFICATE TITLE ZONE ====================
+  ctx.fillStyle = '#1E3A8A';
+  ctx.font = '900 38px system-ui, -apple-system, sans-serif';
+  ctx.fillText(meta.certificateHeadingNepali, width / 2, 276);
+
+  // English Subheading + Gold Diamond-Tipped Rules
+  ctx.fillStyle = '#334155';
+  ctx.font = 'italic 18px Georgia, serif, system-ui';
+  const subText = meta.certificateSubheadingEnglish;
+  const subW = ctx.measureText(subText).width;
+  ctx.fillText(subText, width / 2, 314);
+
+  const subFlankStart = Math.min(subW / 2 + 22, 380);
+  const subFlankEnd = Math.min(subFlankStart + 145, width / 2 - 120);
+  ctx.strokeStyle = '#D97706';
   ctx.lineWidth = 1.5;
   ctx.beginPath();
-  ctx.moveTo(width / 2 - 250, 245);
-  ctx.lineTo(width / 2 + 250, 245);
+  ctx.moveTo(width / 2 - subFlankEnd, 308);
+  ctx.lineTo(width / 2 - subFlankStart, 308);
+  ctx.moveTo(width / 2 + subFlankStart, 308);
+  ctx.lineTo(width / 2 + subFlankEnd, 308);
   ctx.stroke();
 
-  // "This is to certify that"
-  ctx.fillStyle = '#64748B';
-  ctx.font = 'italic 16px system-ui, -apple-system, sans-serif';
-  ctx.fillText('यो प्रमाणित गरिन्छ कि / This is to certify that', width / 2, 285);
+  // ==================== LEARNER CERTIFICATION ====================
+  ctx.fillStyle = '#475569';
+  ctx.font = '600 17px system-ui, -apple-system, sans-serif';
+  ctx.fillText('यो प्रमाणित गरिन्छ कि', width / 2, 368);
 
-  // Learner Full Name
-  ctx.fillStyle = '#0F766E';
-  ctx.font = 'bold 42px system-ui, -apple-system, sans-serif';
-  const nameY = 350;
+  // Learner Full Name (auto-shrink safely for very long names)
+  let nameFontSize = 50;
+  ctx.font = `900 ${nameFontSize}px system-ui, -apple-system, sans-serif`;
+  while (ctx.measureText(certificate.learnerName).width > 1060 && nameFontSize > 30) {
+    nameFontSize -= 2;
+    ctx.font = `900 ${nameFontSize}px system-ui, -apple-system, sans-serif`;
+  }
+  ctx.fillStyle = '#1D4ED8';
+  const nameY = 428;
   ctx.fillText(certificate.learnerName, width / 2, nameY);
 
-  // Name underline
-  const nameWidth = ctx.measureText(certificate.learnerName).width;
+  // Centered Gold Star Ornament flanked by gold hairline rules
+  const nameMeasure = ctx.measureText(certificate.learnerName).width;
+  const ruleSpan = Math.max(nameMeasure / 2 + 45, 250);
   ctx.strokeStyle = '#D97706';
-  ctx.lineWidth = 2.5;
-  ctx.setLineDash([8, 6]);
+  ctx.lineWidth = 1.5;
   ctx.beginPath();
-  ctx.moveTo(width / 2 - Math.max(nameWidth / 2 + 20, 160), nameY + 12);
-  ctx.lineTo(width / 2 + Math.max(nameWidth / 2 + 20, 160), nameY + 12);
+  ctx.moveTo(width / 2 - ruleSpan, nameY + 24);
+  ctx.lineTo(width / 2 - 20, nameY + 24);
+  ctx.moveTo(width / 2 + 20, nameY + 24);
+  ctx.lineTo(width / 2 + ruleSpan, nameY + 24);
   ctx.stroke();
-  ctx.setLineDash([]);
 
-  // Description / Achievement Paragraph
-  ctx.fillStyle = '#334155';
-  ctx.font = '16px system-ui, -apple-system, sans-serif';
-  const descLines = wrapText(ctx, meta.completionDescriptionNepali, 950);
-  let descY = 410;
+  ctx.fillStyle = '#D97706';
+  ctx.font = '18px system-ui, -apple-system, sans-serif';
+  ctx.fillText('★', width / 2, nameY + 30);
+
+  // Completion Narrative Paragraph (18.5px, generous line height)
+  ctx.fillStyle = '#1E293B';
+  ctx.font = '500 18.5px system-ui, -apple-system, sans-serif';
+  const narrative = `${template.organizerOffice}, ${template.organizerWard} द्वारा आयोजित AI साक्षरता तथा व्यावहारिक प्रयोगसम्बन्धी कार्यक्रममा ${template.rightSignatoryOffice} को प्राविधिक तथा शैक्षिक सहयोगमा सफलतापूर्वक सम्पन्न गर्नुभएको छ ।`;
+  const descLines = wrapText(ctx, narrative, 1080);
+  let descY = 496;
   for (const line of descLines) {
     ctx.fillText(line, width / 2, descY);
-    descY += 28;
+    descY += 34;
   }
 
-  // Second Divider
-  ctx.strokeStyle = '#E2E8F0';
-  ctx.lineWidth = 1;
+  // Subtle horizontal divider above footer
+  ctx.strokeStyle = '#CBD5E1';
+  ctx.lineWidth = 1.2;
   ctx.beginPath();
-  ctx.moveTo(80, 500);
-  ctx.lineTo(width - 80, 500);
+  ctx.moveTo(110, 578);
+  ctx.lineTo(width - 110, 578);
   ctx.stroke();
 
-  // Bottom Columns
-  const bottomY = 540;
-
-  // Left Column: Dates & ID
-  ctx.textAlign = 'left';
-  ctx.fillStyle = '#64748B';
-  ctx.font = '12px system-ui, -apple-system, sans-serif';
-  ctx.fillText('जारी गरिएको मिति (ISSUE DATE):', 90, bottomY);
-
-  ctx.fillStyle = '#142B4A';
-  ctx.font = 'bold 15px system-ui, -apple-system, sans-serif';
-  ctx.fillText(formatDateNepali(certificate.issuedAt), 90, bottomY + 24);
-
-  ctx.fillStyle = '#64748B';
-  ctx.font = '12px system-ui, -apple-system, sans-serif';
-  ctx.fillText('प्रमाणपत्र ID (CERTIFICATE ID):', 90, bottomY + 60);
-
-  ctx.fillStyle = '#0F766E';
-  ctx.font = 'bold 15px monospace';
-  ctx.fillText(certificate.certificateId, 90, bottomY + 84);
-
-  ctx.fillStyle = '#64748B';
-  ctx.font = '11px system-ui, -apple-system, sans-serif';
-  ctx.fillText('अङ्क-रहित आधिकारिक कार्यशाला अभिलेख', 90, bottomY + 110);
-
-  // Center Column: Official Stamp / Seal
-  const sealCenterX = width / 2;
-  const sealCenterY = bottomY + 45;
+  // ==================== 3-COLUMN FOOTER ZONE ====================
+  // Left Column: Ward Chairperson
+  const leftCenterX = 250;
+  if (leftSigImg) {
+    drawImageContain(ctx, leftSigImg, leftCenterX - 115, 600, 230, 88, 'center', 'bottom');
+  }
+  ctx.strokeStyle = '#1E3A8A';
+  ctx.lineWidth = 1.8;
   ctx.beginPath();
-  ctx.arc(sealCenterX, sealCenterY, 52, 0, Math.PI * 2);
-  ctx.fillStyle = '#FEF3C7';
-  ctx.fill();
-  ctx.strokeStyle = '#D97706';
-  ctx.lineWidth = 3;
-  ctx.stroke();
-
-  ctx.beginPath();
-  ctx.arc(sealCenterX, sealCenterY, 46, 0, Math.PI * 2);
-  ctx.strokeStyle = '#B45309';
-  ctx.lineWidth = 1;
+  ctx.moveTo(leftCenterX - 118, 696);
+  ctx.lineTo(leftCenterX + 118, 696);
   ctx.stroke();
 
   ctx.textAlign = 'center';
-  ctx.fillStyle = '#92400E';
-  ctx.font = 'bold 10px system-ui, -apple-system, sans-serif';
-  ctx.fillText('SARBODAYA TECH', sealCenterX, sealCenterY - 18);
-  ctx.font = 'bold 14px system-ui, -apple-system, sans-serif';
-  ctx.fillText('★ AI SIKAU ★', sealCenterX, sealCenterY + 2);
-  ctx.font = 'bold 9px system-ui, -apple-system, sans-serif';
-  ctx.fillText('OFFICIAL CERTIFIED', sealCenterX, sealCenterY + 20);
+  ctx.fillStyle = '#172033';
+  ctx.font = 'bold 18.5px system-ui, -apple-system, sans-serif';
+  ctx.fillText(template.leftSignatoryTitle, leftCenterX, 726);
 
-  // Right Column: QR Code & Verification info
+  ctx.fillStyle = '#334155';
+  ctx.font = '500 15.5px system-ui, -apple-system, sans-serif';
+  ctx.fillText(template.leftSignatoryOffice, leftCenterX, 752);
+
+  // Center Column: Enlarged Municipal Seal (148px) & QR Code (110px) side-by-side
+  const sealSize = 148;
+  const qrSize = 110;
+  const centerGap = 30;
+  const totalCenterW = sealSize + centerGap + qrSize;
+  const sealLeft = width / 2 - totalCenterW / 2;
+  const qrLeft = sealLeft + sealSize + centerGap;
+
+  if (sealImg) {
+    drawImageContain(ctx, sealImg, sealLeft, 594, sealSize, sealSize, 'center', 'center');
+  }
+
   if (qrImage) {
-    const qrSize = 100;
-    const qrX = width - 90 - qrSize;
-    const qrY = bottomY - 5;
-    ctx.drawImage(qrImage, qrX, qrY, qrSize, qrSize);
-
-    ctx.textAlign = 'right';
-    ctx.fillStyle = '#64748B';
-    ctx.font = '11px system-ui, -apple-system, sans-serif';
-    ctx.fillText('QR कोड स्क्यान गरी प्रमाणीकरण गर्नुहोस्', width - 90, bottomY + 115);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(qrLeft - 5, 613 - 5, qrSize + 10, qrSize + 10);
+    ctx.strokeStyle = '#CBD5E1';
+    ctx.lineWidth = 1.2;
+    ctx.strokeRect(qrLeft - 5, 613 - 5, qrSize + 10, qrSize + 10);
+    ctx.drawImage(qrImage, qrLeft, 613, qrSize, qrSize);
   }
 
-  // Footer Note
-  ctx.textAlign = 'center';
-  ctx.fillStyle = '#94A3B8';
-  ctx.font = '11px system-ui, -apple-system, sans-serif';
+  // Certificate ID & URL (Large readable typography)
+  ctx.fillStyle = '#1E3A8A';
+  ctx.font = 'bold 16.5px monospace';
+  ctx.fillText(`Certificate ID: ${certificate.certificateId}`, width / 2, 772);
+
+  ctx.fillStyle = '#334155';
+  ctx.font = '500 14.5px system-ui, -apple-system, sans-serif';
   ctx.fillText(
-    'Sarbodaya Tech – Ai Sikau Education Portal · https://sarbodayatech.com · Certificate Verification & Lifelong Learning',
+    `Verify at: www.sarbodaya.com.np/#verify/${certificate.certificateId}`,
     width / 2,
-    height - 42
+    798
   );
 
-  // Convert to Blob & Download
+  // Right Column: Program Coordinator
+  const rightCenterX = width - 250;
+  if (rightSigImg) {
+    drawImageContain(ctx, rightSigImg, rightCenterX - 115, 600, 230, 88, 'center', 'bottom');
+  }
+  ctx.strokeStyle = '#1E3A8A';
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.moveTo(rightCenterX - 118, 696);
+  ctx.lineTo(rightCenterX + 118, 696);
+  ctx.stroke();
+
+  ctx.fillStyle = '#172033';
+  ctx.font = 'bold 18.5px system-ui, -apple-system, sans-serif';
+  ctx.fillText(template.rightSignatoryTitle, rightCenterX, 726);
+
+  ctx.fillStyle = '#334155';
+  ctx.font = '500 15.5px system-ui, -apple-system, sans-serif';
+  ctx.fillText(template.rightSignatoryOffice, rightCenterX, 752);
+
+  // ==================== BASE RIBBON & METADATA BAR ====================
+  // Left: Vector Calendar Icon + Issue Date
+  drawCalendarIcon(ctx, 110, 840, 17, '#1E3A8A');
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#334155';
+  ctx.font = 'bold 15px system-ui, -apple-system, sans-serif';
+  ctx.fillText(`जारी मिति (Issue Date): ${formatDateNepali(certificate.issuedAt)}`, 136, 855);
+
+  // Right: Assessment Level
+  ctx.textAlign = 'right';
+  ctx.fillText(`तह: ${meta.nepaliLabel}`, width - 110, 855);
+
+  // Base Ribbon: "— Smart Learning... Brighter Future... —"
+  ctx.save();
+  const baseRibbonW = 580;
+  const baseRibbonH = 38;
+  const baseRibbonX = (width - baseRibbonW) / 2;
+  const baseRibbonY = 890;
+
+  ctx.beginPath();
+  ctx.roundRect(baseRibbonX, baseRibbonY, baseRibbonW, baseRibbonH, 19);
+  ctx.fillStyle = '#1E3A8A';
+  ctx.fill();
+
+  ctx.strokeStyle = '#D97706';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = 'italic bold 16px Georgia, serif, system-ui';
+  ctx.fillText('— Smart Learning... Brighter Future... —', width / 2, baseRibbonY + 25);
+  ctx.restore();
+
+  return canvas;
+}
+
+/**
+ * Triggers a client-side high-resolution PNG file download.
+ */
+export async function exportCertificateAsPng(
+  certificate: WorkshopCertificateRecord,
+  customVerificationUrl?: string,
+  customConfig?: CertificateTemplateConfig
+): Promise<boolean> {
   try {
+    const canvas = await renderCertificateCanvas(certificate, customVerificationUrl, customConfig);
+    if (!canvas) return false;
+
     const dataUrl = canvas.toDataURL('image/png');
     const safeId = certificate.certificateId.replace(/[^a-zA-Z0-9_-]/g, '_');
-    const filename = `Ai_Sikau_Certificate_${certificate.certificateLevel.toUpperCase()}_${safeId}.png`;
+    const filename = `Ai_Sikau_Municipal_Certificate_${certificate.certificateLevel.toUpperCase()}_${safeId}.png`;
 
     const downloadLink = document.createElement('a');
     downloadLink.href = dataUrl;
@@ -352,6 +583,42 @@ export async function exportCertificateAsPng(
 }
 
 /**
+ * Triggers a client-side A4 Landscape PDF file download using jsPDF.
+ * Guarantees identical pixel rendering to the web preview and PNG.
+ */
+export async function exportCertificateAsPdf(
+  certificate: WorkshopCertificateRecord,
+  customVerificationUrl?: string,
+  customConfig?: CertificateTemplateConfig
+): Promise<boolean> {
+  try {
+    const canvas = await renderCertificateCanvas(certificate, customVerificationUrl, customConfig);
+    if (!canvas) return false;
+
+    const dataUrl = canvas.toDataURL('image/png');
+    const safeId = certificate.certificateId.replace(/[^a-zA-Z0-9_-]/g, '_');
+    const filename = `Ai_Sikau_Municipal_Certificate_${certificate.certificateLevel.toUpperCase()}_${safeId}.pdf`;
+
+    // Dynamically import jsPDF so the main app shell stays small and PWA-cacheable
+    const { default: jsPDF } = await import('jspdf');
+
+    // Standard A4 Landscape: 297mm x 210mm
+    const pdf = new jsPDF({
+      orientation: 'landscape',
+      unit: 'mm',
+      format: 'a4',
+    });
+
+    pdf.addImage(dataUrl, 'PNG', 0, 0, 297, 210);
+    pdf.save(filename);
+    return true;
+  } catch (error) {
+    console.error('Certificate PDF export error:', error);
+    return false;
+  }
+}
+
+/**
  * Executes a safe, iframe-resilient print trigger.
  * If window.print() is blocked by sandbox, informs the caller to invoke download fallback.
  */
@@ -360,12 +627,10 @@ export function safePrintCertificate(): { success: boolean; fallbackNeeded: bool
     return { success: false, fallbackNeeded: false };
   }
 
-  // Check if we are inside an iframe
   const isIframe = window.self !== window.top;
 
   try {
     window.print();
-    // In iframes, window.print() can succeed or fail silently depending on sandbox permissions
     return { success: true, fallbackNeeded: isIframe };
   } catch (err) {
     console.warn('window.print() prevented by browser security or iframe sandbox:', err);

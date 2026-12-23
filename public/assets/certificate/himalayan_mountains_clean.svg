@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 240" width="1400" height="240" fill="none">
+  <defs>
+    <linearGradient id="skyMist" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#E0F2FE" stop-opacity="0.3" />
+      <stop offset="70%" stop-color="#BAE6FD" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+    </linearGradient>
+
+    <linearGradient id="farPeaksGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7DD3FC" stop-opacity="0.55" />
+      <stop offset="60%" stop-color="#BAE6FD" stop-opacity="0.35" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+    </linearGradient>
+
+    <linearGradient id="midPeaksGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.5" />
+      <stop offset="50%" stop-color="#7DD3FC" stop-opacity="0.3" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+    </linearGradient>
+
+    <linearGradient id="foreRidgeGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0284C7" stop-opacity="0.35" />
+      <stop offset="55%" stop-color="#38BDF8" stop-opacity="0.2" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+    </linearGradient>
+
+    <linearGradient id="snowHighlight" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.8" />
+      <stop offset="100%" stop-color="#E0F2FE" stop-opacity="0.2" />
+    </linearGradient>
+  </defs>
+
+  <!-- Atmospheric background wash -->
+  <rect x="0" y="30" width="1400" height="210" fill="url(#skyMist)" />
+
+  <!-- Far Distant Range: High Glacial Massifs -->
+  <path d="M 0 160 L 45 135 L 85 142 L 130 115 L 180 138 L 225 108 L 270 128 L 320 95 L 365 125 L 415 85 L 460 115 L 510 92 L 565 120 L 620 75 L 675 118 L 730 82 L 785 110 L 840 70 L 895 105 L 945 88 L 1005 120 L 1060 90 L 1115 115 L 1170 78 L 1225 112 L 1280 85 L 1335 120 L 1400 95 L 1400 240 L 0 240 Z" fill="url(#farPeaksGrad)" />
+
+  <!-- Mid Range: Sharp Annapurna / Dhaulagiri Crests with Snow facets -->
+  <path d="M 0 180 L 55 148 L 95 162 L 150 128 L 195 152 L 250 118 L 305 142 L 355 102 L 400 135 L 450 110 L 500 140 L 555 98 L 605 132 L 660 105 L 710 138 L 760 92 L 815 125 L 870 100 L 920 135 L 975 112 L 1030 145 L 1085 105 L 1140 138 L 1195 95 L 1250 130 L 1305 108 L 1360 140 L 1400 118 L 1400 240 L 0 240 Z" fill="url(#midPeaksGrad)" />
+
+  <!-- Crisp Snow Highlights on Peaks -->
+  <!-- Peak at x=355 -->
+  <polygon points="355,102 342,125 355,118 368,125" fill="url(#snowHighlight)" />
+  <path d="M 355 102 L 354 130 L 368 125 Z" fill="#FFFFFF" fill-opacity="0.6" />
+
+  <!-- Peak at x=555 -->
+  <polygon points="555,98 540,122 555,114 570,124" fill="url(#snowHighlight)" />
+  <path d="M 555 98 L 553 125 L 570 124 Z" fill="#FFFFFF" fill-opacity="0.6" />
+
+  <!-- Grand Summit at x=760 -->
+  <polygon points="760,92 742,120 760,110 778,122" fill="url(#snowHighlight)" />
+  <path d="M 760 92 L 758 126 L 778 122 Z" fill="#FFFFFF" fill-opacity="0.6" />
+
+  <!-- Sharp Peak at x=870 -->
+  <polygon points="870,100 855,125 870,116 885,127" fill="url(#snowHighlight)" />
+  <path d="M 870 100 L 868 128 L 885 127 Z" fill="#FFFFFF" fill-opacity="0.6" />
+
+  <!-- Sharp Peak at x=1195 -->
+  <polygon points="1195,95 1180,120 1195,112 1210,122" fill="url(#snowHighlight)" />
+  <path d="M 1195 95 L 1193 124 L 1210 122 Z" fill="#FFFFFF" fill-opacity="0.6" />
+
+  <!-- Foreground Mountain Ridges & Valleys with Soft Gradient Falloff -->
+  <path d="M 0 195 L 60 170 L 120 185 L 180 155 L 240 178 L 310 148 L 380 172 L 440 142 L 520 175 L 590 140 L 670 168 L 740 135 L 820 162 L 900 138 L 980 170 L 1050 142 L 1130 168 L 1210 136 L 1290 165 L 1360 145 L 1400 158 L 1400 240 L 0 240 Z" fill="url(#foreRidgeGrad)" />
+</svg>
