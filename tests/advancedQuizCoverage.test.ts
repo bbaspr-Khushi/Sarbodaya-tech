@@ -26,16 +26,16 @@ test('Step 2C-1: advanced-m0-l2 has moduleIndex 0 in ENRICHED_LESSONS and PROTOT
   }
 });
 
-test('Step 2C-2: All 40 Advanced lessons across all 8 modules have full 15-question quiz coverage (600 total)', () => {
+test('Step 2C-2: All 30 Advanced lessons across all 6 active modules have full 15-question quiz coverage (450 total)', () => {
   const advLevel = COURSE_LEVELS.find((l) => l.id === 'advanced')!;
-  assert.equal(advLevel.modules.length, 8);
+  assert.equal(advLevel.modules.length, 6);
 
   const advMap = getCurriculumLevelMap('advanced');
   assert.deepEqual(advMap.modulesMissingQuizQuestions, []);
 
-  assert.equal(PROTOTYPE_QUIZ_QUESTIONS.advanced.length, 600);
+  assert.equal(PROTOTYPE_QUIZ_QUESTIONS.advanced.length, 450);
 
-  for (let m = 0; m < 8; m += 1) {
+  for (let m = 0; m < 6; m += 1) {
     const modCov = getModuleQuizCoverage('advanced', m);
     assert.equal(modCov.hasDedicatedQuestions, true);
     assert.equal(modCov.questionCount, 75, `Module ${m} must have 75 questions`);
@@ -56,9 +56,9 @@ test('Step 2C-2: All 40 Advanced lessons across all 8 modules have full 15-quest
   }
 });
 
-test('Step 2C-3: All 36 new Advanced assessment sets satisfy 15-question format, balanced [2,2,2,2] MCQ options, and no fallback filler', () => {
+test('Step 2C-3: All 26 active new Advanced assessment sets satisfy 15-question format, balanced [2,2,2,2] MCQ options, and no fallback filler', () => {
   const entries = Object.values(ADVANCED_MODULE_ASSESSMENTS);
-  assert.equal(entries.length, 36);
+  assert.equal(entries.length, 26);
 
   for (const entry of entries) {
     assert.equal(entry.levelId, 'advanced');
@@ -132,7 +132,7 @@ test('Step 2C-3: All 36 new Advanced assessment sets satisfy 15-question format,
   }
 });
 
-test('Step 2C-4: All 735 PROTOTYPE_QUIZ_QUESTIONS validate cleanly with unique IDs across all 3 levels', () => {
+test('Step 2C-4: All 585 PROTOTYPE_QUIZ_QUESTIONS validate cleanly with unique IDs across all 3 levels', () => {
   const seenIds = new Set<string>();
   let totalCount = 0;
 
@@ -153,14 +153,14 @@ test('Step 2C-4: All 735 PROTOTYPE_QUIZ_QUESTIONS validate cleanly with unique I
     }
   }
 
-  assert.equal(totalCount, 735);
+  assert.equal(totalCount, 585);
 });
 
 test('Step 3A: Every Advanced module quiz and full Advanced quiz serve exactly 15 mixed-format questions', () => {
   assert.equal(ADVANCED_MIXED_QUIZ_SIZE, 15);
   const advLevel = COURSE_LEVELS.find((l) => l.id === 'advanced')!;
 
-  for (let m = 0; m < 8; m += 1) {
+  for (let m = 0; m < 6; m += 1) {
     const modSession = getQuizQuestionsForSession('advanced', m);
     assert.equal(modSession.length, 15, `Advanced module ${m} session must have 15 questions`);
 
@@ -198,5 +198,5 @@ test('Step 3A: Every Advanced module quiz and full Advanced quiz serve exactly 1
 
   const fullCoverage = auditLevelFixtureCoverage(advLevel, fullSession);
   assert.deepEqual(fullCoverage.missingModules, []);
-  assert.deepEqual(fullCoverage.coveredModuleIndices, [0, 1, 2, 3, 4, 5, 6, 7]);
+  assert.deepEqual(fullCoverage.coveredModuleIndices, [0, 1, 2, 3, 4, 5]);
 });

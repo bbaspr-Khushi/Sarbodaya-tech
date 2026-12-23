@@ -32,10 +32,10 @@ test('1. Curriculum map reproduces exact module, lesson, practice activity, and 
   const map = getCurriculumMapping();
   assert.equal(map.curriculumVersion, CURRICULUM_VERSION);
   assert.equal(map.totalLevels, 3);
-  assert.equal(map.totalModules, 17);
-  assert.equal(map.totalLessons, 49);
-  assert.equal(map.totalPracticeActivities, 49);
-  assert.equal(map.totalStages, 85);
+  assert.equal(map.totalModules, 15);
+  assert.equal(map.totalLessons, 39);
+  assert.equal(map.totalPracticeActivities, 39);
+  assert.equal(map.totalStages, 75);
 
   const basic = getCurriculumLevelMap('basic');
   assert.equal(basic.totalModules, 4);
@@ -52,12 +52,12 @@ test('1. Curriculum map reproduces exact module, lesson, practice activity, and 
   assert.deepEqual(intermediate.modulesMissingQuizQuestions, []);
 
   const advanced = getCurriculumLevelMap('advanced');
-  assert.equal(advanced.totalModules, 8);
-  assert.equal(advanced.totalLessons, 40);
-  assert.equal(advanced.totalPracticeActivities, 40);
-  assert.equal(advanced.totalStages, 40);
+  assert.equal(advanced.totalModules, 6);
+  assert.equal(advanced.totalLessons, 30);
+  assert.equal(advanced.totalPracticeActivities, 30);
+  assert.equal(advanced.totalStages, 30);
   assert.equal(advanced.hasCapstone, true);
-  assert.equal(advanced.modules[7].isCapstoneModule, true);
+  assert.equal(advanced.modules[5].isCapstoneModule, true);
 
   // Lookup validation helpers
   assert.equal(isValidModuleLocation('basic', 0), true);
@@ -249,8 +249,8 @@ test('8, 9 & 10. Test stage preserves 70% threshold, explicit confirmation, no r
   assert.equal(modMultiPass.testSubProgress.attemptsUsed, 3);
   assert.equal(modMultiPass.testSubProgress.remainingAttempts, 0);
 
-  // All 8 Advanced modules now have dedicated quiz coverage and complete Test when passed & confirmed
-  for (let idx = 0; idx < 8; idx += 1) {
+  // All 6 active Advanced modules have dedicated quiz coverage and complete Test when passed & confirmed
+  for (let idx = 0; idx < 6; idx += 1) {
     const coveredMod = calculateModuleProgress(
       { levelId: 'advanced', moduleIndex: idx },
       multiPass
@@ -315,10 +315,10 @@ test('11 & 12. Apply gate enforces >=25 non-whitespace chars, checklist, explici
   });
   assert.equal(submitted.stages.apply.status, 'completed');
 
-  // Advanced Module 08 Capstone requires capstoneReviewConfirmed === true
+  // Advanced Module 06 Capstone requires capstoneReviewConfirmed === true
   const capstoneMissingReview = calculateModuleProgress({
     levelId: 'advanced',
-    moduleIndex: 7,
+    moduleIndex: 5,
     applySummary: 'मैले कक्षा १० का लागि पाठ योजना, स्लाइड र प्रश्न बैंक सहायक तयार पारी समीक्षा गरेँ।',
     applyChecklistDone: true,
     applyConfirmed: true,
@@ -329,7 +329,7 @@ test('11 & 12. Apply gate enforces >=25 non-whitespace chars, checklist, explici
 
   const capstoneComplete = calculateModuleProgress({
     levelId: 'advanced',
-    moduleIndex: 7,
+    moduleIndex: 5,
     applySummary: 'मैले कक्षा १० का लागि पाठ योजना, स्लाइड र प्रश्न बैंक सहायक तयार पारी समीक्षा गरेँ।',
     applyChecklistDone: true,
     applyConfirmed: true,
@@ -445,12 +445,12 @@ test('13, 14, 15 & 16. Module, Level & Platform formulas: incomplete Apply caps 
       },
     },
   });
-  assert.equal(platform.totalModules, 17);
-  assert.equal(platform.totalStages, 85);
+  assert.equal(platform.totalModules, 15);
+  assert.equal(platform.totalStages, 75);
   assert.equal(platform.completedModulesCount, 4);
   assert.equal(platform.completedLevelsCount, 1);
   assert.equal(platform.completedStagesCount, 20);
-  assert.equal(platform.overallProgressPercent, Math.round((20 / 85) * 100)); // 24%
+  assert.equal(platform.overallProgressPercent, Math.round((20 / 75) * 100)); // 27%
 
   // Division-by-zero & clamp checks
   assert.equal(calculateProgressPercentage(5, 0), 0);
@@ -460,8 +460,8 @@ test('13, 14, 15 & 16. Module, Level & Platform formulas: incomplete Apply caps 
 
 test('17 & 18. Record validation rejects corrupted/invalid entries and cross-actor leakage cleanly', () => {
   assert.throws(() => calculateModuleProgress({ levelId: 'basic', moduleIndex: 99 }));
-  assert.ok(getCurriculumModuleMap('advanced', 7));
-  assert.equal(getCurriculumModuleMap('advanced', 8), null);
+  assert.ok(getCurriculumModuleMap('advanced', 5));
+  assert.equal(getCurriculumModuleMap('advanced', 6), null);
 
   const actor = { actorType: 'authenticated' as const, actorId: 'uid:u1', uid: 'u1' };
 

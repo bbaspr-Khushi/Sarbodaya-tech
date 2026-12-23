@@ -254,7 +254,7 @@ test('Batch 4 preservation & security invariants: sync disabled, curriculum unch
   assert.equal(CLOUD_PROGRESS_SYNC_ENABLED, false);
   assert.equal(CLOUD_PRACTICE_SYNC_ENABLED, false);
   assert.equal(COURSE_LEVELS.length, 3);
-  assert.equal(PRACTICE_ACTIVITIES.length, 49);
+  assert.equal(PRACTICE_ACTIVITIES.length, 39);
 
   for (const spec of BATCH4_SPEC) {
     assert.ok(

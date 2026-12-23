@@ -78,7 +78,7 @@ export const QUIZ_LEVEL_META: Record<
     ],
   },
   advanced: {
-    quizTitle: 'तह ०३ मूल्याङ्कन — शिक्षकका लागि AI तर्क, RAG र मूल्याङ्कन',
+    quizTitle: 'तह ०३ मूल्याङ्कन — शिक्षकका लागि AI तर्क, शिक्षण र मूल्याङ्कन',
     subtitle: 'Advanced – AI Reasoning, Concept Automation & Innovation (Teachers & Educators)',
     instructions: [
       'यो तह विशेष गरी शिक्षक, प्रशिक्षक र शिक्षाकर्मीका लागि तयार पारिएको १५-प्रश्नीय मिश्रित मूल्याङ्कन हो।',
@@ -240,7 +240,7 @@ function buildAdvancedMixedModuleQuizzes(): Record<number, PrototypeQuizQuestion
   const advPool = PROTOTYPE_QUIZ_QUESTIONS.advanced;
   const byModule: Record<number, PrototypeQuizQuestion[]> = {};
 
-  for (let m = 0; m < 8; m += 1) {
+  for (let m = 0; m < 6; m += 1) {
     const modBase = advPool.filter((q) => q.moduleIndex === m);
     const modMcqs = pickDistinctLessonQuestions(
       modBase.filter((q) => q.type === 'mcq'),
@@ -267,26 +267,26 @@ export const ADVANCED_MIXED_QUIZ_BY_MODULE: Record<number, PrototypeQuizQuestion
   buildAdvancedMixedModuleQuizzes();
 
 function buildAdvancedFullLevelMixedQuiz(): PrototypeQuizQuestion[] {
-  // Guarantees all 8 Advanced modules (0..7) are covered in a single 15-question mixed session:
-  // 6 Single MCQ (m0, m1, m2, m4, m6, m7)
+  // Guarantees all 6 active Advanced modules (0..5) are covered in a single 15-question mixed session:
+  // 6 Single MCQ (m0..m5)
   // 3 True/False (m1, m3, m5)
-  // 3 Multiple Select (m0, m2, m7)
-  // 3 Scenario (m3, m4, m6)
+  // 3 Multiple Select (m0, m2, m4)
+  // 3 Scenario (m1, m2, m4)
   const pickOne = (moduleIndex: number, type: PrototypeQuestionType): PrototypeQuizQuestion | undefined => {
     const modSet = ADVANCED_MIXED_QUIZ_BY_MODULE[moduleIndex] ?? [];
     return modSet.find((q) => q.type === type);
   };
 
-  const mcqs = [0, 1, 2, 4, 6, 7]
+  const mcqs = [0, 1, 2, 3, 4, 5]
     .map((m) => pickOne(m, 'mcq'))
     .filter((q): q is PrototypeQuizQuestion => Boolean(q));
   const tfs = [1, 3, 5]
     .map((m) => pickOne(m, 'true_false'))
     .filter((q): q is PrototypeQuizQuestion => Boolean(q));
-  const multis = [0, 2, 7]
+  const multis = [0, 2, 4]
     .map((m) => pickOne(m, 'multiple_select'))
     .filter((q): q is PrototypeQuizQuestion => Boolean(q));
-  const scenarios = [3, 4, 6]
+  const scenarios = [1, 2, 4]
     .map((m) => pickOne(m, 'scenario'))
     .filter((q): q is PrototypeQuizQuestion => Boolean(q));
 
@@ -299,7 +299,7 @@ export const ADVANCED_FULL_LEVEL_MIXED_QUIZ: PrototypeQuizQuestion[] =
 /**
  * Returns the quiz question list for an active quiz session:
  * - For Advanced: returns 15 mixed-format questions (6 Single MCQ, 3 T/F, 3 Multiple Select, 3 Scenario)
- *   for either the requested module (0..7) or the full Advanced level.
+ *   for either the requested module (0..5) or the full Advanced level.
  * - For Basic & Intermediate: preserves existing level/module question sets.
  */
 export function getQuizQuestionsForSession(
@@ -387,24 +387,6 @@ export const INITIAL_REVIEWER_DRAFTS: PrototypeReviewerDraftItem[] = [
     reviewerNote: 'शिक्षक तालिमका लागि स्पष्ट र सान्दर्भिक छ; अन्तिम भाषा जाँच बाँकी।',
   },
   {
-    id: 'draft-adv-02',
-    status: 'draft',
-    levelId: 'advanced',
-    moduleTitle: 'Module 03: RAG and Educational Knowledge Systems',
-    lessonTitle: 'स्रोत उद्धरणसहितको उत्तर र प्रमाणिकरण (Verification) अभ्यास',
-    type: 'true_false',
-    difficulty: 'challenging',
-    createdDate: '२०८३ पुस २',
-    sourceSummary: 'Advanced Module 03 पाठबाट प्रस्तावित True/False मस्यौदा',
-    prompt:
-      'सही वा गलत: RAG प्रणाली जडान गरिएको शैक्षिक सहायकले कहिल्यै गल्ती नगर्ने भएकाले शिक्षकले स्रोत उद्धरण जाँच्नुपर्दैन।',
-    options: ['सही (True)', 'गलत (False)'],
-    correctOptionIndex: 1,
-    explanation:
-      'गलत हो। RAG ले सटीकता बढाए पनि गलत खण्ड छनोट वा व्याख्या त्रुटि हुन सक्ने भएकाले मानवीय प्रमाणिकरण आवश्यक छ।',
-    reviewerNote: 'भ्रामक धारणा हटाउन उपयोगी True/False प्रश्न।',
-  },
-  {
     id: 'approved-basic-01',
     status: 'approved',
     levelId: 'basic',
@@ -449,7 +431,7 @@ export const INITIAL_REVIEWER_DRAFTS: PrototypeReviewerDraftItem[] = [
     id: 'draft-adv-ms-03',
     status: 'draft',
     levelId: 'advanced',
-    moduleTitle: 'Module 07: AI Question Banks and Assessment',
+    moduleTitle: 'Module 06: AI Question Banks and Assessment',
     lessonTitle: 'गुणस्तरीय प्रश्न समीक्षा र आंशिक अङ्क ढाँचा',
     type: 'multiple_select',
     difficulty: 'medium',

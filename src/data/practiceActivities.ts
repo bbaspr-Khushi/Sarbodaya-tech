@@ -710,117 +710,9 @@ function buildAdvancedActivities(): PracticeActivity[] {
       },
     },
 
-    // Module 03: RAG and Educational Knowledge Systems
+    // Module 03: AI-Powered Lesson Planning
     {
       m: 2,
-      l: 0,
-      type: 'short_answer',
-      title: 'शिक्षकका लागि RAG को सरल अवधारणा व्याख्या',
-      instructions:
-        'सहकर्मी शिक्षकलाई RAG (Retrieval-Augmented Generation) भनेको के हो र यो किन सामान्य च्याटबटभन्दा विद्यालयका लागि सुरक्षित छ भनी बुझाउनुहोस्।',
-      requiredTask: '२–४ वाक्यमा सरल उदाहरणसहित व्याख्या लेख्नुहोस्।',
-      config: {
-        questionPrompt:
-          'Retrieval-Augmented Generation (RAG) ले स्कूलको पाठ्यपुस्तक वा नियम पुस्तिकाबाट उत्तर दिँदा कसरी शुद्धता बढाउँछ?',
-        rubricChecklist: [
-          'पहिले आफ्नै स्रोत/दस्तावेज खोज्ने (Retrieval) प्रक्रिया उल्लेख गरियो',
-          'त्यही खोजिएको प्रमाणका आधारमा उत्तर तयार पार्ने (Generation) कुरा खुलाइयो',
-        ],
-        keyConcepts: ['स्रोत', 'खोज', 'retrieval', 'पुस्तक', 'पाठ्यपुस्तक', 'कागजात', 'आधार', 'शुद्ध', 'अनुमान'],
-        modelAnswer:
-          'RAG ले पहिले विद्यालयले राखेको आधिकारिक पाठ्यपुस्तक वा दस्तावेजबाट सान्दर्भिक भाग खोज्छ (Retrieve) र त्यसैको आधारमा मात्र उत्तर तयार पार्छ (Generate)। यसले अनुमान कम गरी पाठ्यक्रमअनुसार सही उत्तर दिन मद्दत गर्छ।',
-      },
-    },
-    {
-      m: 2,
-      l: 1,
-      type: 'workflow',
-      title: 'Knowledge Base र Retrieval प्रणाली कार्यचरण क्रम',
-      instructions:
-        'शैक्षिक Knowledge Base र Retrieval प्रणालीले विद्यार्थी वा शिक्षकको प्रश्नको उत्तर दिँदा अपनाउने क्रम मिलाउनुहोस्।',
-      requiredTask: '१ देखि ४ सम्म सही क्रम मिलाउनुहोस्।',
-      config: {
-        steps: [
-          { id: 'index_docs', label: '१. शैक्षिक दस्तावेजहरूलाई साना सन्दर्भ खण्ड (Chunks) मा व्यवस्थित गरी संग्रह गर्ने', hint: 'पहिले दस्तावेजहरू खोज्न मिल्ने गरी तयार राखिन्छ।' },
-          { id: 'retrieve_match', label: '२. शिक्षक वा विद्यार्थीको प्रश्नसँग मिल्ने सान्दर्भिक खण्डहरू खोजेर तान्ने (Retrieve)', hint: 'प्रश्न आएपछि मिल्दो खण्ड निकालिन्छ।' },
-          { id: 'generate_with_context', label: '३. तानिएका सन्दर्भ खण्ड र उद्धरण जोडेर AI बाट सरल उत्तर तयार पार्ने', hint: 'खोजिएको प्रमाणसँगै उत्तर बनाइन्छ।' },
-          { id: 'teacher_verify', label: '४. उद्धरण लिंक जाँचेर कक्षामा प्रयोग गर्न स्वीकृत गर्ने', hint: 'अन्तिम शैक्षिक जाँच शिक्षकबाट हुन्छ।' },
-        ],
-        initialOrder: ['retrieve_match', 'index_docs', 'teacher_verify', 'generate_with_context'],
-      },
-    },
-    {
-      m: 2,
-      l: 2,
-      type: 'document_task',
-      title: 'पाठ्यपुस्तक र विद्यालय कागजात Knowledge Index योजना',
-      instructions:
-        'शैक्षिक Knowledge Assistant का लागि कुन-कुन विद्यालय दस्तावेज राख्ने र प्रत्येकमा कस्तो Metadata राख्ने योजना बनाउनुहोस्।',
-      requiredTask: 'दस्तावेज प्रकार, वर्गीकरण र अद्यावधिक योजना भर्नुहोस्।',
-      config: {
-        fields: [
-          { id: 'doc_types', label: '१. समावेश गरिने शैक्षिक दस्तावेजहरू', placeholder: 'उदा: कक्षा ७–८ पाठ्यपुस्तक, विज्ञान प्रयोगशाला निर्देशिका, विद्यालय शैक्षिक पात्रो...', minLength: 12 },
-          { id: 'metadata_tags', label: '२. खोज सजिलो बनाउने विवरण (Metadata)', placeholder: 'उदा: कक्षा, विषय, एकाइ नम्बर, प्रकाशन वर्ष...', minLength: 10 },
-          { id: 'exclusion_rule', label: '३. नराखिने संवेदनशील सामग्रीको सीमा', placeholder: 'उदा: विद्यार्थीको निजी नम्बर, ग्रेडसिट वा गोप्य प्रशासनिक कागजात नराख्ने...', minLength: 10 },
-        ],
-        checklistItems: [
-          'प्रत्येक दस्तावेजमा कक्षा र विषय स्पष्ट छ',
-          'व्यक्तिगत वा संवेदनशील विद्यार्थी डेटा बाहिर राखिएको छ',
-        ],
-        modelOutline: 'संग्रह: CDC पाठ्यपुस्तक + शैक्षिक पात्रो | Metadata: कक्षा, विषय, एकाइ, वर्ष | नियम: व्यक्तिगत छात्र डेटा शून्य।',
-      },
-    },
-    {
-      m: 2,
-      l: 3,
-      type: 'prompt',
-      title: 'शैक्षिक Knowledge Assistant प्रोटोटाइप Prompt डिजाइन',
-      instructions:
-        'कुनै शिक्षकले बनाउने शैक्षिक Knowledge Assistant का लागि System Instruction (Prompt) लेख्नुहोस्, जसमा स्रोत बाहिरका अनुमानित उत्तर रोक्ने नियम होस्।',
-      requiredTask: 'शिक्षण भूमिका, स्रोत सीमा र उत्तर ढाँचासहितको Prompt तयार पार्नुहोस्।',
-      config: {
-        weakPromptExample: 'कमजोर निर्देशन: "विद्यार्थीका सबै प्रश्नको उत्तर देऊ।"',
-        starterHint: 'उदाहरण: "दिइएको पाठ्यपुस्तक सन्दर्भबाट मात्र उत्तर दिनुहोस्; सन्दर्भ नभए स्पष्ट भन्नुहोस्..."',
-        structureChecklist: DEFAULT_PROMPT_CHECKLIST,
-        sampleStrongPrompt:
-          'तपाईँ कक्षा ९ विज्ञानको शैक्षिक सहायक हुनुहुन्छ। दिइएको पाठ्यपुस्तक सन्दर्भ खण्डबाट मात्र सरल नेपालीमा ३ बुँदाभित्र उत्तर दिनुहोस् र एकाइ/पृष्ठ उल्लेख गर्नुहोस्। यदि सन्दर्भमा उत्तर छैन भने अनुमान नगरी "यो जानकारी उपलब्ध सन्दर्भमा छैन" भन्नुहोस्।',
-      },
-    },
-    {
-      m: 2,
-      l: 4,
-      type: 'scenario',
-      title: 'उद्धरणसहित उत्तर र Verification निर्णय अभ्यास',
-      instructions:
-        'Knowledge Assistant ले दिएको उत्तरमा उद्धरण (Citation) र मुख्य पाठ फरक देखिएमा शिक्षकले के गर्नुपर्छ?',
-      requiredTask: 'उचित प्रमाणिकरण कदम छान्नुहोस्।',
-      config: {
-        scenarioContext:
-          'तपाईँको शैक्षिक सहायकले "प्रकाश संश्लेषण" को समीकरण लेख्दै गर्दा उद्धरणमा एकाइ ३ देखायो तर सूत्रमा एउटा अङ्क छुटाएको पाइयो।',
-        allowMultiple: false,
-        options: [
-          {
-            id: 'open_source_fix',
-            label: 'उद्धरण गरिएको एकाइ ३ को मूल पाठ्यपुस्तक पृष्ठ खोलेर सूत्र सच्याई विद्यार्थीलाई दिने',
-            rationale: 'बिल्कुल सही — उद्धरणले मूल पृष्ठमा छिटो पुग्न मद्दत गर्छ र शिक्षकले त्रुटि सच्याउँछन्।',
-            isRecommended: true,
-          },
-          {
-            id: 'trust_citation_blindly',
-            label: 'उद्धरण देखिएको छ भन्दै मूल पृष्ठ नहेरी प्रयोग गर्ने',
-            rationale: 'उद्धरण हुँदैमा सारांश वा सूत्रमा त्रुटि नहुने ग्यारेन्टी हुँदैन।',
-            isRecommended: false,
-          },
-        ],
-        acceptableOptionIds: ['open_source_fix'],
-        modelTakeaway:
-          'Citation हुनुको वास्तविक उद्देश्य उत्तर छिटो प्रमाणित (Verify) गर्नु हो, आँखा चिम्लेर विश्वास गर्नु होइन।',
-      },
-    },
-
-    // Module 04: AI-Powered Lesson Planning
-    {
-      m: 3,
       l: 0,
       type: 'workflow',
       title: 'आधुनिक पाठ योजना (Lesson Plan) संरचना क्रम',
@@ -839,7 +731,7 @@ function buildAdvancedActivities(): PracticeActivity[] {
       },
     },
     {
-      m: 3,
+      m: 2,
       l: 1,
       type: 'prompt',
       title: '४५-मिनेटे पाठ योजना निर्माण Prompt लेखन',
@@ -855,7 +747,7 @@ function buildAdvancedActivities(): PracticeActivity[] {
       },
     },
     {
-      m: 3,
+      m: 2,
       l: 2,
       type: 'document_task',
       title: 'उद्देश्य, गतिविधि र मूल्याङ्कन तालमेल (Alignment) कार्यपत्र',
@@ -876,7 +768,7 @@ function buildAdvancedActivities(): PracticeActivity[] {
       },
     },
     {
-      m: 3,
+      m: 2,
       l: 3,
       type: 'scenario',
       title: 'विविध सिकाइ स्तर (Differentiation) कक्षा गतिविधि छनोट',
@@ -913,7 +805,7 @@ function buildAdvancedActivities(): PracticeActivity[] {
       },
     },
     {
-      m: 3,
+      m: 2,
       l: 4,
       type: 'short_answer',
       title: 'AI पाठ योजना समीक्षा र सुधार अभ्यास',
@@ -935,9 +827,9 @@ function buildAdvancedActivities(): PracticeActivity[] {
       },
     },
 
-    // Module 05: AI for Slides and Presentations
+    // Module 04: AI for Slides and Presentations
     {
-      m: 4,
+      m: 3,
       l: 0,
       type: 'document_task',
       title: 'शैक्षिक प्रस्तुतीकरण (Presentation) रूपरेखा निर्माण',
@@ -958,7 +850,7 @@ function buildAdvancedActivities(): PracticeActivity[] {
       },
     },
     {
-      m: 4,
+      m: 3,
       l: 1,
       type: 'prompt',
       title: 'कक्षा सुहाउँदो Slides Prompt लेखन अभ्यास',
@@ -974,7 +866,7 @@ function buildAdvancedActivities(): PracticeActivity[] {
       },
     },
     {
-      m: 4,
+      m: 3,
       l: 2,
       type: 'scenario',
       title: 'विद्यार्थी-मैत्री दृश्य स्लाइड डिजाइन छनोट',
@@ -1011,7 +903,7 @@ function buildAdvancedActivities(): PracticeActivity[] {
       },
     },
     {
-      m: 4,
+      m: 3,
       l: 3,
       type: 'document_task',
       title: 'स्लाइडका लागि Speaker Notes र कक्षा छलफल स्रोत तयारी',
@@ -1031,7 +923,7 @@ function buildAdvancedActivities(): PracticeActivity[] {
       },
     },
     {
-      m: 4,
+      m: 3,
       l: 4,
       type: 'short_answer',
       title: 'प्रस्तुतीकरण शुद्धता र कक्षा उपयुक्तता जाँच अभ्यास',
@@ -1052,9 +944,9 @@ function buildAdvancedActivities(): PracticeActivity[] {
       },
     },
 
-    // Module 06: AI Video and Multimedia Creation
+    // Module 05: AI Video and Multimedia Creation
     {
-      m: 5,
+      m: 4,
       l: 0,
       type: 'document_task',
       title: '३-मिनेटे शैक्षिक भिडियो स्क्रिप्ट (Scripting) तयारी',
@@ -1075,7 +967,7 @@ function buildAdvancedActivities(): PracticeActivity[] {
       },
     },
     {
-      m: 5,
+      m: 4,
       l: 1,
       type: 'prompt',
       title: 'शैक्षिक चित्र र Diagram का लागि सुरक्षित Image Prompt लेखन',
@@ -1092,7 +984,7 @@ function buildAdvancedActivities(): PracticeActivity[] {
       },
     },
     {
-      m: 5,
+      m: 4,
       l: 2,
       type: 'workflow',
       title: 'AI Voice र अडियो स्पष्टता निर्माण कार्यप्रवाह',
@@ -1110,7 +1002,7 @@ function buildAdvancedActivities(): PracticeActivity[] {
       },
     },
     {
-      m: 5,
+      m: 4,
       l: 3,
       type: 'document_task',
       title: 'शैक्षिक भिडियो प्रोटोटाइप निर्माण कार्यतालिका',
@@ -1131,7 +1023,7 @@ function buildAdvancedActivities(): PracticeActivity[] {
       },
     },
     {
-      m: 5,
+      m: 4,
       l: 4,
       type: 'scenario',
       title: 'शैक्षिक मिडियामा प्रतिलिपि अधिकार (Copyright) र जिम्मेवार प्रयोग',
@@ -1168,9 +1060,9 @@ function buildAdvancedActivities(): PracticeActivity[] {
       },
     },
 
-    // Module 07: AI Question Banks and Assessment
+    // Module 06: AI Question Banks and Assessment
     {
-      m: 6,
+      m: 5,
       l: 0,
       type: 'prompt',
       title: 'Bloom तहअनुसार MCQs र प्रश्न निर्माण Prompt लेखन',
@@ -1186,7 +1078,7 @@ function buildAdvancedActivities(): PracticeActivity[] {
       },
     },
     {
-      m: 6,
+      m: 5,
       l: 1,
       type: 'document_task',
       title: 'सिकाइ उद्देश्य-आधारित Question Bank Blueprint तयारी',
@@ -1207,7 +1099,7 @@ function buildAdvancedActivities(): PracticeActivity[] {
       },
     },
     {
-      m: 6,
+      m: 5,
       l: 2,
       type: 'scenario',
       title: 'निष्पक्ष र गुणस्तरीय कक्षा क्विज छनोट अभ्यास',
@@ -1238,7 +1130,7 @@ function buildAdvancedActivities(): PracticeActivity[] {
       },
     },
     {
-      m: 6,
+      m: 5,
       l: 3,
       type: 'document_task',
       title: 'उत्तर कुञ्जिका (Answer Key) र Rubric लेखन अभ्यास',
@@ -1259,7 +1151,7 @@ function buildAdvancedActivities(): PracticeActivity[] {
       },
     },
     {
-      m: 6,
+      m: 5,
       l: 4,
       type: 'short_answer',
       title: 'AI प्रश्नपत्रमा अस्पष्टता र शुद्धता समीक्षा अभ्यास',
@@ -1281,124 +1173,6 @@ function buildAdvancedActivities(): PracticeActivity[] {
       },
     },
 
-    // Module 08: AI Automation and Educational Innovation
-    {
-      m: 7,
-      l: 0,
-      type: 'short_answer',
-      title: 'शिक्षण कार्यमा Automation उपयुक्त र अनुपयुक्त क्षेत्र पहिचान',
-      instructions:
-        'शिक्षकका दैनिक काममध्ये कुन दोहोरिने प्रशासनिक काम Automation गर्न उपयुक्त छ र कुन काम शिक्षक आफैँले गर्नुपर्छ लेख्नुहोस्।',
-      requiredTask: '१ उपयुक्त र १ अनुपयुक्त कार्य उदाहरणसहित लेख्नुहोस्।',
-      config: {
-        questionPrompt:
-          'शिक्षकको कार्यबोझ घटाउन कुन काममा Automation उपयोगी हुन्छ, र कुन निर्णय कहिल्यै पूर्ण स्वचालित छोड्नुहुँदैन?',
-        rubricChecklist: [
-          'साप्ताहिक पाठ ढाँचा, सूचना प्रारूप वा प्रश्न क्रमबद्ध गर्ने जस्ता दोहोरिने काम छानियो',
-          'अन्तिम ग्रेड निर्णय, अनुशासन वा विद्यार्थी परामर्श मानव शिक्षककै रहने उल्लेख गरियो',
-        ],
-        keyConcepts: ['दोहोरि', 'ढाँचा', 'प्रशासन', 'ग्रेड', 'मूल्याङ्कन', 'परामर्श', 'निर्णय', 'मानव', 'शिक्षक'],
-        modelAnswer:
-          'अभिभावक सूचना टेम्प्लेट, साप्ताहिक पाठ योजना तालिका र अभ्यास क्विज प्रारूप तयार पार्ने दोहोरिने कार्यमा Automation उपयोगी हुन्छ; तर विद्यार्थीको अन्तिम अङ्क निर्धारण, मनोवैज्ञानिक परामर्श र कक्षा न्यायसम्बन्धी निर्णय मानव शिक्षकबाटै हुनुपर्छ।',
-      },
-    },
-    {
-      m: 7,
-      l: 1,
-      type: 'workflow',
-      title: 'शिक्षक उत्पादकत्व कार्यप्रवाह (Teacher Workflow) क्रम अभ्यास',
-      instructions:
-        'हप्ताको शिक्षण तयारी र मूल्याङ्कनलाई व्यवस्थित बनाउने शिक्षक कार्यप्रवाह क्रम मिलाउनुहोस्।',
-      requiredTask: '१ देखि ५ सम्म चरणहरू क्रमबद्ध गर्नुहोस्।',
-      config: {
-        steps: [
-          { id: 'curriculum_map', label: '१. साप्ताहिक पाठ्यक्रम लक्ष्य र पाठ्यपुस्तक पृष्ठ एकै ठाउँमा राख्ने', hint: 'पहिले साप्ताहिक शैक्षिक लक्ष्य तय हुन्छ।' },
-          { id: 'generate_drafts', label: '२. पाठ योजना, स्लाइड रूपरेखा र अभ्यास प्रश्नको मस्यौदा टेम्प्लेटबाट तयार पार्ने', hint: 'दोहोरिने ढाँचा एकैसाथ तयार गरिन्छ।' },
-          { id: 'educator_review', label: '३. शिक्षकले विषय शुद्धता, भाषा र कक्षाको स्तर जाँची स्वीकृत गर्ने', hint: 'कक्षाअघि मानवीय स्वीकृति अनिवार्य छ।' },
-          { id: 'teach_collect', label: '४. कक्षामा शिक्षण गर्ने र विद्यार्थीको बुझाइ तथा प्रश्न टिपोट गर्ने', hint: 'प्रत्यक्ष शिक्षण र अवलोकन गरिन्छ।' },
-          { id: 'refine_bank', label: '५. विद्यार्थीलाई कठिन लागेका बुँदा समेटेर अर्को हप्ताका लागि सामग्री सुधार गर्ने', hint: 'पृष्ठपोषणबाट अर्को चक्र सुध्रिन्छ।' },
-        ],
-        initialOrder: ['generate_drafts', 'curriculum_map', 'teach_collect', 'educator_review', 'refine_bank'],
-      },
-    },
-    {
-      m: 7,
-      l: 2,
-      type: 'document_task',
-      title: 'दोहोरिने शैक्षिक कार्य स्वचालन तथा सुरक्षा सीमा योजना',
-      instructions:
-        'आफूले प्रत्येक हप्ता दोहोर्याउनुपर्ने एउटा शिक्षण वा प्रशासनिक काम छानी त्यसको सहज टेम्प्लेट र सुरक्षा नियम बनाउनुहोस्।',
-      requiredTask: 'कार्य, समय बचत र सुरक्षा जाँच खण्ड भर्नुहोस्।',
-      config: {
-        fields: [
-          { id: 'repetitive_task', label: '१. दोहोरिने शैक्षिक कार्य', placeholder: 'उदा: साप्ताहिक गृहकार्य सूचना वा प्रयोगात्मक मूल्याङ्कन Rubric निर्माण...', minLength: 10 },
-          { id: 'template_input', label: '२. मानकीकृत Input विवरण (Template)', placeholder: 'उदा: विषय, कक्षा, पाठ उद्देश्य र म्याद मात्र फेर्ने ढाँचा...', minLength: 12 },
-          { id: 'human_gate', label: '३. मानवीय अनुमोदन बिन्दु (Human Approval Gate)', placeholder: 'पठाउनु वा प्रिन्ट गर्नुअघि शिक्षकले के-के जाँच्ने?', minLength: 10 },
-        ],
-        checklistItems: [
-          'विद्यार्थीको निजी व्यक्तिगत जानकारी स्वचालित बाह्य प्रणालीमा पठाइएको छैन',
-          'अन्तिम प्रकाशनअघि शिक्षक स्वीकृति (Approval) अनिवार्य राखिएको छ',
-        ],
-        modelOutline: 'कार्य: साप्ताहिक अभ्यास पत्र | Input: पाठ उद्देश्य + ३ मुख्य शब्द | Gate: प्रिन्टअघि शिक्षकले प्रश्न र उत्तर कुञ्जिका जाँच्ने।',
-      },
-    },
-    {
-      m: 7,
-      l: 3,
-      type: 'scenario',
-      title: 'शैक्षिक AI Agents मा मानवीय निगरानी (Human Oversight)',
-      instructions:
-        'भविष्यमा विद्यालय प्रणालीमा स्वचालित AI Agent ले अभिभावक सन्देश वा सिकाइ योजना ड्राफ्ट बनाउँदा कुन नियम अनिवार्य हुनुपर्छ?',
-      requiredTask: 'सुरक्षित मानवीय निगरानी अभ्यास छान्नुहोस्।',
-      config: {
-        scenarioContext:
-          'एक विद्यालयमा स्वचालित प्रणालीले हरेक शुक्रबार विद्यार्थीको साप्ताहिक पाठ सारांश मस्यौदा तयार पारेर शिक्षकको खातामा राख्छ।',
-        allowMultiple: true,
-        options: [
-          {
-            id: 'draft_then_approve',
-            label: 'प्रणालीले मस्यौदा (Draft) मात्र बनाउने र शिक्षकले पढी "Send/Approve" थिचेपछि मात्र पठाउने',
-            rationale: 'बिल्कुल सही — "Human-in-the-loop" अनुमोदनले गलत सूचना बाहिर जानबाट रोक्छ।',
-            isRecommended: true,
-          },
-          {
-            id: 'audit_logs',
-            label: 'गलत जानकारी सुधार्न सहज होस् भनी स्रोत र मस्यौदा परिवर्तन हेर्न मिल्ने राख्ने',
-            rationale: 'उत्तरदायित्व र शैक्षिक गुणस्तर कायम राख्न मद्दत गर्छ।',
-            isRecommended: true,
-          },
-          {
-            id: 'auto_send_unreviewed',
-            label: 'शिक्षकले नहेरी सीधै सबै अभिभावकलाई स्वचालित रूपमा पठाउन दिने',
-            rationale: 'समीक्षा बिनाको स्वचालित पठाइले गलत शैक्षिक वा व्यक्तिगत सूचना जाने गम्भीर जोखिम निम्त्याउँछ।',
-            isRecommended: false,
-          },
-        ],
-        acceptableOptionIds: ['draft_then_approve', 'audit_logs'],
-        modelTakeaway:
-          'शैक्षिक AI Agent को काम मस्यौदा तयार गरी समय बचाउनु हो; पठाउने वा लागू गर्ने अन्तिम अधिकार सधैँ शिक्षक/विद्यालयसँग रहनुपर्छ।',
-      },
-    },
-    {
-      m: 7,
-      l: 4,
-      type: 'reflection',
-      title: 'शैक्षिक AI प्रोटोटाइप तथा Capstone शिक्षण चिन्तन',
-      instructions:
-        'Advanced तहको "AI Teaching Assistant for Teachers" Capstone अवधारणा तपाईँको आफ्नै विद्यालय/कक्षामा कसरी लागू गर्नुहुन्छ लेख्नुहोस्।',
-      requiredTask: 'आफ्नो विषयको सिकाइ निष्कर्ष र सुरक्षित कक्षा प्रयोग योजना लेख्नुहोस्।',
-      config: {
-        learnedPrompt:
-          'Advanced तहका मोड्युल (NotebookLM, RAG, Lesson Plan, Slides, Question Bank र Oversight) बाट मैले सिकेको मुख्य शिक्षक सीप:',
-        applyPrompt:
-          'मेरो विद्यालय वा कक्षामा म "AI Teaching Assistant" कसरी बनाउनेछु र कक्षाअघि कसरी समीक्षा गर्नेछु?',
-        privacyNote: 'तपाईँको Capstone चिन्तन निजी रहन्छ र चाहनुभएमा अध्ययन नोट्समा सुरक्षित गर्न सक्नुहुन्छ।',
-        reflectionHints: [
-          'सिकाइ सामग्री तयार भएपछि कक्षाअघि शिक्षकको समीक्षा अनिवार्य रहनेछ।',
-          'विद्यार्थीको निजी डेटा सुरक्षित राख्दै सिकाइ गुणस्तर बढाइनेछ।',
-        ],
-      },
-    },
   ];
 
   return advancedSpecs.map((spec) => {

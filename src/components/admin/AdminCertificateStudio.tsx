@@ -1,5 +1,7 @@
-import { useState, useRef, ChangeEvent } from 'react';
+import { useState, useRef, ChangeEvent, useMemo } from 'react';
+import { Timestamp } from 'firebase/firestore';
 import {
+  AlertTriangle,
   Upload,
   RotateCcw,
   CheckCircle2,
@@ -12,6 +14,7 @@ import {
   ChevronDown,
   ChevronUp,
 } from 'lucide-react';
+import { LevelId } from '../../data/platformContent';
 import {
   CertificateTemplateConfig,
   DEFAULT_CERTIFICATE_TEMPLATE_CONFIG,
@@ -19,6 +22,20 @@ import {
   saveCertificateTemplateConfig,
   resetCertificateTemplateConfig,
 } from '../../lib/exam/certificateConfig';
+import { CertificateDisplayData } from '../../lib/exam/certificateExporter';
+import { MunicipalCertificateCard } from '../exam/MunicipalCertificateCard';
+
+const PREVIEW_SAMPLE_IDS: Record<LevelId, string> = {
+  basic: 'ASB-SAMPLE-2026',
+  intermediate: 'ASI-SAMPLE-2026',
+  advanced: 'ASW-SAMPLE-2026',
+};
+
+const PREVIEW_LEVEL_OPTIONS: Array<{ id: LevelId; label: string }> = [
+  { id: 'basic', label: 'Basic (आधारभूत)' },
+  { id: 'intermediate', label: 'Intermediate (मध्यम)' },
+  { id: 'advanced', label: 'Advanced (उच्च)' },
+];
 
 export function AdminCertificateStudio() {
   const [isOpen, setIsOpen] = useState(false);
@@ -26,7 +43,20 @@ export function AdminCertificateStudio() {
     getCertificateTemplateConfig()
   );
   const [saveSuccess, setSaveSuccess] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const [confirmResetOpen, setConfirmResetOpen] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(false);
+  const [previewLevel, setPreviewLevel] = useState<LevelId>('basic');
+
+  const previewCertificate = useMemo<CertificateDisplayData>(
+    () => ({
+      certificateId: PREVIEW_SAMPLE_IDS[previewLevel],
+      learnerName: 'नमुना सहभागीको नाम',
+      certificateLevel: previewLevel,
+      issuedAt: Timestamp.now(),
+    }),
+    [previewLevel]
+  );
 
   // File upload refs
   const emblemRef = useRef<HTMLInputElement>(null);
@@ -43,10 +73,13 @@ export function AdminCertificateStudio() {
     if (!file) return;
 
     if (file.size > 2 * 1024 * 1024) {
-      alert('फाइल आकार २ MB भन्दा सानो हुनुपर्छ।');
+      setUploadError('फाइल आकार २ MB भन्दा सानो हुनुपर्छ।');
+      e.target.value = '';
+      setTimeout(() => setUploadError(null), 5000);
       return;
     }
 
+    setUploadError(null);
     const reader = new FileReader();
     reader.onload = (event) => {
       const result = event.target?.result as string;
@@ -69,17 +102,18 @@ export function AdminCertificateStudio() {
 
   const handleSave = () => {
     saveCertificateTemplateConfig(config);
+    setUploadError(null);
     setSaveSuccess(true);
     setTimeout(() => setSaveSuccess(false), 3500);
   };
 
-  const handleReset = () => {
-    if (confirm('के तपाईं प्रमाणपत्रको सबै सेटिङ पूर्वनिर्धारित बागलुङ वडा नं. १० नमुना ढाँचामा फर्काउन चाहनुहुन्छ?')) {
-      const def = resetCertificateTemplateConfig();
-      setConfig(def);
-      setSaveSuccess(true);
-      setTimeout(() => setSaveSuccess(false), 3500);
-    }
+  const handleConfirmReset = () => {
+    const def = resetCertificateTemplateConfig();
+    setConfig(def);
+    setConfirmResetOpen(false);
+    setUploadError(null);
+    setSaveSuccess(true);
+    setTimeout(() => setSaveSuccess(false), 3500);
   };
 
   return (
@@ -131,6 +165,16 @@ export function AdminCertificateStudio() {
         <div className="p-3.5 rounded-xl bg-[#F0FDF4] border border-[#BBF7D0] flex items-center gap-2 text-xs sm:text-sm text-[#15803D]">
           <CheckCircle2 className="w-4 h-4 text-[#15803D] shrink-0" />
           <span>प्रमाणपत्र ढाँचा सफलतापूर्वक सुरक्षित भयो! अब नयाँ प्रमाणपत्रहरू यसै अनुसार प्रदर्शित हुनेछन्।</span>
+        </div>
+      )}
+
+      {uploadError && (
+        <div
+          role="alert"
+          className="p-3.5 rounded-xl bg-[#FEF2F2] border border-[#FECACA] flex items-center gap-2 text-xs sm:text-sm text-[#DC2626]"
+        >
+          <AlertTriangle className="w-4 h-4 text-[#DC2626] shrink-0" />
+          <span>{uploadError}</span>
         </div>
       )}
 
@@ -481,14 +525,36 @@ export function AdminCertificateStudio() {
 
           {/* Action Bar */}
           <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#E5EAF2]">
-            <button
-              type="button"
-              onClick={handleReset}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#DC2626] bg-[#FEF2F2] hover:bg-[#FEE2E2] border border-[#FECACA] rounded-xl cursor-pointer"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              <span>पूर्वनिर्धारित नमुनामा फर्काउनुहोस्</span>
-            </button>
+            {confirmResetOpen ? (
+              <div className="flex flex-wrap items-center gap-2 p-2.5 rounded-xl bg-[#FEF2F2] border border-[#FECACA]">
+                <span className="text-xs font-medium text-[#991B1B]">
+                  पूर्वनिर्धारित बागलुङ वडा नं. १० ढाँचामा फर्काउने हो?
+                </span>
+                <button
+                  type="button"
+                  onClick={handleConfirmReset}
+                  className="px-3 py-1.5 text-xs font-bold text-white bg-[#DC2626] hover:bg-[#B91C1C] rounded-lg cursor-pointer"
+                >
+                  हो, फर्काउनुहोस्
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConfirmResetOpen(false)}
+                  className="px-3 py-1.5 text-xs font-semibold text-[#334155] bg-white hover:bg-[#F8FAFC] border border-[#CBD5E1] rounded-lg cursor-pointer"
+                >
+                  रद्द
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setConfirmResetOpen(true)}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#DC2626] bg-[#FEF2F2] hover:bg-[#FEE2E2] border border-[#FECACA] rounded-xl cursor-pointer"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>पूर्वनिर्धारित नमुनामा फर्काउनुहोस्</span>
+              </button>
+            )}
 
             <div className="flex items-center gap-2">
               <button
@@ -512,168 +578,62 @@ export function AdminCertificateStudio() {
         </div>
       )}
 
-      {/* Live Preview Modal */}
+      {/* Live Preview Modal using the exact shared MunicipalCertificateCard */}
       {previewOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs overflow-y-auto">
-          <div className="bg-white rounded-3xl max-w-4xl w-full p-6 shadow-2xl space-y-4 my-8">
-            <div className="flex items-center justify-between border-b border-[#E5EAF2] pb-3">
-              <h3 className="font-display font-bold text-base text-[#172033] flex items-center gap-2">
-                <Eye className="w-4 h-4 text-[#2563EB]" />
-                <span>प्रमाणपत्र प्रत्यक्ष पूर्वावलोकन (Certificate Live Preview)</span>
-              </h3>
-              <button
-                type="button"
-                onClick={() => setPreviewOpen(false)}
-                className="px-3 py-1 text-xs font-semibold text-[#64748B] hover:text-[#172033] bg-[#F1F5F9] rounded-lg cursor-pointer"
-              >
-                बन्द गर्नुहोस् (Close)
-              </button>
+        <div
+          className="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-3 sm:p-6 bg-black/60 backdrop-blur-xs overflow-y-auto"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Certificate Live Preview"
+        >
+          <div className="bg-white rounded-3xl max-w-6xl w-full p-4 sm:p-6 shadow-2xl space-y-4 my-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5EAF2] pb-3">
+              <div>
+                <h3 className="font-display font-bold text-base text-[#172033] flex items-center gap-2">
+                  <Eye className="w-4 h-4 text-[#2563EB]" />
+                  <span>प्रमाणपत्र प्रत्यक्ष पूर्वावलोकन (Certificate Live Preview)</span>
+                </h3>
+                <p className="text-xs text-[#64748B] mt-0.5">
+                  यो पूर्वावलोकन वास्तविक शिक्षार्थी प्रमाणपत्र, प्रिन्ट, PNG र PDF डाउनलोडसँग एउटै साझा टेम्पलेट प्रयोग गर्छ (नमुना डेटा मात्र)।
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <div
+                  className="inline-flex rounded-xl bg-[#F1F5F9] p-1 gap-1"
+                  role="group"
+                  aria-label="Select sample certificate level"
+                >
+                  {PREVIEW_LEVEL_OPTIONS.map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => setPreviewLevel(opt.id)}
+                      className={`px-3 py-1.5 text-xs font-semibold rounded-lg cursor-pointer transition-colors ${
+                        previewLevel === opt.id
+                          ? 'bg-[#1E3A8A] text-white shadow-xs'
+                          : 'text-[#334155] hover:bg-white'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setPreviewOpen(false)}
+                  className="px-3.5 py-1.5 text-xs font-semibold text-[#334155] hover:text-[#172033] bg-[#F1F5F9] hover:bg-[#E2E8F0] rounded-xl cursor-pointer"
+                >
+                  बन्द गर्नुहोस् (Close)
+                </button>
+              </div>
             </div>
 
-            {/* Certificate Preview Card */}
-            <div className="relative overflow-hidden rounded-2xl bg-white border-[3px] border-[#1E3A8A] shadow-lg p-4 sm:p-8 text-center">
-              {/* Corner Accents */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -top-12 -left-12 h-32 w-32 rotate-45 bg-gradient-to-br from-[#2563EB] to-[#0EA5E9] opacity-90"
+            <div className="rounded-2xl bg-[#F8FAFC] border border-[#E5EAF2] p-2 sm:p-4">
+              <MunicipalCertificateCard
+                certificate={previewCertificate}
+                template={config}
+                verificationUrl={`https://www.sarbodaya.com.np/#verify/${previewCertificate.certificateId}`}
               />
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -top-10 -right-10 h-28 w-28 rotate-45 bg-gradient-to-bl from-[#F59E0B] to-[#FBBF24] opacity-85"
-              />
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -bottom-12 -right-12 h-32 w-32 rotate-45 bg-gradient-to-tl from-[#1E3A8A] to-[#2563EB] opacity-90"
-              />
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -bottom-10 -left-10 h-28 w-28 rotate-45 bg-gradient-to-tr from-[#0EA5E9] to-[#2563EB] opacity-25"
-              />
-
-              <div className="relative z-10 space-y-4">
-                {/* 3-Zone Header with Vertical Gold Dividers */}
-                <div className="flex items-center justify-between gap-3">
-                  <div className="flex items-center justify-start w-28 shrink-0">
-                    <img
-                      src={config.organizerLogoUrl}
-                      alt="Organizer Emblem"
-                      className="max-h-16 w-auto object-contain"
-                    />
-                  </div>
-                  <div className="w-[1.5px] h-12 bg-[#D97706]/70 shrink-0" />
-                  <div className="space-y-0.5 text-center flex-1 px-2">
-                    <h4 className="font-display text-base sm:text-xl font-black text-[#1E3A8A]">
-                      {config.organizerOffice}
-                    </h4>
-                    <p className="font-display text-xs sm:text-sm font-bold text-[#172033]">
-                      {config.organizerWard}
-                    </p>
-                  </div>
-                  <div className="w-[1.5px] h-12 bg-[#D97706]/70 shrink-0" />
-                  <div className="flex items-center justify-end w-32 shrink-0">
-                    <img
-                      src={config.partnerLogoUrl}
-                      alt="Partner Logo"
-                      className="max-h-16 w-auto object-contain"
-                    />
-                  </div>
-                </div>
-
-                {/* Dark Blue Ribbon Banner */}
-                <div className="flex justify-center">
-                  <div className="px-6 py-1 rounded-sm bg-[#1E3A8A] border border-[#D97706] text-white text-[11px] font-bold">
-                    {config.technicalPartnerText}
-                  </div>
-                </div>
-
-                {/* Main Titles */}
-                <div className="pt-1 space-y-0.5 text-center">
-                  <h3 className="font-display text-base sm:text-xl font-extrabold text-[#1E3A8A]">
-                    AI आधारभूत तह (Basic Level) सफलता प्रमाणपत्र
-                  </h3>
-                  <p className="text-xs sm:text-sm font-medium italic text-[#475569]">
-                    Certificate of Basic AI Literacy & Practical Completion
-                  </p>
-                </div>
-
-                {/* Learner Info & Star Accent */}
-                <div className="py-1.5 space-y-2 text-center">
-                  <p className="text-xs text-[#64748B]">यो प्रमाणित गरिन्छ कि</p>
-                  <div>
-                    <span className="font-display text-xl sm:text-3xl font-black text-[#1D4ED8]">
-                      नमुना सहभागीको नाम
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-center gap-2">
-                    <div className="h-[1px] w-24 bg-[#D97706]/70" />
-                    <span className="text-[#D97706] text-xs">★</span>
-                    <div className="h-[1px] w-24 bg-[#D97706]/70" />
-                  </div>
-                  <p className="text-xs sm:text-sm text-[#334155] max-w-xl mx-auto leading-relaxed pt-1">
-                    {config.organizerOffice}, {config.organizerWard} द्वारा आयोजित AI साक्षरता तथा व्यावहारिक प्रयोगसम्बन्धी कार्यक्रममा {config.rightSignatoryOffice} को प्राविधिक तथा शैक्षिक सहयोगमा सफलतापूर्वक सम्पन्न गर्नुभएको छ ।
-                  </p>
-                </div>
-
-                {/* 3-Column Footer Signatures & Stamp */}
-                <div className="grid grid-cols-3 items-end gap-3 pt-3 border-t border-[#E5EAF2]">
-                  {/* Left Signatory */}
-                  <div className="space-y-1 text-center">
-                    <div className="h-12 flex items-center justify-center">
-                      <img
-                        src={config.leftSignatureUrl}
-                        alt="Left Signature"
-                        className="max-h-full w-auto object-contain mx-auto"
-                      />
-                    </div>
-                    <div className="w-28 mx-auto border-t border-[#CBD5E1]" />
-                    <p className="font-bold text-xs sm:text-sm text-[#172033]">{config.leftSignatoryTitle}</p>
-                    <p className="text-xs font-medium text-[#475569]">{config.leftSignatoryOffice}</p>
-                  </div>
-
-                  {/* Center Column: Grouped Seal & QR Code */}
-                  <div className="space-y-1 text-center flex flex-col items-center justify-center">
-                    <div className="flex items-center justify-center gap-2">
-                      <div className="h-16 w-16 shrink-0 flex items-center justify-center">
-                        <img
-                          src={config.officialSealUrl}
-                          alt="Official Seal"
-                          className="max-h-full w-auto object-contain mx-auto"
-                        />
-                      </div>
-                      <div className="w-14 h-14 bg-white border border-[#CBD5E1] rounded p-0.5 flex items-center justify-center">
-                        <span className="font-mono text-[9px] text-[#2563EB] font-bold">QR CODE</span>
-                      </div>
-                    </div>
-                    <p className="font-mono text-xs text-[#1E3A8A] font-bold">
-                      ID: ASB-CIY0CP-MXZQ
-                    </p>
-                    <p className="text-[11px] text-[#475569]">
-                      Verify at: www.sarbodaya.com.np
-                    </p>
-                  </div>
-
-                  {/* Right Signatory */}
-                  <div className="space-y-1 text-center">
-                    <div className="h-12 flex items-center justify-center">
-                      <img
-                        src={config.rightSignatureUrl}
-                        alt="Right Signature"
-                        className="max-h-full w-auto object-contain mx-auto"
-                      />
-                    </div>
-                    <div className="w-28 mx-auto border-t border-[#CBD5E1]" />
-                    <p className="font-bold text-xs sm:text-sm text-[#172033]">{config.rightSignatoryTitle}</p>
-                    <p className="text-xs font-medium text-[#475569]">{config.rightSignatoryOffice}</p>
-                  </div>
-                </div>
-
-                {/* Base Ribbon */}
-                <div className="pt-2 flex justify-center">
-                  <div className="px-6 py-1 rounded-full bg-[#1E3A8A] border border-[#D97706] text-white text-xs font-serif italic">
-                    — Smart Learning... Brighter Future... —
-                  </div>
-                </div>
-              </div>
             </div>
           </div>
         </div>

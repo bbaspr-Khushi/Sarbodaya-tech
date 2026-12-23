@@ -295,19 +295,19 @@ test('All three course-level question fixtures validate with full module coverag
     assert.equal(coverage.missingEnglishExplanationsCount, 0);
     assert.equal(coverage.missingModules.length, 0);
     if (level.id === 'advanced') {
-      assert.equal(questions.length, 600);
-      assert.deepEqual(coverage.coveredModuleIndices, [0, 1, 2, 3, 4, 5, 6, 7]);
+      assert.equal(questions.length, 450);
+      assert.deepEqual(coverage.coveredModuleIndices, [0, 1, 2, 3, 4, 5]);
     }
   }
 
   const advLevel = COURSE_LEVELS.find((l) => l.id === 'advanced')!;
-  const subsetWithout457 = PROTOTYPE_QUIZ_QUESTIONS.advanced.filter(
-    (q) => ![4, 5, 7].includes(q.moduleIndex)
+  const subsetWithout245 = PROTOTYPE_QUIZ_QUESTIONS.advanced.filter(
+    (q) => ![2, 4, 5].includes(q.moduleIndex)
   );
-  const subsetCoverage = auditLevelFixtureCoverage(advLevel, subsetWithout457);
+  const subsetCoverage = auditLevelFixtureCoverage(advLevel, subsetWithout245);
   assert.deepEqual(
     subsetCoverage.missingModules.map((m) => m.moduleIndex),
-    [4, 5, 7]
+    [2, 4, 5]
   );
 });
 

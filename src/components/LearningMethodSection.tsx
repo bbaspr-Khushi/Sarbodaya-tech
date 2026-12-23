@@ -6,6 +6,7 @@ import {
   Rocket,
 } from 'lucide-react';
 import { LEARNING_METHOD_STEPS, MethodStepId } from '../data/platformContent';
+import { ScrollReveal, SectionAtmosphere } from './motion/ScrollAtmosphere';
 
 const STEP_ICONS: Record<MethodStepId, typeof BookOpenCheck> = {
   learn: BookOpenCheck,
@@ -25,9 +26,17 @@ const STEP_ACCENTS: Record<MethodStepId, { iconBg: string; iconText: string; bor
 
 export function LearningMethodSection() {
   return (
-    <section className="py-12 sm:py-20 border-b border-[#E5EAF2] bg-[#F7F9FC]">
+    <SectionAtmosphere
+      className="py-12 sm:py-20"
+      bgClassName="bg-gradient-to-b from-[#F0FAF9] via-[#F1F5FF] to-[#F5F2FF]"
+      borderClassName="border-b border-[#D6D3F5]/75"
+      gridColor="rgba(79, 70, 229, 0.055)"
+      gridSizePx={36}
+      orbPrimaryClass="bg-[#2563EB]/15"
+      orbSecondaryClass="bg-[#8B5CF6]/16"
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 sm:space-y-12">
-        <div className="text-center max-w-3xl mx-auto space-y-3">
+        <ScrollReveal className="text-center max-w-3xl mx-auto space-y-3">
           <p className="text-sm font-semibold text-[#2563EB]">सिकाइको संरचना · 5-Step Practice</p>
           <h2 className="font-display text-2xl sm:text-4xl font-bold text-[#172033] leading-tight">
             सिकाइको ५-चरण विधि
@@ -36,17 +45,17 @@ export function LearningMethodSection() {
             <strong className="text-[#172033]">Learn → Watch → Practice → Test → Apply</strong>{' '}
             चरणहरू मार्फत Ai Sikau को व्यावहारिक सिकाइ यात्रा सहज रूपमा पूरा गर्नुहोस्।
           </p>
-        </div>
+        </ScrollReveal>
 
         {/* Simple Clean 5-Step Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 sm:gap-6">
-          {LEARNING_METHOD_STEPS.map((step) => {
+          {LEARNING_METHOD_STEPS.map((step, idx) => {
             const Icon = STEP_ICONS[step.id];
             const accent = STEP_ACCENTS[step.id];
             return (
+              <ScrollReveal key={step.id} delayMs={idx * 70} className="flex">
               <div
-                key={step.id}
-                className="bg-white rounded-2xl border border-[#E5EAF2] p-5 sm:p-6 space-y-4 shadow-xs flex flex-col justify-between transition-all hover:border-[#2563EB]/40 hover:shadow-md"
+                className="w-full bg-white/95 backdrop-blur-xs rounded-2xl border border-[#D4DAEF] p-5 sm:p-6 space-y-4 shadow-xs flex flex-col justify-between transition-all hover:border-[#4F46E5]/45 hover:shadow-md hover:-translate-y-0.5"
               >
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
@@ -74,10 +83,11 @@ export function LearningMethodSection() {
                   <span>{step.modeDetail}</span>
                 </div>
               </div>
+              </ScrollReveal>
             );
           })}
         </div>
       </div>
-    </section>
+    </SectionAtmosphere>
   );
 }

@@ -591,11 +591,11 @@ test('Step 08-03 Scenario 4 & 5: Failed Quiz keeps Test in_progress; >=70% requi
   assert.equal(modProgress.summary.stages.test.status, 'completed');
 });
 
-test('Step 08-03 Scenario 6: All 8 Advanced modules have 75 dedicated questions and missing-module UI/engine guard stays intact', async () => {
+test('Step 08-03 Scenario 6: All 6 active Advanced modules have 75 dedicated questions and missing-module UI/engine guard stays intact', async () => {
   const { quizAdapter, repo } = createHarness();
   const uid = 'uid_adv_coverage';
 
-  for (let modIdx = 0; modIdx < 8; modIdx += 1) {
+  for (let modIdx = 0; modIdx < 6; modIdx += 1) {
     const modQs = PROTOTYPE_QUIZ_QUESTIONS.advanced.filter((q) => q.moduleIndex === modIdx);
     assert.equal(modQs.length, 75, `Advanced module ${modIdx} should have 75 questions`);
 
@@ -702,11 +702,11 @@ test('Step 08-03 Scenario 7, 8 & 9: Apply validation rejects <25 chars and white
   assert.equal(loaded.summary.stages.apply.status, 'completed');
 });
 
-test('Step 08-03 Scenario 10: Advanced Module 08 Capstone requires explicit human-review confirmation and is never auto-checked', async () => {
+test('Step 08-03 Scenario 10: Advanced Module 06 Capstone requires explicit human-review confirmation and is never auto-checked', async () => {
   const { service } = createHarness();
-  const uid = 'uid_capstone_adv8';
+  const uid = 'uid_capstone_adv6';
   const advLevel = COURSE_LEVELS.find((l) => l.id === 'advanced')!;
-  const capstonePrompt = getModuleApplyPrompt(advLevel, 7, advLevel.modules[7]);
+  const capstonePrompt = getModuleApplyPrompt(advLevel, 5, advLevel.modules[5]);
   assert.ok(capstonePrompt.capstoneReviewLabel);
 
   const validSummary =
@@ -725,7 +725,7 @@ test('Step 08-03 Scenario 10: Advanced Module 08 Capstone requires explicit huma
   const blockedCapstone = await service.saveApplyStage({
     uid,
     levelId: 'advanced',
-    moduleIndex: 7,
+    moduleIndex: 5,
     summary: validSummary,
     checklistDone: true,
     capstoneReviewConfirmed: false,
@@ -740,7 +740,7 @@ test('Step 08-03 Scenario 10: Advanced Module 08 Capstone requires explicit huma
   const allowedCapstone = await service.saveApplyStage({
     uid,
     levelId: 'advanced',
-    moduleIndex: 7,
+    moduleIndex: 5,
     summary: validSummary,
     checklistDone: true,
     capstoneReviewConfirmed: true,

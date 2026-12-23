@@ -367,7 +367,7 @@ export const MASTER_EXAM_QUESTIONS: MasterExamQuestion[] = [
 
   // ============================================================================
   // LEVEL 3: ADVANCED — TEACHERS & EDUCATORS FOCUS
-  // (10 Questions: 5 Single Choice + 3 Multiple Select + 2 True/False)
+  // (6 Questions aligned with the 6 active Advanced modules: 01–06)
   // ============================================================================
   {
     id: 'me-adv-01',
@@ -406,65 +406,11 @@ export const MASTER_EXAM_QUESTIONS: MasterExamQuestion[] = [
       'NotebookLM मा हुने Source-grounded Citation क्लिक गरेर शिक्षकले AI को उत्तर मूल पाठ्यपुस्तकको कुन खण्डबाट आएको हो तुरुन्त प्रमाणित गर्न सक्छन्।',
   },
   {
-    id: 'me-adv-03',
-    levelId: 'advanced',
-    moduleIndex: 2,
-    moduleTitle: 'Module 03: RAG and Educational Knowledge Systems',
-    sourceRef: 'advanced-m2-l0-q3',
-    type: 'single_choice',
-    prompt: 'विद्यालयको पाठ्यक्रम वा शैक्षिक ज्ञान प्रणालीमा प्रयोग हुने RAG (Retrieval-Augmented Generation) का तीन मुख्य चरणहरूको सही क्रम कुन हो?',
-    options: [
-      'कम्प्युटर तालिम -> विद्यालय हार्डवेयर जडान -> व्यावसायिक प्रणाली बिक्री',
-      'निबन्ध लेखन -> स्लाइडको रङ छनोट -> कक्षा भिडियो सम्पादन तथा प्रकाशन',
-      'स्रोत खोज/प्राप्ति (Retrieve) -> सन्दर्भ संयोजन (Augment) -> उत्तर निर्माण (Generate)',
-      'कागजात प्रिन्ट -> पुराना फाइल डिलिट -> अनियमित भाषामा छिटो अनुवाद',
-    ],
-    correctOptionIndices: [2],
-    explanation:
-      'RAG मा पहिले ज्ञान भण्डारबाट मिल्दो शैक्षिक अंश Retrieve गरिन्छ, प्रश्नसँगै Augment गरिन्छ र त्यसै स्रोतको सीमामा उत्तर Generate हुन्छ।',
-  },
-  {
-    id: 'me-adv-04',
-    levelId: 'advanced',
-    moduleIndex: 4,
-    moduleTitle: 'Module 05: AI for Slides and Presentations',
-    sourceRef: 'advanced-m4-l0-q2',
-    type: 'single_choice',
-    prompt: 'कक्षा शिक्षणका लागि AI बाट Presentation Slides बनाउँदा "एक स्लाइड, एक मुख्य विचार" नियम अपनाउनुको शैक्षिक फाइदा के हो?',
-    options: [
-      'एउटै स्लाइडमा सम्पूर्ण अध्यायको विस्तृत अनुच्छेद र सबै प्रश्न सार्न सहज हुन्छ',
-      'विद्यार्थीको संज्ञानात्मक भार (Cognitive Load) घटाई मुख्य अवधारणा स्पष्ट बुझिन्छ',
-      'शिक्षकले कक्षाकोठामा कुनै चित्र, उदाहरण वा थप मौखिक व्याख्या नै दिनुपर्दैन',
-      'कुनै पनि विषयको कक्षा प्रस्तुतीकरण जहिले पनि ठीक एक मिनेटभित्रै समाप्त हुन्छ',
-    ],
-    correctOptionIndices: [1],
-    explanation:
-      'स्लाइड सफा र एक विचारमा केन्द्रित राख्दा विद्यार्थीको ध्यान भङ्ग हुँदैन र विस्तृत व्याख्या शिक्षकले Speaker Notes बाट दिन सक्छन्।',
-  },
-  {
-    id: 'me-adv-05',
-    levelId: 'advanced',
-    moduleIndex: 6,
-    moduleTitle: 'Module 07: AI Question Banks and Assessment',
-    sourceRef: 'advanced-m6-l0-q3',
-    type: 'single_choice',
-    prompt: 'शिक्षकले AI बाट बहुवैकल्पिक प्रश्न (MCQ) बनाउँदा प्रायः देखिने "Answer Key Bias" दोष के हो?',
-    options: [
-      'सबै प्रश्न र विकल्पहरू कक्षा स्तर सुहाउँदो सरल एवं स्पष्ट नेपाली भाषामा तयार हुनु',
-      'चारवटै विकल्पहरूको लम्बाइ, व्याकरणिक संरचना र तार्किक विश्वसनीयता सन्तुलित हुनु',
-      'प्रत्येक प्रश्नमा फरक-फरक स्थान (A, B, C, D) मा सही उत्तर समानुपातिक रूपमा आउनु',
-      'सही उत्तर सधैँ एउटै स्थानमा राख्नु वा अन्य विकल्पभन्दा निकै लामो वाक्य बनाउनु',
-    ],
-    correctOptionIndices: [3],
-    explanation:
-      'सही उत्तर सधैँ एउटै स्थान वा लामो वाक्यमा रहँदा विद्यार्थीले विषय नबुझीकनै ढाँचा हेरेर अनुमान गर्न सक्छन्; शिक्षकले यसलाई सन्तुलित पार्नुपर्छ।',
-  },
-  {
     id: 'me-adv-06',
     levelId: 'advanced',
-    moduleIndex: 3,
-    moduleTitle: 'Module 04: AI-Powered Lesson Planning',
-    sourceRef: 'advanced-m3-lesson-planning',
+    moduleIndex: 2,
+    moduleTitle: 'Module 03: AI-Powered Lesson Planning',
+    sourceRef: 'advanced-m2-lesson-planning',
     type: 'multiple_select',
     prompt: 'AI को सहयोगले प्रभावकारी पाठ योजना (Lesson Plan) तयार र परिमार्जन गर्दा शिक्षकले कुन-कुन पक्ष सुनिश्चित गर्नुपर्छ? (एकभन्दा बढी सही उत्तर छान्नुहोस्)',
     options: [
@@ -478,11 +424,29 @@ export const MASTER_EXAM_QUESTIONS: MasterExamQuestion[] = [
       'उद्देश्य–गतिविधि–मूल्याङ्कन तालमेल, समावेशी विभेदित अभ्यास र शिक्षकद्वारा गरिने सान्दर्भिक समीक्षा AI-सहयोगी पाठ योजनाका मुख्य गुण हुन्।',
   },
   {
+    id: 'me-adv-04',
+    levelId: 'advanced',
+    moduleIndex: 3,
+    moduleTitle: 'Module 04: AI for Slides and Presentations',
+    sourceRef: 'advanced-m3-l0-q2',
+    type: 'single_choice',
+    prompt: 'कक्षा शिक्षणका लागि AI बाट Presentation Slides बनाउँदा "एक स्लाइड, एक मुख्य विचार" नियम अपनाउनुको शैक्षिक फाइदा के हो?',
+    options: [
+      'एउटै स्लाइडमा सम्पूर्ण अध्यायको विस्तृत अनुच्छेद र सबै प्रश्न सार्न सहज हुन्छ',
+      'विद्यार्थीको संज्ञानात्मक भार (Cognitive Load) घटाई मुख्य अवधारणा स्पष्ट बुझिन्छ',
+      'शिक्षकले कक्षाकोठामा कुनै चित्र, उदाहरण वा थप मौखिक व्याख्या नै दिनुपर्दैन',
+      'कुनै पनि विषयको कक्षा प्रस्तुतीकरण जहिले पनि ठीक एक मिनेटभित्रै समाप्त हुन्छ',
+    ],
+    correctOptionIndices: [1],
+    explanation:
+      'स्लाइड सफा र एक विचारमा केन्द्रित राख्दा विद्यार्थीको ध्यान भङ्ग हुँदैन र विस्तृत व्याख्या शिक्षकले Speaker Notes बाट दिन सक्छन्।',
+  },
+  {
     id: 'me-adv-07',
     levelId: 'advanced',
-    moduleIndex: 5,
-    moduleTitle: 'Module 06: AI Video and Multimedia Creation',
-    sourceRef: 'advanced-m5-multimedia-ethics',
+    moduleIndex: 4,
+    moduleTitle: 'Module 05: AI Video and Multimedia Creation',
+    sourceRef: 'advanced-m4-multimedia-ethics',
     type: 'multiple_select',
     prompt: 'शिक्षकले कक्षाका लागि AI Video र शैक्षिक मल्टिमिडिया सामग्री उत्पादन गर्दा कुन-कुन कुरामा ध्यान दिनुपर्छ? (एकभन्दा बढी सही उत्तर छान्नुहोस्)',
     options: [
@@ -496,47 +460,21 @@ export const MASTER_EXAM_QUESTIONS: MasterExamQuestion[] = [
       'स्पष्ट शैक्षिक स्क्रिप्ट, प्रतिलिपि अधिकारको पालना र अडियो-दृश्य शुद्धता जाँच जिम्मेवार शैक्षिक मल्टिमिडिया उत्पादनका आधार हुन्; Deepfake र अजाँच प्रसारण अनुपयुक्त हुन्।',
   },
   {
-    id: 'me-adv-08',
+    id: 'me-adv-05',
     levelId: 'advanced',
-    moduleIndex: 7,
-    moduleTitle: 'Module 08: AI Automation and Educational Innovation',
-    sourceRef: 'advanced-m7-automation-governance',
-    type: 'multiple_select',
-    prompt: 'शैक्षिक संस्थामा AI Automation वा AI Agent प्रयोग गर्दा सुरक्षा र नैतिकताका लागि कुन-कुन सिद्धान्त अपनाउनुपर्छ? (एकभन्दा बढी सही उत्तर छान्नुहोस्)',
+    moduleIndex: 5,
+    moduleTitle: 'Module 06: AI Question Banks and Assessment',
+    sourceRef: 'advanced-m5-l0-q3',
+    type: 'single_choice',
+    prompt: 'शिक्षकले AI बाट बहुवैकल्पिक प्रश्न (MCQ) बनाउँदा प्रायः देखिने "Answer Key Bias" दोष के हो?',
     options: [
-      'न्यूनतम आवश्यक पहुँच ("Read-only वा Draft-only" अनुमति राख्ने Least Privilege नियम)',
-      'विद्यार्थीका गोप्य परीक्षा अङ्क र नतिजा मानवीय जाँचबिना सार्वजनिक सूचनापाटीमा पठाउनु',
-      'अभिभावक सन्देश वा अन्तिम ग्रेड प्रकाशनअघि शिक्षक वा प्रशासनको स्वीकृति बिन्दु राख्नु',
-      'प्रणालीले कुन स्रोत र चरण चलायो भन्ने अभिलेख (Trace) र डेटा गोपनीयता सुरक्षा राख्नु',
+      'सबै प्रश्न र विकल्पहरू कक्षा स्तर सुहाउँदो सरल एवं स्पष्ट नेपाली भाषामा तयार हुनु',
+      'चारवटै विकल्पहरूको लम्बाइ, व्याकरणिक संरचना र तार्किक विश्वसनीयता सन्तुलित हुनु',
+      'प्रत्येक प्रश्नमा फरक-फरक स्थान (A, B, C, D) मा सही उत्तर समानुपातिक रूपमा आउनु',
+      'सही उत्तर सधैँ एउटै स्थानमा राख्नु वा अन्य विकल्पभन्दा निकै लामो वाक्य बनाउनु',
     ],
-    correctOptionIndices: [0, 2, 3],
+    correctOptionIndices: [3],
     explanation:
-      'Least Privilege अनुमति, मानवीय स्वीकृति र पारदर्शी अभिलेख (Trace) शैक्षिक स्वचालनलाई सुरक्षित राख्ने मुख्य नियम हुन्।',
-  },
-  {
-    id: 'me-adv-09',
-    levelId: 'advanced',
-    moduleIndex: 2,
-    moduleTitle: 'Module 03: RAG and Educational Knowledge Systems',
-    sourceRef: 'advanced-m2-draft-adv-02',
-    type: 'true_false',
-    prompt: 'सही वा गलत: RAG प्रणाली जडान गरिएको शैक्षिक सहायकले कहिल्यै गल्ती नगर्ने भएकाले शिक्षकले स्रोत उद्धरण प्रमाणित गर्नुपर्दैन।',
-    options: ['सही (True)', 'गलत (False)'],
-    correctOptionIndices: [1],
-    explanation:
-      'गलत हो। RAG ले सटीकता बढाए पनि गलत खण्ड छनोट वा व्याख्यामा त्रुटि हुन सक्ने भएकाले शिक्षकले स्रोत उद्धरण जाँच्नैपर्छ।',
-  },
-  {
-    id: 'me-adv-10',
-    levelId: 'advanced',
-    moduleIndex: 7,
-    moduleTitle: 'Module 08: AI Automation and Educational Innovation',
-    sourceRef: 'advanced-m7-l0-q9',
-    type: 'true_false',
-    prompt: 'सही वा गलत: शैक्षिक AI Automation को मुख्य लक्ष्य शिक्षकलाई प्रतिस्थापन गर्नु होइन, दोहोरिने यान्त्रिक कार्यबोझ घटाई विद्यार्थीसँगको संवाद र शिक्षण गुणस्तर बढाउनु हो।',
-    options: ['सही (True)', 'गलत (False)'],
-    correctOptionIndices: [0],
-    explanation:
-      'सही हो। शैक्षिक स्वचालनले शिक्षकको प्रशासनिक बोझ कम गरी विद्यार्थीलाई प्रत्यक्ष मार्गदर्शन र समालोचनात्मक सिकाइमा समय दिने वातावरण बनाउँछ।',
+      'सही उत्तर सधैँ एउटै स्थान वा लामो वाक्यमा रहँदा विद्यार्थीले विषय नबुझीकनै ढाँचा हेरेर अनुमान गर्न सक्छन्; शिक्षकले यसलाई सन्तुलित पार्नुपर्छ।',
   },
 ];

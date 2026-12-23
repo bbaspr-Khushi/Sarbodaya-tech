@@ -142,12 +142,12 @@ export const SEO_FAQ_ITEMS: FaqItem[] = [
     questionNe: 'Ai Sikau मा कति सिकाइ तहहरू छन्?',
     questionEn: 'What are the three learning levels on Ai Sikau?',
     answerNe:
-      'तीन संरचित तहहरू छन्: Basic (AI साक्षरता र दैनिक प्रयोग — ४ मोड्युल), Intermediate (AI उत्पादकत्व र व्यावसायिक सीप — ५ मोड्युल), र Advanced (शिक्षक तथा शिक्षाकर्मीका लागि NotebookLM, RAG, पाठ योजना र शैक्षिक Automation — ८ मोड्युल र Capstone प्रोजेक्ट)।',
+      'तीन संरचित तहहरू छन्: Basic (AI साक्षरता र दैनिक प्रयोग — ४ मोड्युल), Intermediate (AI उत्पादकत्व र व्यावसायिक सीप — ५ मोड्युल), र Advanced (शिक्षक तथा शिक्षाकर्मीका लागि NotebookLM, पाठ योजना, स्लाइड, भिडियो र प्रश्न बैंक — ६ मोड्युल र Capstone प्रोजेक्ट)।',
     answerEn:
-      'There are three structured levels: Basic (AI Literacy & Practical Use — 4 modules), Intermediate (AI Productivity & Professional Skills — 5 modules), and Advanced (AI Reasoning, Concept Automation & Innovation for Teachers & Educators — 8 modules plus a Capstone project).',
+      'There are three structured levels: Basic (AI Literacy & Practical Use — 4 modules), Intermediate (AI Productivity & Professional Skills — 5 modules), and Advanced (AI Reasoning & Teaching Tools for Teachers & Educators — 6 modules plus a Capstone project).',
     schemaQuestion: 'Ai Sikau मा कति सिकाइ तहहरू छन्? / What are the three learning levels on Ai Sikau?',
     schemaAnswer:
-      'Ai Sikau offers three structured levels: Basic (AI Literacy & Practical Use, 4 modules), Intermediate (AI Productivity & Professional Skills, 5 modules), and Advanced (AI Reasoning, Concept Automation & Innovation for Teachers & Educators, 8 modules with a Capstone project).',
+      'Ai Sikau offers three structured levels: Basic (AI Literacy & Practical Use, 4 modules), Intermediate (AI Productivity & Professional Skills, 5 modules), and Advanced (AI Reasoning & Teaching Tools for Teachers & Educators, 6 modules with a Capstone project).',
     linkType: 'levels',
     linkLabel: 'तीनै सिकाइ तहहरू हेर्नुहोस्',
   },

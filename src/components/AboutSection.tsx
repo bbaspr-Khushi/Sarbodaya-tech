@@ -1,15 +1,23 @@
 import { useCmsContent } from '../contexts/CmsContentContext';
 import { ResilientImage } from './ResilientImage';
+import { ScrollReveal, SectionAtmosphere } from './motion/ScrollAtmosphere';
 
 export function AboutSection() {
   const { siteSettings } = useCmsContent();
 
   return (
-    <section id="about" className="py-12 sm:py-24 border-b border-[#E5EAF2] bg-white">
+    <SectionAtmosphere
+      id="about"
+      bgClassName="bg-gradient-to-b from-[#E6EEF9] via-[#EAF1FB] to-[#EEF4FC]"
+      borderClassName="border-b border-[#CBD9EC]/75"
+      gridColor="rgba(37, 99, 235, 0.055)"
+      orbPrimaryClass="bg-[#0EA5E9]/16"
+      orbSecondaryClass="bg-[#6366F1]/14"
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-14 items-stretch">
-          <div className="lg:col-span-5 flex">
-            <div className="w-full aspect-[16/10] lg:aspect-auto rounded-2xl overflow-hidden border border-[#E5EAF2] bg-[#F7F9FC] shadow-sm">
+          <ScrollReveal direction="left" className="lg:col-span-5 flex">
+            <div className="w-full aspect-[16/10] lg:aspect-auto rounded-2xl overflow-hidden border border-[#C6D8F0] bg-white/80 shadow-md">
               <ResilientImage
                 src="/src/assets/images/about_practical_ai_1797523234458.jpg"
                 alt="नोटबुक र डिजिटल ट्याब्लेटमार्फत व्यावहारिक AI सिकाइको वातावरण"
@@ -19,9 +27,9 @@ export function AboutSection() {
                 className="w-full h-full lg:min-h-[260px] object-cover"
               />
             </div>
-          </div>
+          </ScrollReveal>
 
-          <div className="lg:col-span-7 flex flex-col justify-center space-y-6">
+          <ScrollReveal direction="right" delayMs={90} className="lg:col-span-7 flex flex-col justify-center space-y-6">
             <div className="space-y-2.5">
               <p className="text-sm font-semibold text-[#2563EB]">प्लेटफर्मको परिचय</p>
               <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#172033] leading-tight">
@@ -37,7 +45,7 @@ export function AboutSection() {
               {siteSettings.aboutSecondaryText}
             </p>
 
-            <div className="pt-6 border-t border-[#E5EAF2] grid grid-cols-1 sm:grid-cols-3 gap-6">
+            <div className="pt-6 border-t border-[#C6D8F0]/80 grid grid-cols-1 sm:grid-cols-3 gap-6">
               <div>
                 <p className="text-xs font-semibold text-[#0EA5E9] tabular-nums mb-1">01</p>
                 <h3 className="font-display text-base font-semibold text-[#172033] mb-1">
@@ -66,9 +74,9 @@ export function AboutSection() {
                 </p>
               </div>
             </div>
-          </div>
+          </ScrollReveal>
         </div>
       </div>
-    </section>
+    </SectionAtmosphere>
   );
 }

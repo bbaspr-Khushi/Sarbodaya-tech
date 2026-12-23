@@ -13,9 +13,11 @@ import {
   Copy,
   Download,
   ExternalLink,
+  FileDown,
   GraduationCap,
   HelpCircle,
   History,
+  Loader2,
   Lock,
   Phone,
   Printer,
@@ -23,7 +25,6 @@ import {
   RotateCcw,
   Search,
   Share2,
-  Calendar,
   ShieldCheck,
   Sparkles,
   Square,
@@ -81,7 +82,7 @@ import {
   reconcileLocalCertificatesWithRemote,
   saveLocalCertificate,
 } from '../lib/exam/localCertificateStore';
-import { CertificateQrCode } from './CertificateQrCode';
+import { MunicipalCertificateCard } from './exam/MunicipalCertificateCard';
 import { AiBrandMark } from './AiBrandMark';
 import { LessonShareModal } from './course/LessonShareModal';
 import {
@@ -473,8 +474,12 @@ export function WorkshopMVP({
   const [portalReviewLevel, setPortalReviewLevel] = useState<LevelId>(initialLevel);
   const [expandedHistoryAttemptId, setExpandedHistoryAttemptId] = useState<string | null>(null);
   const [copiedLink, setCopiedLink] = useState(false);
-  const [isDownloadingCert, setIsDownloadingCert] = useState(false);
-  const [downloadNotice, setDownloadNotice] = useState<string | null>(null);
+  const [downloadingFormat, setDownloadingFormat] = useState<'png' | 'pdf' | null>(null);
+  const [downloadNotice, setDownloadNotice] = useState<{
+    type: 'success' | 'error';
+    text: string;
+  } | null>(null);
+  const isDownloadingCert = downloadingFormat !== null;
   const [certSharePayload, setCertSharePayload] = useState<LessonSharePayload | null>(null);
 
   // Selected earned certificate to preview/print (never hidden when viewing other levels)
@@ -909,38 +914,56 @@ export function WorkshopMVP({
   };
 
   const handleDownloadCertificate = async (cert: WorkshopCertificateRecord) => {
-    setIsDownloadingCert(true);
+    setDownloadingFormat('png');
     setDownloadNotice(null);
     try {
-      const ok = await exportCertificateAsPng(cert);
+      const ok = await exportCertificateAsPng(cert, undefined, certTemplate);
       if (ok) {
-        setDownloadNotice('प्रमाणपत्र PNG फाइल सफलतापूर्वक डाउनलोड भयो!');
+        setDownloadNotice({
+          type: 'success',
+          text: 'प्रमाणपत्र PNG फाइल सफलतापूर्वक डाउनलोड भयो!',
+        });
       } else {
-        setDownloadNotice('डाउनलोड गर्न समस्या भयो, कृपया पुन: प्रयास गर्नुहोस्।');
+        setDownloadNotice({
+          type: 'error',
+          text: 'PNG डाउनलोड गर्न समस्या भयो, कृपया पुन: प्रयास गर्नुहोस्।',
+        });
       }
     } catch {
-      setDownloadNotice('डाउनलोड गर्न समस्या भयो, कृपया पुन: प्रयास गर्नुहोस्।');
+      setDownloadNotice({
+        type: 'error',
+        text: 'PNG डाउनलोड गर्न समस्या भयो, कृपया पुन: प्रयास गर्नुहोस्।',
+      });
     } finally {
-      setIsDownloadingCert(false);
-      setTimeout(() => setDownloadNotice(null), 4000);
+      setDownloadingFormat(null);
+      setTimeout(() => setDownloadNotice(null), 4500);
     }
   };
 
   const handleDownloadCertificatePdf = async (cert: WorkshopCertificateRecord) => {
-    setIsDownloadingCert(true);
+    setDownloadingFormat('pdf');
     setDownloadNotice(null);
     try {
-      const ok = await exportCertificateAsPdf(cert);
+      const ok = await exportCertificateAsPdf(cert, undefined, certTemplate);
       if (ok) {
-        setDownloadNotice('प्रमाणपत्र PDF फाइल सफलतापूर्वक डाउनलोड भयो!');
+        setDownloadNotice({
+          type: 'success',
+          text: 'प्रमाणपत्र A4 PDF फाइल सफलतापूर्वक डाउनलोड भयो!',
+        });
       } else {
-        setDownloadNotice('डाउनलोड गर्न समस्या भयो, कृपया पुन: प्रयास गर्नुहोस्।');
+        setDownloadNotice({
+          type: 'error',
+          text: 'PDF तयार गर्न समस्या भयो। कृपया पुन: प्रयास गर्नुहोस् वा PNG डाउनलोड / प्रिन्ट विकल्प प्रयोग गर्नुहोस्।',
+        });
       }
     } catch {
-      setDownloadNotice('डाउनलोड गर्न समस्या भयो, कृपया पुन: प्रयास गर्नुहोस्।');
+      setDownloadNotice({
+        type: 'error',
+        text: 'PDF तयार गर्न समस्या भयो। कृपया पुन: प्रयास गर्नुहोस् वा PNG डाउनलोड / प्रिन्ट विकल्प प्रयोग गर्नुहोस्।',
+      });
     } finally {
-      setIsDownloadingCert(false);
-      setTimeout(() => setDownloadNotice(null), 4000);
+      setDownloadingFormat(null);
+      setTimeout(() => setDownloadNotice(null), 5000);
     }
   };
 
@@ -1417,7 +1440,7 @@ export function WorkshopMVP({
                                 </span>
                               </div>
                               <p className="text-xs text-[#64748B] tabular-nums">
-                                B: {a.basicScore}/10 · I: {a.intermediateScore}/10 · A: {a.advancedScore}/10
+                                B: {a.basicScore}/10 · I: {a.intermediateScore}/10 · A: {a.advancedScore}/{a.totalQuestions === 30 ? 10 : 6}
                               </p>
                             </div>
                           );
@@ -1454,7 +1477,7 @@ export function WorkshopMVP({
                                     {a.scorePercent}% ({a.totalCorrect}/{a.totalQuestions})
                                   </td>
                                   <td className="p-3 text-xs">
-                                    {a.basicScore}/10 · {a.intermediateScore}/10 · {a.advancedScore}/10
+                                    {a.basicScore}/10 · {a.intermediateScore}/10 · {a.advancedScore}/{a.totalQuestions === 30 ? 10 : 6}
                                   </td>
                                   <td className="p-3">
                                     <span
@@ -1494,7 +1517,7 @@ export function WorkshopMVP({
                 आफ्नो सिकाइको तहअनुसार Quiz तथा परीक्षा पूरा गरी पास भएपछि सम्बन्धित तहको प्रमाणपत्र प्राप्त गर्नुहोस्। यदि परीक्षा पास गर्न सक्नुभएन भने अनलाइन कोर्स पुनः अध्ययन गरी फेरि परीक्षा दिन सक्नुहुन्छ।
               </p>
               <p className="text-xs sm:text-sm text-slate-300 max-w-3xl leading-relaxed">
-                Google खाताबाट लगइन गरी प्रमाणपत्रका लागि पूरा नाम र निजी नेपाली मोबाइल नम्बर पुष्टि गर्नुहोस्। Basic (१० प्रश्न), Intermediate (२० प्रश्न) र Advanced / Master (३० प्रश्न) मध्ये चाहेको तह छानी मूल्याङ्कन दिन सक्नुहुन्छ।
+                Google खाताबाट लगइन गरी प्रमाणपत्रका लागि पूरा नाम र निजी नेपाली मोबाइल नम्बर पुष्टि गर्नुहोस्। Basic (१० प्रश्न), Intermediate (२० प्रश्न) र Advanced / Master (२६ प्रश्न) मध्ये चाहेको तह छानी मूल्याङ्कन दिन सक्नुहुन्छ।
               </p>
             </div>
 
@@ -1837,7 +1860,7 @@ export function WorkshopMVP({
                   आधिकारिक मूल्याङ्कन सुरु गर्न माथि Google खाताबाट लगइन गर्नुहोस्। तल दिइएका तीनवटै कोर्स तहहरू भने लगइन बिना पनि अध्ययन गर्न सकिन्छ।
                 </div>
               ) : examStarted && currentQuestion ? (
-                /* ACTIVE ASSESSMENT PLAYER (10 / 20 / 30 QUESTIONS) */
+                /* ACTIVE ASSESSMENT PLAYER (10 / 20 / 26 QUESTIONS) */
                 <div className="space-y-6 print:hidden">
                   <div className="p-4 sm:p-5 rounded-2xl bg-[#F8FAFC] border border-[#E5EAF2] space-y-4">
                     <div className="flex flex-wrap items-center justify-between gap-3">
@@ -2797,13 +2820,37 @@ export function WorkshopMVP({
 
                                 <button
                                   type="button"
+                                  onClick={() => void handleDownloadCertificatePdf(displayedCertificate)}
+                                  disabled={isDownloadingCert}
+                                  className="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 text-xs sm:text-sm font-semibold text-white bg-[#1E3A8A] hover:bg-[#172554] rounded-xl shadow-xs cursor-pointer disabled:opacity-50"
+                                >
+                                  {downloadingFormat === 'pdf' ? (
+                                    <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                                  ) : (
+                                    <FileDown className="w-4 h-4" aria-hidden="true" />
+                                  )}
+                                  <span>
+                                    {downloadingFormat === 'pdf'
+                                      ? 'PDF तयार हुँदैछ...'
+                                      : 'PDF डाउनलोड (Download PDF)'}
+                                  </span>
+                                </button>
+
+                                <button
+                                  type="button"
                                   onClick={() => void handleDownloadCertificate(displayedCertificate)}
                                   disabled={isDownloadingCert}
                                   className="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 text-xs sm:text-sm font-semibold text-white bg-[#15803D] hover:bg-[#166534] rounded-xl shadow-xs cursor-pointer disabled:opacity-50"
                                 >
-                                  <Download className="w-4 h-4" aria-hidden="true" />
+                                  {downloadingFormat === 'png' ? (
+                                    <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                                  ) : (
+                                    <Download className="w-4 h-4" aria-hidden="true" />
+                                  )}
                                   <span>
-                                    {isDownloadingCert ? 'डाउनलोड हुँदैछ...' : 'प्रमाणपत्र डाउनलोड (PNG)'}
+                                    {downloadingFormat === 'png'
+                                      ? 'PNG तयार हुँदैछ...'
+                                      : 'प्रमाणपत्र डाउनलोड (PNG)'}
                                   </span>
                                 </button>
 
@@ -2827,222 +2874,33 @@ export function WorkshopMVP({
                                   className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#172033] bg-white hover:bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl shadow-xs cursor-pointer"
                                 >
                                   <Printer className="w-4 h-4" aria-hidden="true" />
-                                  <span>प्रिन्ट / PDF सेभ</span>
+                                  <span>प्रिन्ट गर्नुहोस् (Print)</span>
                                 </button>
 
                                 {downloadNotice && (
-                                  <div className="w-full text-xs font-semibold text-[#15803D] pt-1">
-                                    {downloadNotice}
+                                  <div
+                                    role={downloadNotice.type === 'error' ? 'alert' : 'status'}
+                                    className={`w-full text-xs font-semibold pt-1 ${
+                                      downloadNotice.type === 'error'
+                                        ? 'text-[#DC2626]'
+                                        : 'text-[#15803D]'
+                                    }`}
+                                  >
+                                    {downloadNotice.text}
                                   </div>
                                 )}
                               </div>
                             </div>
 
-                            {/* Printable Mark-Free & Phone-Free Certificate Card */}
-                            <div
+                            {/* Shared Printable Mark-Free & Phone-Free A4 Landscape Certificate Card */}
+                            <MunicipalCertificateCard
                               id="printable-certificate"
-                              className="relative overflow-hidden rounded-3xl bg-white border-[3px] border-[#1E3A8A] shadow-2xl p-3 sm:p-10 text-center"
-                            >
-                              {/* Royal Blue & Gold Corner Fold Accents matching sample */}
-                              <div
-                                aria-hidden="true"
-                                className="pointer-events-none absolute -top-14 -left-14 h-40 w-40 rotate-45 bg-gradient-to-br from-[#1E3A8A] via-[#2563EB] to-[#0EA5E9] opacity-90"
-                              />
-                              <div
-                                aria-hidden="true"
-                                className="pointer-events-none absolute -top-12 -right-12 h-36 w-36 rotate-45 bg-gradient-to-bl from-[#D97706] to-[#F59E0B] opacity-85"
-                              />
-                              <div
-                                aria-hidden="true"
-                                className="pointer-events-none absolute -bottom-14 -right-14 h-40 w-40 rotate-45 bg-gradient-to-tl from-[#1E3A8A] to-[#2563EB] opacity-90"
-                              />
-                              <div
-                                aria-hidden="true"
-                                className="pointer-events-none absolute -bottom-12 -left-12 h-36 w-36 rotate-45 bg-gradient-to-tr from-[#D97706] to-[#F59E0B] opacity-80"
-                              />
-
-                              {/* Circuit Board Trace Watermarks along sides */}
-                              <div
-                                aria-hidden="true"
-                                className="pointer-events-none absolute top-28 left-3 w-16 h-80 opacity-20 bg-contain bg-no-repeat"
-                                style={{ backgroundImage: `url(${certTemplate.circuitWatermarkUrl || '/assets/certificate/circuit_trace_watermark.svg'})` }}
-                              />
-                              <div
-                                aria-hidden="true"
-                                className="pointer-events-none absolute top-28 right-3 w-16 h-80 opacity-20 bg-contain bg-no-repeat scale-x-[-1]"
-                                style={{ backgroundImage: `url(${certTemplate.circuitWatermarkUrl || '/assets/certificate/circuit_trace_watermark.svg'})` }}
-                              />
-
-                              {/* Himalayan Mountain Panorama Backdrop (Only Mountains, clean vector) */}
-                              <div
-                                aria-hidden="true"
-                                className="pointer-events-none absolute bottom-16 left-0 right-0 h-44 opacity-25 bg-cover bg-bottom bg-no-repeat"
-                                style={{ backgroundImage: `url(${certTemplate.mountainBackdropUrl || '/assets/certificate/himalayan_mountains_clean.svg'})` }}
-                              />
-
-                              <div className="relative z-10 rounded-2xl border border-[#CBD5E1] bg-white/95 p-3 sm:p-8 space-y-6">
-                                {/* 3-Zone Header matching reference (with vertical gold dividers) */}
-                                <div className="flex flex-col sm:flex-row items-center justify-between gap-4 sm:gap-2">
-                                  {/* Left: Nepal Government Emblem (Enlarged) */}
-                                  <div className="flex items-center justify-center sm:justify-start w-full sm:w-44 shrink-0">
-                                    <img
-                                      src={certTemplate.organizerLogoUrl}
-                                      alt="Government of Nepal Emblem"
-                                      className="h-20 sm:h-24 w-auto object-contain mx-auto sm:mx-0"
-                                    />
-                                  </div>
-
-                                  {/* Left Gold Vertical Divider */}
-                                  <div className="hidden sm:block w-[1.5px] h-16 bg-[#D97706]/70 shrink-0" />
-
-                                  {/* Center: Municipal Organizer Header */}
-                                  <div className="space-y-1 text-center flex-1 px-2">
-                                    <h3 className="font-display text-2xl sm:text-3xl font-black text-[#1E3A8A] tracking-tight">
-                                      {certTemplate.organizerOffice}
-                                    </h3>
-                                    <p className="font-display text-base sm:text-lg font-bold text-[#172033]">
-                                      {certTemplate.organizerWard}
-                                    </p>
-                                  </div>
-
-                                  {/* Right Gold Vertical Divider */}
-                                  <div className="hidden sm:block w-[1.5px] h-16 bg-[#D97706]/70 shrink-0" />
-
-                                  {/* Right: Sarbodaya Tech / Partner Logo (Enlarged) */}
-                                  <div className="flex items-center justify-center sm:justify-end w-full sm:w-56 shrink-0">
-                                    <img
-                                      src={certTemplate.partnerLogoUrl}
-                                      alt="Sarbodaya Tech Logo"
-                                      className="h-16 sm:h-20 w-auto max-w-[240px] object-contain mx-auto sm:mr-0"
-                                    />
-                                  </div>
-                                </div>
-
-                                {/* Dark Blue Partner Ribbon Banner (Matching Reference) */}
-                                <div className="flex items-center justify-center pt-1">
-                                  <div className="relative px-6 sm:px-10 py-1.5 rounded-sm bg-[#1E3A8A] border border-[#D97706] shadow-xs text-white text-xs sm:text-sm font-bold tracking-wide">
-                                    <span className="relative z-10">{certTemplate.technicalPartnerText}</span>
-                                  </div>
-                                </div>
-
-                                {/* Certificate Titles */}
-                                <div className="pt-2 space-y-1 text-center">
-                                  <h4 className="font-display text-xl sm:text-3xl font-black text-[#1E3A8A]">
-                                    {certMeta.certificateHeadingNepali}
-                                  </h4>
-                                  <div className="flex items-center justify-center gap-3">
-                                    <div className="hidden sm:block h-px w-20 bg-[#D97706]/60" />
-                                    <p className="text-xs sm:text-base font-medium italic text-[#475569]">
-                                      {certMeta.certificateSubheadingEnglish}
-                                    </p>
-                                    <div className="hidden sm:block h-px w-20 bg-[#D97706]/60" />
-                                  </div>
-                                </div>
-
-                                {/* Certified Learner Name & Star Accent */}
-                                <div className="py-2.5 space-y-3 text-center">
-                                  <p className="text-xs sm:text-sm font-medium text-[#64748B]">यो प्रमाणित गरिन्छ कि</p>
-                                  <div>
-                                    <span className="font-display text-2xl sm:text-4xl font-black text-[#1D4ED8] tracking-tight break-words">
-                                      {displayedCertificate.learnerName}
-                                    </span>
-                                  </div>
-                                  {/* Centered Gold Star Ornament flanked by gold hairline rules */}
-                                  <div className="flex items-center justify-center gap-3 py-0.5">
-                                    <div className="h-[1.5px] w-24 sm:w-40 bg-[#D97706]/70" />
-                                    <span className="text-[#D97706] text-sm">★</span>
-                                    <div className="h-[1.5px] w-24 sm:w-40 bg-[#D97706]/70" />
-                                  </div>
-                                  <p className="text-xs sm:text-base text-[#334155] max-w-2xl mx-auto leading-relaxed pt-1">
-                                    {certTemplate.organizerOffice}, {certTemplate.organizerWard} द्वारा आयोजित AI साक्षरता तथा व्यावहारिक प्रयोगसम्बन्धी कार्यक्रममा {certTemplate.rightSignatoryOffice} को प्राविधिक तथा शैक्षिक सहयोगमा सफलतापूर्वक सम्पन्न गर्नुभएको छ ।
-                                  </p>
-                                </div>
-
-                                {/* 3-Column Footer: Ward Chairperson | Municipal Seal & QR | Coordinator */}
-                                <div className="grid grid-cols-1 sm:grid-cols-3 items-end gap-6 pt-5 border-t border-[#E5EAF2]">
-                                  {/* Left Column: Ward Chairperson Signature (Enlarged) */}
-                                  <div className="space-y-1.5 text-center">
-                                    <div className="h-16 sm:h-20 flex items-center justify-center">
-                                      <img
-                                        src={certTemplate.leftSignatureUrl}
-                                        alt={certTemplate.leftSignatoryTitle}
-                                        className="max-h-full w-auto object-contain mx-auto"
-                                      />
-                                    </div>
-                                    <div className="w-44 mx-auto border-t border-[#CBD5E1]" />
-                                    <p className="font-bold text-sm sm:text-base text-[#172033]">
-                                      {certTemplate.leftSignatoryTitle}
-                                    </p>
-                                    <p className="text-xs sm:text-sm font-medium text-[#475569]">
-                                      {certTemplate.leftSignatoryOffice}
-                                    </p>
-                                  </div>
-
-                                  {/* Center Column: Enlarged Municipal Seal (130px) & QR Code */}
-                                  <div className="space-y-2 text-center flex flex-col items-center justify-center">
-                                    <div className="flex items-center justify-center gap-4">
-                                      <div className="h-20 sm:h-24 w-20 sm:w-24 shrink-0 flex items-center justify-center">
-                                        <img
-                                          src={certTemplate.officialSealUrl}
-                                          alt="Municipal Official Seal"
-                                          className="max-h-full max-w-full object-contain"
-                                        />
-                                      </div>
-                                      <div className="p-1 rounded-lg bg-white border border-[#CBD5E1] shadow-2xs">
-                                        <CertificateQrCode
-                                          value={buildCertificateVerificationUrl(displayedCertificate.certificateId)}
-                                          size={80}
-                                        />
-                                      </div>
-                                    </div>
-                                    <div className="space-y-1 text-center">
-                                      <p className="font-mono text-xs sm:text-sm font-bold text-[#1E3A8A] tabular-nums">
-                                        Certificate ID: {displayedCertificate.certificateId}
-                                      </p>
-                                      <p className="text-xs font-medium text-[#475569] break-all">
-                                        Verify at: www.sarbodaya.com.np/#verify/{displayedCertificate.certificateId}
-                                      </p>
-                                    </div>
-                                  </div>
-
-                                  {/* Right Column: Project Coordinator Signature (Enlarged) */}
-                                  <div className="space-y-1.5 text-center">
-                                    <div className="h-16 sm:h-20 flex items-center justify-center">
-                                      <img
-                                        src={certTemplate.rightSignatureUrl}
-                                        alt={certTemplate.rightSignatoryTitle}
-                                        className="max-h-full w-auto object-contain mx-auto"
-                                      />
-                                    </div>
-                                    <div className="w-44 mx-auto border-t border-[#CBD5E1]" />
-                                    <p className="font-bold text-sm sm:text-base text-[#172033]">
-                                      {certTemplate.rightSignatoryTitle}
-                                    </p>
-                                    <p className="text-xs sm:text-sm font-medium text-[#475569]">
-                                      {certTemplate.rightSignatoryOffice}
-                                    </p>
-                                  </div>
-                                </div>
-
-                                {/* Bottom Metadata Bar */}
-                                <div className="flex items-center justify-between pt-3 border-t border-[#E5EAF2]/80 text-xs sm:text-sm text-[#475569]">
-                                  <div className="flex items-center gap-1.5 font-bold">
-                                    <Calendar className="w-4 h-4 text-[#2563EB]" aria-hidden="true" />
-                                    <span>जारी मिति (Issue Date): {formatTimestampNepali(displayedCertificate.issuedAt)}</span>
-                                  </div>
-                                  <div className="font-bold">
-                                    <span>तह: {certMeta.nepaliLabel}</span>
-                                  </div>
-                                </div>
-
-                                {/* Base Curved Ribbon: Smart Learning... Brighter Future... */}
-                                <div className="pt-2 flex justify-center">
-                                  <div className="px-8 py-1.5 rounded-full bg-[#1E3A8A] border border-[#D97706] text-white text-xs sm:text-sm font-serif italic tracking-wide">
-                                    — Smart Learning... Brighter Future... —
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
+                              certificate={displayedCertificate}
+                              template={certTemplate}
+                              verificationUrl={buildCertificateVerificationUrl(
+                                displayedCertificate.certificateId
+                              )}
+                            />
                           </div>
                         );
                       })()}
@@ -3138,7 +2996,7 @@ export function WorkshopMVP({
                                 <span>Intermediate: {att.intermediateScore}/10</span>
                               )}
                               {includedLevels.includes('advanced') && (
-                                <span>Advanced: {att.advancedScore}/10</span>
+                                <span>Advanced: {att.advancedScore}/{att.totalQuestions === 30 ? 10 : 6}</span>
                               )}
                             </div>
                             <QuestionAnswerReviewList
@@ -3236,7 +3094,7 @@ export function WorkshopMVP({
                                         <span>Intermediate: {att.intermediateScore}/10</span>
                                       )}
                                       {includedLevels.includes('advanced') && (
-                                        <span>Advanced: {att.advancedScore}/10</span>
+                                        <span>Advanced: {att.advancedScore}/{att.totalQuestions === 30 ? 10 : 6}</span>
                                       )}
                                     </div>
                                     <span className="text-[#64748B]">

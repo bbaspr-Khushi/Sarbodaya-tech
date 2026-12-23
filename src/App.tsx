@@ -11,6 +11,7 @@ import { LearningMethodSection } from './components/LearningMethodSection';
 import { WhyAiSikauSection } from './components/WhyAiSikauSection';
 import { CtaAndContactSection } from './components/CtaAndContactSection';
 import { Footer } from './components/Footer';
+import { ScrollProgressBar } from './components/motion/ScrollAtmosphere';
 import { LevelModal } from './components/LevelModal';
 import { LegalModal } from './components/LegalModal';
 import { DashboardTab, LearnerDashboard } from './components/LearnerDashboard';
@@ -771,6 +772,7 @@ function HomePageContent() {
           />
         ) : (
           <>
+            <ScrollProgressBar />
             <HeroSection
               onStartLearning={() => navigateToCoursePlayer('basic')}
               onSelectLevel={(levelId) => setSelectedLevel(levelId)}

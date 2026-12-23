@@ -37,8 +37,8 @@ test('All existing lessons across Basic, Intermediate, and Advanced connect to P
 
   assert.equal(basic.length, 4);
   assert.equal(intermediate.length, 5);
-  assert.equal(advanced.length, 40);
-  assert.equal(PRACTICE_ACTIVITIES.length, 49);
+  assert.equal(advanced.length, 30);
+  assert.equal(PRACTICE_ACTIVITIES.length, 39);
 
   COURSE_LEVELS.forEach((level) => {
     level.modules.forEach((mod, mIdx) => {

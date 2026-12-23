@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { AUDIENCE_GROUPS, LearnerGroupId, LevelId } from '../data/platformContent';
 import { useAuth } from '../contexts/AuthContext';
+import { ScrollReveal, SectionAtmosphere } from './motion/ScrollAtmosphere';
 
 interface AudienceSectionProps {
   onSelectLevel: (levelId: LevelId) => void;
@@ -56,9 +57,15 @@ export function AudienceSection({ onSelectLevel }: AudienceSectionProps) {
   };
 
   return (
-    <section className="py-12 sm:py-24 border-b border-[#E5EAF2] bg-white">
+    <SectionAtmosphere
+      bgClassName="bg-gradient-to-b from-[#EEF0FF] via-[#ECF7F7] to-[#F0FAF9]"
+      borderClassName="border-b border-[#C7E2E2]/80"
+      gridColor="rgba(13, 148, 136, 0.055)"
+      orbPrimaryClass="bg-[#14B8A6]/18"
+      orbSecondaryClass="bg-[#38BDF8]/14"
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="max-w-2xl space-y-2 mb-6 sm:mb-10">
+        <ScrollReveal className="max-w-2xl space-y-2 mb-6 sm:mb-10">
           <p className="text-sm font-semibold text-[#2563EB]">सबैका लागि समावेशी शिक्षा</p>
           <h2 className="font-display text-2xl sm:text-4xl font-bold text-[#172033] leading-tight">
             को–को सिक्न सक्छन्?
@@ -67,8 +74,9 @@ export function AudienceSection({ onSelectLevel }: AudienceSectionProps) {
             शिक्षक, विद्यार्थी, उद्यमी र पेशाकर्मी — कुनै पनि क्षेत्रका व्यक्तिले आफ्नो दैनिक
             आवश्यकताअनुसार AI सिक्न र प्रयोग गर्न सक्छन्।
           </p>
-        </div>
+        </ScrollReveal>
 
+        <ScrollReveal delayMs={80}>
         <div className="flex overflow-x-auto snap-x snap-mandatory gap-3 pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 sm:pb-0 sm:grid sm:grid-cols-2 lg:grid-cols-5 sm:gap-4 no-scrollbar">
           {AUDIENCE_GROUPS.map((group) => {
             const Icon = AUDIENCE_ICONS[group.id];
@@ -85,8 +93,8 @@ export function AudienceSection({ onSelectLevel }: AudienceSectionProps) {
                 }}
                 className={`snap-start shrink-0 w-[76vw] max-w-[260px] sm:w-auto sm:max-w-none text-left p-4 sm:p-5 rounded-2xl border transition-all cursor-pointer flex flex-col justify-between space-y-3 sm:space-y-4 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] ${
                   isSelected
-                    ? 'bg-[#EFF6FF] border-[#2563EB] shadow-sm'
-                    : 'bg-[#F7F9FC] border-[#E5EAF2] hover:bg-white hover:border-[#2563EB]/40'
+                    ? 'bg-[#E6F4FE] border-[#0EA5E9] shadow-sm'
+                    : 'bg-white/85 border-[#CDE0E4] hover:bg-white hover:border-[#0EA5E9]/50'
                 }`}
               >
                 <div className="space-y-2.5 sm:space-y-3">
@@ -119,9 +127,11 @@ export function AudienceSection({ onSelectLevel }: AudienceSectionProps) {
             );
           })}
         </div>
+        </ScrollReveal>
 
         {/* Focused Use-Case Detail Bar */}
-        <div className="mt-4 sm:mt-6 p-5 sm:p-7 rounded-2xl bg-[#F7F9FC] border border-[#E5EAF2] flex flex-col lg:flex-row lg:items-center justify-between gap-4 sm:gap-6">
+        <ScrollReveal delayMs={140} direction="scale">
+        <div className="mt-4 sm:mt-6 p-5 sm:p-7 rounded-2xl bg-white/90 backdrop-blur-xs border border-[#C7DFE3] shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4 sm:gap-6">
           <div className="space-y-2 max-w-3xl">
             <p className="text-xs font-semibold text-[#2563EB]">
               {activeGroup.nepaliName} ({activeGroup.englishName}) का लागि व्यावहारिक उदाहरण
@@ -161,7 +171,8 @@ export function AudienceSection({ onSelectLevel }: AudienceSectionProps) {
             </button>
           </div>
         </div>
+        </ScrollReveal>
       </div>
-    </section>
+    </SectionAtmosphere>
   );
 }

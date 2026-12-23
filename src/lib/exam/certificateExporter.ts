@@ -1,10 +1,93 @@
 import QRCode from 'qrcode';
+import { LevelId } from '../../data/platformContent';
 import { getCertificateLevelDisplayInfo } from './masterExamEngine';
 import { buildCertificateVerificationUrl, WorkshopCertificateRecord } from './workshopFirestore';
 import {
   CertificateTemplateConfig,
   getCertificateTemplateConfig,
 } from './certificateConfig';
+
+export const CERTIFICATE_CANVAS_WIDTH = 1400;
+export const CERTIFICATE_CANVAS_HEIGHT = 990;
+const CERTIFICATE_RENDER_SCALE = 2;
+
+export const CERTIFICATE_SANS_FONT =
+  '"Noto Sans Devanagari", "Manrope", system-ui, -apple-system, sans-serif';
+export const CERTIFICATE_SERIF_FONT =
+  'Georgia, "Noto Sans Devanagari", serif, system-ui';
+
+/**
+ * Minimal non-PII data required to render the certificate preview or export.
+ * Explicitly excludes phoneNumber, email, userId, and exam marks.
+ */
+export type CertificateDisplayData = Pick<
+  WorkshopCertificateRecord,
+  'certificateId' | 'learnerName' | 'certificateLevel' | 'issuedAt'
+>;
+
+export function buildCertificateNarrativeText(
+  level: LevelId,
+  template: CertificateTemplateConfig
+): string {
+  const organizer = `${template.organizerOffice}, ${template.organizerWard}`.trim();
+  const partner = template.rightSignatoryOffice.trim();
+  if (level === 'intermediate') {
+    return `${organizer} द्वारा आयोजित AI मध्यम तह (Intermediate Level — AI उत्पादकत्व र व्यावसायिक सीप) संचयी कार्यक्रम ${partner} को प्राविधिक तथा शैक्षिक सहयोगमा सफलतापूर्वक सम्पन्न गर्नुभएको छ ।`;
+  }
+  if (level === 'advanced') {
+    return `${organizer} द्वारा आयोजित AI उच्च तह (Advanced / Master Level — AI तर्क, शैक्षिक Automation तथा नवप्रवर्तन) विशेष कार्यक्रम ${partner} को प्राविधिक तथा शैक्षिक सहयोगमा सफलतापूर्वक सम्पन्न गर्नुभएको छ ।`;
+  }
+  return `${organizer} द्वारा आयोजित AI आधारभूत तह (Basic Level — AI साक्षरता तथा व्यावहारिक प्रयोग) कार्यक्रम ${partner} को प्राविधिक तथा शैक्षिक सहयोगमा सफलतापूर्वक सम्पन्न गर्नुभएको छ ।`;
+}
+
+export function buildCertificateDisplayVerificationText(certificateId: string): string {
+  return `www.sarbodaya.com.np/#verify/${certificateId.trim()}`;
+}
+
+export function buildCertificatePdfFilename(certificateId: string): string {
+  const safeId = certificateId.trim().replace(/[^a-zA-Z0-9_-]/g, '_');
+  return `Ai-Sikau-Certificate-${safeId}.pdf`;
+}
+
+export function buildCertificatePngFilename(
+  certificateLevel: LevelId,
+  certificateId: string
+): string {
+  const safeId = certificateId.trim().replace(/[^a-zA-Z0-9_-]/g, '_');
+  return `Ai_Sikau_Municipal_Certificate_${certificateLevel.toUpperCase()}_${safeId}.png`;
+}
+
+export function formatCertificateIssueDate(issuedAt?: { toDate?: () => Date }): string {
+  try {
+    const date = issuedAt && typeof issuedAt.toDate === 'function' ? issuedAt.toDate() : new Date();
+    return date.toLocaleDateString('ne-NP', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+    });
+  } catch {
+    return new Date().toLocaleDateString('ne-NP');
+  }
+}
+
+async function ensureCertificateFontsLoaded(): Promise<void> {
+  if (typeof document === 'undefined' || !('fonts' in document) || !document.fonts?.ready) {
+    return;
+  }
+  try {
+    await Promise.race([
+      Promise.all([
+        document.fonts.load('700 38px "Noto Sans Devanagari"'),
+        document.fonts.load('500 18px "Noto Sans Devanagari"'),
+        document.fonts.load('700 18px "Manrope"'),
+        document.fonts.ready,
+      ]),
+      new Promise<void>((resolve) => setTimeout(resolve, 1800)),
+    ]);
+  } catch {
+    // Proceed with available system fonts if font loading fails offline
+  }
+}
 
 function wrapText(
   ctx: CanvasRenderingContext2D,
@@ -32,16 +115,7 @@ function wrapText(
 }
 
 function formatDateNepali(issuedAt?: { toDate?: () => Date }): string {
-  try {
-    const date = issuedAt && typeof issuedAt.toDate === 'function' ? issuedAt.toDate() : new Date();
-    return date.toLocaleDateString('ne-NP', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-    });
-  } catch {
-    return new Date().toLocaleDateString('ne-NP');
-  }
+  return formatCertificateIssueDate(issuedAt);
 }
 
 function loadImageSafe(src: string): Promise<HTMLImageElement | null> {
@@ -115,21 +189,24 @@ function drawCalendarIcon(
  * Used as the single source of truth for high-DPI image and PDF exports.
  */
 export async function renderCertificateCanvas(
-  certificate: WorkshopCertificateRecord,
+  certificate: CertificateDisplayData,
   customVerificationUrl?: string,
   customConfig?: CertificateTemplateConfig
 ): Promise<HTMLCanvasElement | null> {
   if (typeof document === 'undefined') return null;
 
-  // A4 Landscape proportions: 1400 x 990 (exact 1.414 : 1 A4 ratio)
-  const width = 1400;
-  const height = 990;
+  await ensureCertificateFontsLoaded();
+
+  // A4 Landscape logical proportions: 1400 x 990 (rendered at 2x = 2800 x 1980 for crisp PDF/print)
+  const width = CERTIFICATE_CANVAS_WIDTH;
+  const height = CERTIFICATE_CANVAS_HEIGHT;
   const canvas = document.createElement('canvas');
-  canvas.width = width;
-  canvas.height = height;
+  canvas.width = width * CERTIFICATE_RENDER_SCALE;
+  canvas.height = height * CERTIFICATE_RENDER_SCALE;
 
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
+  ctx.scale(CERTIFICATE_RENDER_SCALE, CERTIFICATE_RENDER_SCALE);
 
   const meta = getCertificateLevelDisplayInfo(certificate.certificateLevel);
   const verifyUrl =
@@ -150,8 +227,9 @@ export async function renderCertificateCanvas(
     (async () => {
       try {
         const qrDataUrl = await QRCode.toDataURL(verifyUrl, {
-          width: 240,
+          width: 360,
           margin: 1,
+          errorCorrectionLevel: 'M',
           color: {
             dark: '#0D1B3E',
             light: '#FFFFFF',
@@ -305,11 +383,11 @@ export async function renderCertificateCanvas(
   ctx.textAlign = 'center';
   const headerCenterX = 562;
   ctx.fillStyle = '#1E3A8A';
-  ctx.font = '900 34px system-ui, -apple-system, sans-serif';
+  ctx.font = `900 34px ${CERTIFICATE_SANS_FONT}`;
   ctx.fillText(template.organizerOffice, headerCenterX, 94);
 
   ctx.fillStyle = '#172033';
-  ctx.font = 'bold 21px system-ui, -apple-system, sans-serif';
+  ctx.font = `bold 21px ${CERTIFICATE_SANS_FONT}`;
   ctx.fillText(template.organizerWard, headerCenterX, 130);
 
   // Vertical Gold Divider 2
@@ -362,18 +440,18 @@ export async function renderCertificateCanvas(
   ctx.strokeRect(ribbonX, ribbonY, ribbonW, ribbonH);
 
   ctx.fillStyle = '#FFFFFF';
-  ctx.font = 'bold 16.5px system-ui, -apple-system, sans-serif';
+  ctx.font = `bold 16.5px ${CERTIFICATE_SANS_FONT}`;
   ctx.fillText(template.technicalPartnerText, width / 2, ribbonY + 26);
   ctx.restore();
 
   // ==================== CERTIFICATE TITLE ZONE ====================
   ctx.fillStyle = '#1E3A8A';
-  ctx.font = '900 38px system-ui, -apple-system, sans-serif';
+  ctx.font = `900 38px ${CERTIFICATE_SANS_FONT}`;
   ctx.fillText(meta.certificateHeadingNepali, width / 2, 276);
 
-  // English Subheading + Gold Diamond-Tipped Rules
+  // English Subheading + Gold Flanking Rules
   ctx.fillStyle = '#334155';
-  ctx.font = 'italic 18px Georgia, serif, system-ui';
+  ctx.font = `italic 18px ${CERTIFICATE_SERIF_FONT}`;
   const subText = meta.certificateSubheadingEnglish;
   const subW = ctx.measureText(subText).width;
   ctx.fillText(subText, width / 2, 314);
@@ -391,15 +469,15 @@ export async function renderCertificateCanvas(
 
   // ==================== LEARNER CERTIFICATION ====================
   ctx.fillStyle = '#475569';
-  ctx.font = '600 17px system-ui, -apple-system, sans-serif';
+  ctx.font = `600 17px ${CERTIFICATE_SANS_FONT}`;
   ctx.fillText('यो प्रमाणित गरिन्छ कि', width / 2, 368);
 
   // Learner Full Name (auto-shrink safely for very long names)
   let nameFontSize = 50;
-  ctx.font = `900 ${nameFontSize}px system-ui, -apple-system, sans-serif`;
+  ctx.font = `900 ${nameFontSize}px ${CERTIFICATE_SANS_FONT}`;
   while (ctx.measureText(certificate.learnerName).width > 1060 && nameFontSize > 30) {
     nameFontSize -= 2;
-    ctx.font = `900 ${nameFontSize}px system-ui, -apple-system, sans-serif`;
+    ctx.font = `900 ${nameFontSize}px ${CERTIFICATE_SANS_FONT}`;
   }
   ctx.fillStyle = '#1D4ED8';
   const nameY = 428;
@@ -418,13 +496,13 @@ export async function renderCertificateCanvas(
   ctx.stroke();
 
   ctx.fillStyle = '#D97706';
-  ctx.font = '18px system-ui, -apple-system, sans-serif';
+  ctx.font = `18px ${CERTIFICATE_SANS_FONT}`;
   ctx.fillText('★', width / 2, nameY + 30);
 
-  // Completion Narrative Paragraph (18.5px, generous line height)
+  // Completion Narrative Paragraph (dynamic per level, 18.5px, generous line height)
   ctx.fillStyle = '#1E293B';
-  ctx.font = '500 18.5px system-ui, -apple-system, sans-serif';
-  const narrative = `${template.organizerOffice}, ${template.organizerWard} द्वारा आयोजित AI साक्षरता तथा व्यावहारिक प्रयोगसम्बन्धी कार्यक्रममा ${template.rightSignatoryOffice} को प्राविधिक तथा शैक्षिक सहयोगमा सफलतापूर्वक सम्पन्न गर्नुभएको छ ।`;
+  ctx.font = `500 18.5px ${CERTIFICATE_SANS_FONT}`;
+  const narrative = buildCertificateNarrativeText(certificate.certificateLevel, template);
   const descLines = wrapText(ctx, narrative, 1080);
   let descY = 496;
   for (const line of descLines) {
@@ -455,11 +533,11 @@ export async function renderCertificateCanvas(
 
   ctx.textAlign = 'center';
   ctx.fillStyle = '#172033';
-  ctx.font = 'bold 18.5px system-ui, -apple-system, sans-serif';
+  ctx.font = `bold 18.5px ${CERTIFICATE_SANS_FONT}`;
   ctx.fillText(template.leftSignatoryTitle, leftCenterX, 726);
 
   ctx.fillStyle = '#334155';
-  ctx.font = '500 15.5px system-ui, -apple-system, sans-serif';
+  ctx.font = `500 15.5px ${CERTIFICATE_SANS_FONT}`;
   ctx.fillText(template.leftSignatoryOffice, leftCenterX, 752);
 
   // Center Column: Enlarged Municipal Seal (148px) & QR Code (110px) side-by-side
@@ -489,9 +567,9 @@ export async function renderCertificateCanvas(
   ctx.fillText(`Certificate ID: ${certificate.certificateId}`, width / 2, 772);
 
   ctx.fillStyle = '#334155';
-  ctx.font = '500 14.5px system-ui, -apple-system, sans-serif';
+  ctx.font = `500 14.5px ${CERTIFICATE_SANS_FONT}`;
   ctx.fillText(
-    `Verify at: www.sarbodaya.com.np/#verify/${certificate.certificateId}`,
+    `Verify at: ${buildCertificateDisplayVerificationText(certificate.certificateId)}`,
     width / 2,
     798
   );
@@ -509,11 +587,11 @@ export async function renderCertificateCanvas(
   ctx.stroke();
 
   ctx.fillStyle = '#172033';
-  ctx.font = 'bold 18.5px system-ui, -apple-system, sans-serif';
+  ctx.font = `bold 18.5px ${CERTIFICATE_SANS_FONT}`;
   ctx.fillText(template.rightSignatoryTitle, rightCenterX, 726);
 
   ctx.fillStyle = '#334155';
-  ctx.font = '500 15.5px system-ui, -apple-system, sans-serif';
+  ctx.font = `500 15.5px ${CERTIFICATE_SANS_FONT}`;
   ctx.fillText(template.rightSignatoryOffice, rightCenterX, 752);
 
   // ==================== BASE RIBBON & METADATA BAR ====================
@@ -521,7 +599,7 @@ export async function renderCertificateCanvas(
   drawCalendarIcon(ctx, 110, 840, 17, '#1E3A8A');
   ctx.textAlign = 'left';
   ctx.fillStyle = '#334155';
-  ctx.font = 'bold 15px system-ui, -apple-system, sans-serif';
+  ctx.font = `bold 15px ${CERTIFICATE_SANS_FONT}`;
   ctx.fillText(`जारी मिति (Issue Date): ${formatDateNepali(certificate.issuedAt)}`, 136, 855);
 
   // Right: Assessment Level
@@ -546,7 +624,7 @@ export async function renderCertificateCanvas(
 
   ctx.textAlign = 'center';
   ctx.fillStyle = '#FFFFFF';
-  ctx.font = 'italic bold 16px Georgia, serif, system-ui';
+  ctx.font = `italic bold 16px ${CERTIFICATE_SERIF_FONT}`;
   ctx.fillText('— Smart Learning... Brighter Future... —', width / 2, baseRibbonY + 25);
   ctx.restore();
 
@@ -557,7 +635,7 @@ export async function renderCertificateCanvas(
  * Triggers a client-side high-resolution PNG file download.
  */
 export async function exportCertificateAsPng(
-  certificate: WorkshopCertificateRecord,
+  certificate: CertificateDisplayData,
   customVerificationUrl?: string,
   customConfig?: CertificateTemplateConfig
 ): Promise<boolean> {
@@ -566,8 +644,10 @@ export async function exportCertificateAsPng(
     if (!canvas) return false;
 
     const dataUrl = canvas.toDataURL('image/png');
-    const safeId = certificate.certificateId.replace(/[^a-zA-Z0-9_-]/g, '_');
-    const filename = `Ai_Sikau_Municipal_Certificate_${certificate.certificateLevel.toUpperCase()}_${safeId}.png`;
+    const filename = buildCertificatePngFilename(
+      certificate.certificateLevel,
+      certificate.certificateId
+    );
 
     const downloadLink = document.createElement('a');
     downloadLink.href = dataUrl;
@@ -583,11 +663,12 @@ export async function exportCertificateAsPng(
 }
 
 /**
- * Triggers a client-side A4 Landscape PDF file download using jsPDF.
- * Guarantees identical pixel rendering to the web preview and PNG.
+ * Triggers a client-side high-resolution A4 Landscape PDF download using jsPDF.
+ * Uses the exact same 2x rendered certificate canvas as PNG export and preview so
+ * Nepali Unicode text, conjuncts, QR code, logos, seals, and signatures stay identical.
  */
 export async function exportCertificateAsPdf(
-  certificate: WorkshopCertificateRecord,
+  certificate: CertificateDisplayData,
   customVerificationUrl?: string,
   customConfig?: CertificateTemplateConfig
 ): Promise<boolean> {
@@ -596,20 +677,20 @@ export async function exportCertificateAsPdf(
     if (!canvas) return false;
 
     const dataUrl = canvas.toDataURL('image/png');
-    const safeId = certificate.certificateId.replace(/[^a-zA-Z0-9_-]/g, '_');
-    const filename = `Ai_Sikau_Municipal_Certificate_${certificate.certificateLevel.toUpperCase()}_${safeId}.pdf`;
+    const filename = buildCertificatePdfFilename(certificate.certificateId);
 
     // Dynamically import jsPDF so the main app shell stays small and PWA-cacheable
     const { default: jsPDF } = await import('jspdf');
 
-    // Standard A4 Landscape: 297mm x 210mm
+    // Standard A4 Landscape: 297mm x 210mm (matches 1400:990 canvas aspect ratio)
     const pdf = new jsPDF({
       orientation: 'landscape',
       unit: 'mm',
       format: 'a4',
+      compress: true,
     });
 
-    pdf.addImage(dataUrl, 'PNG', 0, 0, 297, 210);
+    pdf.addImage(dataUrl, 'PNG', 0, 0, 297, 210, undefined, 'FAST');
     pdf.save(filename);
     return true;
   } catch (error) {

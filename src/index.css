@@ -191,6 +191,105 @@
   animation: stepFadeIn 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+@keyframes holoOrbitCW {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes holoOrbitCCW {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes holoScanline {
+  0% {
+    transform: translateY(-105%);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.72;
+  }
+  82% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translateY(115%);
+    opacity: 0;
+  }
+}
+
+@keyframes holoGlowPulse {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.06);
+  }
+}
+
+.holo-orbit-cw {
+  transform-origin: center;
+  animation: holoOrbitCW 28s linear infinite;
+  will-change: transform;
+}
+
+.holo-orbit-ccw {
+  transform-origin: center;
+  animation: holoOrbitCCW 42s linear infinite;
+  will-change: transform;
+}
+
+.holo-scanline {
+  animation: holoScanline 9s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.holo-glow-pulse {
+  animation: holoGlowPulse 7s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes orbDriftA {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(26px, -18px, 0) scale(1.08);
+  }
+}
+
+@keyframes orbDriftB {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-24px, 22px, 0) scale(1.06);
+  }
+}
+
+.orb-drift-a {
+  animation: orbDriftA 16s ease-in-out infinite;
+  will-change: transform;
+}
+
+.orb-drift-b {
+  animation: orbDriftB 20s ease-in-out infinite;
+  will-change: transform;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -204,19 +303,41 @@
   }
 }
 
+@page {
+  size: A4 landscape;
+  margin: 0;
+}
+
 @media print {
   html,
   body {
     background: #ffffff !important;
+    margin: 0 !important;
+    padding: 0 !important;
   }
   .safe-bottom-nav-offset {
     padding-bottom: 0 !important;
   }
-  #printable-certificate {
+  #printable-certificate,
+  .certificate-print-shell {
     break-inside: avoid;
     page-break-inside: avoid;
+    width: 297mm !important;
+    height: 210mm !important;
+    border-radius: 0 !important;
     box-shadow: none !important;
-    margin: 0 auto;
+    margin: 0 auto !important;
+    overflow: hidden !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  .certificate-print-artboard {
+    width: 1400px !important;
+    height: 990px !important;
+    transform: scale(0.8015) !important;
+    transform-origin: top left !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
   }
 }
 

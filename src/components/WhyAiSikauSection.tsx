@@ -1,6 +1,7 @@
 import { ArrowRight, Award, ShieldCheck } from 'lucide-react';
 import { WHY_AI_SIKAU_PILLARS } from '../data/platformContent';
 import { AiBrandMark } from './AiBrandMark';
+import { ScrollReveal, SectionAtmosphere } from './motion/ScrollAtmosphere';
 
 interface WhyAiSikauSectionProps {
   onOpenCertificate?: () => void;
@@ -9,10 +10,16 @@ interface WhyAiSikauSectionProps {
 
 export function WhyAiSikauSection({ onOpenCertificate, onOpenVerify }: WhyAiSikauSectionProps) {
   return (
-    <section className="py-12 sm:py-24 border-b border-[#E5EAF2] bg-white">
+    <SectionAtmosphere
+      bgClassName="bg-gradient-to-b from-[#F5F2FF] via-[#EAF1FC] to-[#F2F6FD]"
+      borderClassName="border-b border-[#C6D5EE]/80"
+      gridColor="rgba(37, 99, 235, 0.05)"
+      orbPrimaryClass="bg-[#2563EB]/16"
+      orbSecondaryClass="bg-[#7C3AED]/14"
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10 sm:space-y-14">
         <div>
-          <div className="max-w-2xl space-y-2 mb-7 sm:mb-12">
+          <ScrollReveal className="max-w-2xl space-y-2 mb-7 sm:mb-12">
             <p className="text-sm font-semibold text-[#2563EB]">हाम्रो प्रतिबद्धता</p>
             <h2 className="font-display text-2xl sm:text-4xl font-bold text-[#172033] leading-tight">
               किन Ai Sikau नै रोज्ने?
@@ -20,16 +27,17 @@ export function WhyAiSikauSection({ onOpenCertificate, onOpenVerify }: WhyAiSika
             <p className="text-sm sm:text-lg text-[#64748B] leading-relaxed">
               नेपाली परिवेश, भाषा र वास्तविक आवश्यकतालाई केन्द्रमा राखेर तयार पारिएको सिकाइ अनुभव।
             </p>
-          </div>
+          </ScrollReveal>
 
-          <div className="rounded-2xl border border-[#E5EAF2] bg-[#F7F9FC] divide-y divide-[#E5EAF2] md:rounded-none md:border-0 md:bg-transparent md:divide-y-0 md:grid md:grid-cols-2 lg:grid-cols-3 md:gap-6 overflow-hidden">
+          <ScrollReveal delayMs={80}>
+          <div className="rounded-2xl border border-[#CBD9EC] bg-white/85 divide-y divide-[#D7E3F3] md:rounded-none md:border-0 md:bg-transparent md:divide-y-0 md:grid md:grid-cols-2 lg:grid-cols-3 md:gap-6 overflow-hidden">
             {WHY_AI_SIKAU_PILLARS.map((pillar, index) => (
               <div
                 key={pillar.id}
                 className={`p-5 sm:p-6 md:p-7 md:rounded-2xl md:border transition-colors ${
                   pillar.featured
-                    ? 'bg-[#EFF6FF] md:border-[#2563EB]/30 md:shadow-xs'
-                    : 'bg-white md:bg-[#F7F9FC] md:border-[#E5EAF2] md:hover:border-[#2563EB]/30'
+                    ? 'bg-gradient-to-br from-[#DCEBFF] to-[#EDF4FF] md:border-[#2563EB]/30 md:shadow-xs'
+                    : 'bg-white/88 md:bg-white/90 md:border-[#CBD9EC] md:hover:border-[#0EA5E9]/50 md:shadow-xs'
                 }`}
               >
                 <div className="flex items-center justify-between gap-3 mb-2 md:mb-4">
@@ -46,10 +54,12 @@ export function WhyAiSikauSection({ onOpenCertificate, onOpenVerify }: WhyAiSika
               </div>
             ))}
           </div>
+          </ScrollReveal>
         </div>
 
         {/* Certificate Showcase Band */}
-        <div className="rounded-2xl border border-[#E5EAF2] bg-gradient-to-br from-[#F7F9FC] via-white to-[#EFF6FF] p-5 sm:p-10 shadow-xs">
+        <ScrollReveal direction="scale" delayMs={100}>
+        <div className="rounded-2xl border border-[#C6D6EC] bg-gradient-to-br from-[#E2ECFB]/95 via-white/95 to-[#E6E3FA]/95 backdrop-blur-xs p-5 sm:p-10 shadow-sm">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-center">
             <div className="lg:col-span-7 space-y-3">
               <p className="text-sm font-semibold text-[#8B5CF6] inline-flex items-center gap-2">
@@ -110,7 +120,8 @@ export function WhyAiSikauSection({ onOpenCertificate, onOpenVerify }: WhyAiSika
             </div>
           </div>
         </div>
+        </ScrollReveal>
       </div>
-    </section>
+    </SectionAtmosphere>
   );
 }

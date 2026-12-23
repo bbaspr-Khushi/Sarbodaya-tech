@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ArrowRight, ChevronDown } from 'lucide-react';
 import { SEO_FAQ_ITEMS } from '../data/seoData';
+import { ScrollReveal, SectionAtmosphere } from './motion/ScrollAtmosphere';
 
 interface FaqSectionProps {
   onExploreLevels?: () => void;
@@ -22,9 +23,17 @@ export function FaqSection({
   };
 
   return (
-    <section id="faq" aria-labelledby="faq-heading" className="py-12 sm:py-24 border-b border-[#E5EAF2] bg-white">
+    <SectionAtmosphere
+      id="faq"
+      ariaLabelledBy="faq-heading"
+      bgClassName="bg-gradient-to-b from-[#F2F6FD] via-[#EDF2F9] to-[#F0F4FA]"
+      borderClassName="border-b border-[#CBD5E1]/75"
+      gridColor="rgba(71, 85, 105, 0.045)"
+      orbPrimaryClass="bg-[#60A5FA]/16"
+      orbSecondaryClass="bg-[#94A3B8]/16"
+    >
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="max-w-2xl space-y-2 mb-8 sm:mb-12">
+        <ScrollReveal className="max-w-2xl space-y-2 mb-8 sm:mb-12">
           <p className="text-sm font-semibold text-[#2563EB]">
             सामान्य प्रश्नहरू · Frequently Asked Questions
           </p>
@@ -38,9 +47,10 @@ export function FaqSection({
             नेपाली भाषामा व्यावहारिक AI सिकाइ, तीन तहको पाठ्यक्रम, 5-Step विधि, प्रमाणपत्र जाँच र
             सम्पर्कसम्बन्धी स्पष्ट जानकारी।
           </p>
-        </div>
+        </ScrollReveal>
 
-        <div className="border-t border-[#E5EAF2] divide-y divide-[#E5EAF2]">
+        <ScrollReveal delayMs={80}>
+        <div className="border-t border-[#CBD5E1]/80 divide-y divide-[#CBD5E1]/70 rounded-2xl bg-white/80 backdrop-blur-xs px-4 sm:px-7 border border-[#CBD5E1]/70 shadow-xs">
           {SEO_FAQ_ITEMS.map((item) => {
             const isOpen = openId === item.id;
             const panelId = `faq-panel-${item.id}`;
@@ -135,7 +145,8 @@ export function FaqSection({
             );
           })}
         </div>
+        </ScrollReveal>
       </div>
-    </section>
+    </SectionAtmosphere>
   );
 }

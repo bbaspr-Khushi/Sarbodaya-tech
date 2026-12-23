@@ -5,7 +5,7 @@ import {
   MasterExamQuestionType,
 } from '../../data/masterExamData';
 
-export const MASTER_EXAM_TOTAL_QUESTIONS = 30;
+export const MASTER_EXAM_TOTAL_QUESTIONS = MASTER_EXAM_QUESTIONS.length;
 export const MASTER_EXAM_QUESTIONS_PER_LEVEL = 10;
 export const MASTER_EXAM_PASS_PERCENT = 60;
 
@@ -488,9 +488,9 @@ export function getCertificateLevelDisplayInfo(level: LevelId): CertificateLevel
     certificateSubheadingEnglish:
       'Certificate of Advanced AI Mastery & Educator Innovation',
     completionDescriptionNepali:
-      'ले Sarbodaya Tech – Ai Sikau द्वारा सञ्चालित Basic, Intermediate र Advanced (शिक्षक-केन्द्रित) तीनवटै तहको पाठ्यक्रम तथा ३०-प्रश्नीय Master परीक्षा सफलतापूर्वक उत्तीर्ण गर्नुभएको छ।',
+      'ले Sarbodaya Tech – Ai Sikau द्वारा सञ्चालित Basic, Intermediate र Advanced (शिक्षक-केन्द्रित) तीनवटै तहको पाठ्यक्रम तथा २६-प्रश्नीय Master परीक्षा सफलतापूर्वक उत्तीर्ण गर्नुभएको छ।',
     assessmentTitleNepali:
-      'Advanced / Master ३०-प्रश्नीय परीक्षा (Basic + Intermediate + Advanced · ६०% उत्तीर्ण)',
+      'Advanced / Master २६-प्रश्नीय परीक्षा (Basic + Intermediate + Advanced · ६०% उत्तीर्ण)',
     printButtonLabel:
       'Advanced / Master प्रमाणपत्र प्रिन्ट गर्नुहोस् (Print Advanced / Master Certificate)',
     passContinueMessageNepali:

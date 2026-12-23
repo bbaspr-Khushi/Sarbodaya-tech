@@ -1,11 +1,12 @@
 import type { PrototypeQuizQuestion } from './quizPrototypeData';
 
 /**
- * Curated Multiple Select (3 per module = 24) and Scenario (3 per module = 24)
- * questions across all 8 Advanced modules so every Advanced module quiz and the
- * full-level Advanced quiz deliver 15 balanced, mixed-format questions.
+ * Curated Multiple Select (3 per module = 18 active) and Scenario (3 per module = 18 active)
+ * questions across the 6 active Advanced modules (01–06).
+ * Hidden modules (old Module 03: RAG and old Module 08: AI Automation) are excluded
+ * from the exported active array and remaining modules are sequentially remapped.
  */
-export const ADVANCED_CURATED_MULTI_AND_SCENARIO: PrototypeQuizQuestion[] = [
+const RAW_ADVANCED_CURATED_MULTI_AND_SCENARIO: PrototypeQuizQuestion[] = [
   // ===========================================================================
   // MODULE 0: Critical Thinking in the AI Era
   // ===========================================================================
@@ -1140,3 +1141,28 @@ export const ADVANCED_CURATED_MULTI_AND_SCENARIO: PrototypeQuizQuestion[] = [
       'Starting with clear data-privacy guidelines, hands-on teacher workshops, and 1–2 small pilots builds confidence and safe adoption.',
   },
 ];
+
+const ACTIVE_MIXED_MODULE_MAP: Record<number, { index: number; title: string }> = {
+  0: { index: 0, title: 'Module 01: Critical Thinking in the AI Era' },
+  1: { index: 1, title: 'Module 02: NotebookLM for Teachers' },
+  3: { index: 2, title: 'Module 03: AI-Powered Lesson Planning' },
+  4: { index: 3, title: 'Module 04: AI for Slides and Presentations' },
+  5: { index: 4, title: 'Module 05: AI Video and Multimedia Creation' },
+  6: { index: 5, title: 'Module 06: AI Question Banks and Assessment' },
+};
+
+export const ADVANCED_CURATED_MULTI_AND_SCENARIO: PrototypeQuizQuestion[] =
+  RAW_ADVANCED_CURATED_MULTI_AND_SCENARIO.flatMap((q) => {
+    const mapped = ACTIVE_MIXED_MODULE_MAP[q.moduleIndex];
+    if (!mapped) return [];
+    const oldPrefix = `adv-m${q.moduleIndex}-`;
+    const newPrefix = `adv-m${mapped.index}-`;
+    return [
+      {
+        ...q,
+        id: q.id.startsWith(oldPrefix) ? `${newPrefix}${q.id.slice(oldPrefix.length)}` : q.id,
+        moduleIndex: mapped.index,
+        moduleTitle: mapped.title,
+      },
+    ];
+  });

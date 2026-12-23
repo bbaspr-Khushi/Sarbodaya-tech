@@ -31,23 +31,23 @@ import { CLOUD_PRACTICE_SYNC_ENABLED } from '../src/lib/syncManager';
 import { CLOUD_PROGRESS_SYNC_ENABLED } from '../src/lib/progress/progressSyncManager';
 
 describe('Master Examination Question Bank & Distribution', () => {
-  it('contains exactly 30 unique questions split 10 Basic + 10 Intermediate + 10 Advanced', () => {
+  it('contains exactly 26 unique questions split 10 Basic + 10 Intermediate + 6 Advanced', () => {
     const summary = getMasterExamDistributionSummary(MASTER_EXAM_QUESTIONS);
-    assert.equal(summary.total, 30);
+    assert.equal(summary.total, 26);
     assert.equal(MASTER_EXAM_QUESTIONS.length, MASTER_EXAM_TOTAL_QUESTIONS);
     assert.equal(summary.byLevel.basic, 10);
     assert.equal(summary.byLevel.intermediate, 10);
-    assert.equal(summary.byLevel.advanced, 10);
+    assert.equal(summary.byLevel.advanced, 6);
 
     const ids = new Set(MASTER_EXAM_QUESTIONS.map((q) => q.id));
-    assert.equal(ids.size, 30);
+    assert.equal(ids.size, 26);
   });
 
   it('includes Single Choice, Multiple Select, and True/False formats with valid options and module mappings', () => {
     const summary = getMasterExamDistributionSummary(MASTER_EXAM_QUESTIONS);
-    assert.equal(summary.byType.single_choice, 15);
-    assert.equal(summary.byType.multiple_select, 9);
-    assert.equal(summary.byType.true_false, 6);
+    assert.equal(summary.byType.single_choice, 14);
+    assert.equal(summary.byType.multiple_select, 8);
+    assert.equal(summary.byType.true_false, 4);
 
     for (const q of MASTER_EXAM_QUESTIONS) {
       const level = COURSE_LEVELS.find((l) => l.id === q.levelId);
@@ -79,11 +79,12 @@ describe('Master Examination Question Bank & Distribution', () => {
     }
   });
 
-  it('focuses all 10 Advanced questions on Teachers & Educators modules (0..7)', () => {
+  it('focuses all 6 Advanced questions on the 6 active Teachers & Educators modules (0..5)', () => {
     const advQuestions = MASTER_EXAM_QUESTIONS.filter((q) => q.levelId === 'advanced');
-    assert.equal(advQuestions.length, 10);
+    assert.equal(advQuestions.length, 6);
     const coveredModules = new Set(advQuestions.map((q) => q.moduleIndex));
-    assert.equal(coveredModules.size, 8, 'All 8 Advanced teacher modules should be covered');
+    assert.equal(coveredModules.size, 6, 'All 6 active Advanced teacher modules should be covered');
+    assert.deepEqual([...coveredModules].sort(), [0, 1, 2, 3, 4, 5]);
   });
 });
 
@@ -129,18 +130,18 @@ describe('Master Examination Grading Engine (Single Choice, Multiple Select, Tru
 
   it('tracks answered vs unanswered questions accurately before submit', () => {
     const answers: MasterExamAnswers = {};
-    assert.equal(getUnansweredQuestionNumbers(MASTER_EXAM_QUESTIONS, answers).length, 30);
+    assert.equal(getUnansweredQuestionNumbers(MASTER_EXAM_QUESTIONS, answers).length, 26);
 
-    for (const q of MASTER_EXAM_QUESTIONS.slice(0, 29)) {
+    for (const q of MASTER_EXAM_QUESTIONS.slice(0, 25)) {
       answers[q.id] = q.correctOptionIndices;
       assert.equal(isMasterQuestionAnswered(q, answers[q.id]), true);
     }
     const missing = getUnansweredQuestionNumbers(MASTER_EXAM_QUESTIONS, answers);
-    assert.deepEqual(missing, [30]);
+    assert.deepEqual(missing, [26]);
   });
 
-  it('enforces 60% pass boundary (18/30 passes, 17/30 fails) and computes level-wise diagnostics', () => {
-    // 17/30 = 57% -> fail (8 Basic, 6 Intermediate, 3 Advanced)
+  it('enforces 60% pass boundary (16/26 passes, 15/26 fails) and computes level-wise diagnostics', () => {
+    // 15/26 = 58% -> fail (8 Basic, 6 Intermediate, 1 Advanced)
     const failingAnswers: MasterExamAnswers = {};
     const basicQs = MASTER_EXAM_QUESTIONS.filter((q) => q.levelId === 'basic');
     const intQs = MASTER_EXAM_QUESTIONS.filter((q) => q.levelId === 'intermediate');
@@ -153,32 +154,32 @@ describe('Master Examination Grading Engine (Single Choice, Multiple Select, Tru
       failingAnswers[q.id] = i < 6 ? q.correctOptionIndices : [(q.correctOptionIndices[0] + 1) % q.options.length];
     });
     advQs.forEach((q, i) => {
-      failingAnswers[q.id] = i < 3 ? q.correctOptionIndices : [(q.correctOptionIndices[0] + 1) % q.options.length];
+      failingAnswers[q.id] = i < 1 ? q.correctOptionIndices : [(q.correctOptionIndices[0] + 1) % q.options.length];
     });
 
     const failResult = gradeMasterExam(failingAnswers, MASTER_EXAM_QUESTIONS);
-    assert.equal(failResult.totalCorrect, 17);
-    assert.equal(failResult.scorePercent, 57);
+    assert.equal(failResult.totalCorrect, 15);
+    assert.equal(failResult.scorePercent, 58);
     assert.equal(failResult.passed, false);
     assert.equal(failResult.passThresholdPercent, MASTER_EXAM_PASS_PERCENT);
     assert.equal(failResult.levelBreakdown.basic.correctCount, 8);
     assert.equal(failResult.levelBreakdown.basic.band, 'strong');
     assert.equal(failResult.levelBreakdown.intermediate.correctCount, 6);
     assert.equal(failResult.levelBreakdown.intermediate.band, 'moderate');
-    assert.equal(failResult.levelBreakdown.advanced.correctCount, 3);
+    assert.equal(failResult.levelBreakdown.advanced.correctCount, 1);
     assert.equal(failResult.levelBreakdown.advanced.band, 'needs_review');
     assert.ok(failResult.levelBreakdown.advanced.recommendedModules.length > 0);
     assert.ok(failResult.recommendedLevelIds.includes('intermediate'));
     assert.ok(failResult.recommendedLevelIds.includes('advanced'));
 
-    // Flip 1 Advanced question to correct -> 18/30 = 60% -> pass
+    // Flip 1 Advanced question to correct -> 16/26 = 62% -> pass
     const passingAnswers = {
       ...failingAnswers,
-      [advQs[3].id]: advQs[3].correctOptionIndices,
+      [advQs[1].id]: advQs[1].correctOptionIndices,
     };
     const passResult = gradeMasterExam(passingAnswers, MASTER_EXAM_QUESTIONS);
-    assert.equal(passResult.totalCorrect, 18);
-    assert.equal(passResult.scorePercent, 60);
+    assert.equal(passResult.totalCorrect, 16);
+    assert.equal(passResult.scorePercent, 62);
     assert.equal(passResult.passed, true);
   });
 });
@@ -240,13 +241,13 @@ describe('Certificate Verification Helpers, QR Generation & Security Boundaries'
 });
 
 describe('Three-Level Assessments, Nepal Phone Validation & Retake Preservation', () => {
-  it('grades Basic (10 Qs), Intermediate (20 Qs), and Advanced (30 Qs) cumulative assessments at 60% pass threshold', () => {
+  it('grades Basic (10 Qs), Intermediate (20 Qs), and Advanced (26 Qs) cumulative assessments at 60% pass threshold', () => {
     const basicQs = getQuestionsForCertificateLevel('basic');
     const intQs = getQuestionsForCertificateLevel('intermediate');
     const advQs = getQuestionsForCertificateLevel('advanced');
     assert.equal(basicQs.length, 10);
     assert.equal(intQs.length, 20);
-    assert.equal(advQs.length, 30);
+    assert.equal(advQs.length, 26);
 
     const basicPassAns: MasterExamAnswers = {};
     basicQs.forEach((q, idx) => {
@@ -392,10 +393,10 @@ describe('Three-Level Assessments, Nepal Phone Validation & Retake Preservation'
 describe('Approved Code Fixes & Quiz Quality Regression Checks', () => {
   it('diversifies Multiple Select answer patterns (both 2- and 3-correct sets) with exact-set grading', () => {
     const msQuestions = MASTER_EXAM_QUESTIONS.filter((q) => q.type === 'multiple_select');
-    assert.equal(msQuestions.length, 9);
+    assert.equal(msQuestions.length, 8);
 
     const uniquePatterns = new Set(msQuestions.map((q) => JSON.stringify(q.correctOptionIndices)));
-    assert.ok(uniquePatterns.size >= 6, `Expected >= 6 distinct MS answer combinations, got ${uniquePatterns.size}`);
+    assert.ok(uniquePatterns.size >= 5, `Expected >= 5 distinct MS answer combinations, got ${uniquePatterns.size}`);
 
     const twoOptionSets = msQuestions.filter((q) => q.correctOptionIndices.length === 2);
     const threeOptionSets = msQuestions.filter((q) => q.correctOptionIndices.length === 3);
@@ -623,10 +624,10 @@ describe('Carry-Over Passed Level Scores & Submit Validation', () => {
     });
     assert.deepEqual(getUnansweredQuestionNumbers(intQs, intOnlyAnswers, new Set(['basic'])), []);
 
-    // Advanced with Basic + Intermediate carried over -> only Q21..Q30 required
+    // Advanced with Basic + Intermediate carried over -> only Q21..Q26 required
     assert.deepEqual(
       getUnansweredQuestionNumbers(advQs, {}, new Set(['basic', 'intermediate'])),
-      [21, 22, 23, 24, 25, 26, 27, 28, 29, 30]
+      [21, 22, 23, 24, 25, 26]
     );
   });
 
@@ -665,21 +666,21 @@ describe('Carry-Over Passed Level Scores & Submit Validation', () => {
     assert.equal(intFail.scorePercent, 55);
     assert.equal(intFail.passed, false);
 
-    // Advanced: carried Basic 8 + Intermediate 7 + 3/10 Advanced => 18/30 = 60% (PASS)
+    // Advanced: carried Basic 8 + Intermediate 7 + 1/6 Advanced => 16/26 = 62% (PASS)
     const advQs = getQuestionsForCertificateLevel('advanced');
     const advSection = advQs.filter((q) => q.levelId === 'advanced');
-    const threeCorrectAdv: MasterExamAnswers = {};
+    const oneCorrectAdv: MasterExamAnswers = {};
     advSection.forEach((q, idx) => {
-      threeCorrectAdv[q.id] =
-        idx < 3 ? q.correctOptionIndices : [(q.correctOptionIndices[0] + 1) % q.options.length];
+      oneCorrectAdv[q.id] =
+        idx < 1 ? q.correctOptionIndices : [(q.correctOptionIndices[0] + 1) % q.options.length];
     });
-    const advPass = gradeLevelAssessment('advanced', threeCorrectAdv, MASTER_EXAM_QUESTIONS, {
+    const advPass = gradeLevelAssessment('advanced', oneCorrectAdv, MASTER_EXAM_QUESTIONS, {
       basic: 8,
       intermediate: 7,
     });
-    assert.equal(advPass.totalQuestions, 30);
-    assert.equal(advPass.totalCorrect, 18);
-    assert.equal(advPass.scorePercent, 60);
+    assert.equal(advPass.totalQuestions, 26);
+    assert.equal(advPass.totalCorrect, 16);
+    assert.equal(advPass.scorePercent, 62);
     assert.equal(advPass.passed, true);
     assert.equal(advPass.levelBreakdown.basic.isCarriedOver, true);
     assert.equal(advPass.levelBreakdown.intermediate.isCarriedOver, true);
@@ -830,14 +831,14 @@ describe('Certificate Verification Sync & Reconciliation Regression Guards', () 
 });
 
 describe('Certificate Portal Question & Answer Review Guards', () => {
-  it('provides complete options, correct indices, and explanations across Basic (10), Intermediate (20), and Advanced (30)', () => {
+  it('provides complete options, correct indices, and explanations across Basic (10), Intermediate (20), and Advanced (26)', () => {
     const basicQs = getQuestionsForCertificateLevel('basic');
     const intQs = getQuestionsForCertificateLevel('intermediate');
     const advQs = getQuestionsForCertificateLevel('advanced');
 
     assert.equal(basicQs.length, 10);
     assert.equal(intQs.length, 20);
-    assert.equal(advQs.length, 30);
+    assert.equal(advQs.length, 26);
 
     for (const q of advQs) {
       assert.ok(q.options.length >= 2);

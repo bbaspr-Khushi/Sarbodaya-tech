@@ -2145,7 +2145,7 @@ AI मा मानिसको जस्तो जैविक चेतना,
     ],
     furtherLearning: {
       resources: ['Curriculum Material Quality Assurance Guidelines', 'Educational Resource Evaluation Framework'],
-      nextActivity: 'मोड्युल ०३: RAG and Educational Knowledge Systems तर्फ अघि बढ्नुहोस्।',
+      nextActivity: 'मोड्युल ०३: AI-Powered Lesson Planning तर्फ अघि बढ्नुहोस्।',
     },
   },
   'advanced-m0-l2': {

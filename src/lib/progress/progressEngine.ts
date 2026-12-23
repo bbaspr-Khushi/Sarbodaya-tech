@@ -307,9 +307,8 @@ function dedupeKnownIds(rawIds: ReadonlyArray<string> | undefined, allowedIds: R
  * - Watch requires explicit confirmation & blocks if remote video unavailable offline
  * - Practice requires ALL mapped module activities completed + explicit confirmation
  * - Test integrates read-only Quiz summary (70% pass, <=3 attempts, confirmed)
- *   and blocks modules with 0 dedicated approved questions (Advanced 05, 06, 08)
  * - Apply requires >=25 non-whitespace summary + checklist + explicit submit
- *   (+ capstone review check on Advanced Module 08)
+ *   (+ capstone review check on Advanced Module 06)
  */
 export function calculateStageStatus(
   stageId: MethodStepId,

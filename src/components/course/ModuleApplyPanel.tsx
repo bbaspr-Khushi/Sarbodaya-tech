@@ -177,7 +177,7 @@ export function ModuleApplyPanel({
         <div className="p-4 rounded-xl bg-[#FFFBEB] border border-[#D97706]/35 space-y-2 text-xs sm:text-sm text-[#172033] leading-relaxed">
           <p className="font-semibold text-[#92400E] flex items-center gap-2">
             <ShieldCheck className="w-4 h-4 text-[#D97706] shrink-0" aria-hidden="true" />
-            <span>Capstone मानवीय समीक्षा आवश्यकता (Module 08)</span>
+            <span>Capstone मानवीय समीक्षा आवश्यकता (Module 0{moduleIndex + 1})</span>
           </p>
           <p>{level.capstone.reviewNote}</p>
         </div>

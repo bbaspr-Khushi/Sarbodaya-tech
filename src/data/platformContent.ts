@@ -151,20 +151,19 @@ export const COURSE_LEVELS: CourseLevel[] = [
     audienceNote:
       'Especially Designed for Teachers & Educators · शिक्षक, विद्यालय र शिक्षाकर्मीका लागि विशेष रूपले तयार पारिएको',
     shortDescription:
-      'NotebookLM, RAG, Lesson Plans, Slides, Videos, Question Banks र शैक्षिक Automation मार्फत शिक्षण तयारी, सिकाइ सामग्री निर्माण र मूल्याङ्कनलाई व्यवस्थित बनाउने व्यावहारिक सीप सिक्नुहोस्।',
+      'NotebookLM, Lesson Plans, Slides, Videos र Question Banks मार्फत शिक्षण तयारी, सिकाइ सामग्री निर्माण र मूल्याङ्कनलाई व्यवस्थित बनाउने व्यावहारिक सीप सिक्नुहोस्।',
     detailedSummary:
-      'यो तह विशेष गरी शिक्षक, प्रशिक्षक, विद्यालय तथा शिक्षा क्षेत्रका पेशाकर्मीहरूका लागि तयार पारिएको हो। यसमा सहभागीहरूले शिक्षण, पाठ तयारी, शैक्षिक सामग्री निर्माण, मूल्याङ्कन र कार्यप्रवाह Automation मा AI को व्यावहारिक तथा जिम्मेवार प्रयोग गर्ने सीप विकास गर्नुहुनेछ।',
+      'यो तह विशेष गरी शिक्षक, प्रशिक्षक, विद्यालय तथा शिक्षा क्षेत्रका पेशाकर्मीहरूका लागि तयार पारिएको हो। यसमा सहभागीहरूले शिक्षण, पाठ तयारी, शैक्षिक सामग्री निर्माण र मूल्याङ्कनमा AI को व्यावहारिक तथा जिम्मेवार प्रयोग गर्ने सीप विकास गर्नुहुनेछ।',
     imagePath: '/src/assets/images/level_advanced_educators_1797523878947.jpg',
     imageAlt:
-      'Advanced AI for Educators isometric visual showing textbooks, lesson plans, presentation slides, and knowledge retrieval nodes',
+      'Advanced AI for Educators isometric visual showing textbooks, lesson plans, presentation slides, and classroom assessment tools',
     accentTone: 'sky',
-    formatLabel: '८ मुख्य मोड्युल · शिक्षण Capstone प्रोजेक्ट',
+    formatLabel: '६ मुख्य मोड्युल · शिक्षण Capstone प्रोजेक्ट',
     highlights: [
-      { icon: 'notebook', label: 'NotebookLM र RAG' },
+      { icon: 'notebook', label: 'Google NotebookLM' },
       { icon: 'slides', label: 'Lesson Plans र Slides' },
       { icon: 'video', label: 'Video र Multimedia' },
       { icon: 'assessment', label: 'Question Banks' },
-      { icon: 'automation', label: 'Educational Automation' },
     ],
     modules: [
       {
@@ -190,18 +189,7 @@ export const COURSE_LEVELS: CourseLevel[] = [
         ],
       },
       {
-        title: 'Module 03: RAG and Educational Knowledge Systems',
-        detail: 'शैक्षिक दस्तावेज र Knowledge Base लाई AI सँग जोड्ने आधारभूत प्रणाली।',
-        topics: [
-          'RAG (Retrieval-Augmented Generation) को सरल अवधारणा बुझ्ने',
-          'Knowledge Base र Retrieval System के हो र कसरी काम गर्छ?',
-          'शैक्षिक कागजात र पाठ्यपुस्तकलाई AI प्रणालीसँग जोड्ने तरिका',
-          'सरल शैक्षिक Knowledge Assistant प्रोटोटाइप निर्माण गर्ने',
-          'स्रोत उद्धरणसहितको उत्तर र प्रमाणिकरण (Verification) अभ्यास',
-        ],
-      },
-      {
-        title: 'Module 04: AI-Powered Lesson Planning',
+        title: 'Module 03: AI-Powered Lesson Planning',
         detail: 'सिकाइ उद्देश्य र मूल्याङ्कनसँग मिल्दो प्रभावकारी पाठ योजना निर्माण।',
         topics: [
           'आधुनिक पाठ योजना (Lesson Plan) को संरचना बुझ्ने',
@@ -212,7 +200,7 @@ export const COURSE_LEVELS: CourseLevel[] = [
         ],
       },
       {
-        title: 'Module 05: AI for Slides and Presentations',
+        title: 'Module 04: AI for Slides and Presentations',
         detail: 'आकर्षक शैक्षिक प्रस्तुतीकरण र शिक्षक शिक्षण सामग्री डिजाइन।',
         topics: [
           'शैक्षिक प्रस्तुतीकरण (Presentation) को रूपरेखा तयार पार्ने',
@@ -223,7 +211,7 @@ export const COURSE_LEVELS: CourseLevel[] = [
         ],
       },
       {
-        title: 'Module 06: AI Video and Multimedia Creation',
+        title: 'Module 05: AI Video and Multimedia Creation',
         detail: 'शैक्षिक भिडियो स्क्रिप्ट, दृश्य सामग्री, आवाज र मल्टिमिडिया उत्पादन।',
         topics: [
           'शैक्षिक भिडियो योजना र स्क्रिप्ट लेखन (Scripting)',
@@ -234,7 +222,7 @@ export const COURSE_LEVELS: CourseLevel[] = [
         ],
       },
       {
-        title: 'Module 07: AI Question Banks and Assessment',
+        title: 'Module 06: AI Question Banks and Assessment',
         detail: 'सिकाइ उद्देश्यअनुसार बहुवैकल्पिक प्रश्न, क्विज र उत्तर कुञ्जिका निर्माण।',
         topics: [
           'MCQs तथा विभिन्न प्रकारका प्रश्नहरू तयार पार्ने',
@@ -242,17 +230,6 @@ export const COURSE_LEVELS: CourseLevel[] = [
           'कक्षा क्विज र अभ्यास प्रश्नपत्रहरू व्यवस्थित रूपमा तयार गर्ने',
           'स्पष्ट उत्तर कुञ्जिका (Answer Keys) र व्याख्या लेख्ने',
           'प्रश्नको गुणस्तर, निष्पक्षता र विषयगत शुद्धता समीक्षा गर्ने',
-        ],
-      },
-      {
-        title: 'Module 08: AI Automation and Educational Innovation',
-        detail: 'शिक्षक उत्पादकत्व कार्यप्रवाह र शिक्षा-केन्द्रित AI प्रोटोटाइप विकास।',
-        topics: [
-          'Automation का आधारभूत अवधारणाहरू बुझ्ने',
-          'शिक्षकको दैनिक कार्यबोझ घटाउने उत्पादकत्व कार्यप्रवाह डिजाइन गर्ने',
-          'दोहोरिने शैक्षिक र प्रशासनिक कार्यहरूलाई स्वचालित बनाउने',
-          'AI Agents को परिचय र तिनमा मानवीय निगरानी (Human Oversight)',
-          'व्यावहारिक शिक्षा-केन्द्रित AI प्रोटोटाइप निर्माण गर्ने',
         ],
       },
     ],
@@ -298,7 +275,7 @@ export const AUDIENCE_GROUPS: AudienceGroup[] = [
     id: 'teachers',
     nepaliName: 'शिक्षक र प्रशिक्षक',
     englishName: 'Teachers',
-    summary: 'NotebookLM, RAG, पाठ योजना, स्लाइड, प्रश्न बैंक र शिक्षण सामग्री प्रभावकारी रूपमा तयार गर्न।',
+    summary: 'NotebookLM, पाठ योजना, स्लाइड, प्रश्न बैंक र शिक्षण सामग्री प्रभावकारी रूपमा तयार गर्न।',
     practicalExample: 'नेपाली र अङ्ग्रेजीमा पाठ्यक्रममा आधारित पाठ योजना, क्विज र प्रस्तुतीकरण सामग्री निर्माण गरी कक्षाअघि समीक्षा गर्ने।',
     recommendedLevel: 'advanced',
   },

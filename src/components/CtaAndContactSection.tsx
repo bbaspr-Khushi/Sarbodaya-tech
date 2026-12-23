@@ -9,6 +9,7 @@ import {
 } from '../data/platformContent';
 import { useAuth } from '../contexts/AuthContext';
 import { useCmsContent } from '../contexts/CmsContentContext';
+import { ScrollReveal, SectionAtmosphere } from './motion/ScrollAtmosphere';
 
 interface CtaAndContactSectionProps {
   onExploreCourses: () => void;
@@ -80,9 +81,17 @@ export function CtaAndContactSection({ onExploreCourses }: CtaAndContactSectionP
   };
 
   return (
-    <section id="contact" className="py-12 sm:py-24 bg-[#F7F9FC]">
+    <SectionAtmosphere
+      id="contact"
+      bgClassName="bg-gradient-to-b from-[#F0F4FA] via-[#E6EEF9] to-[#DCE6F6]"
+      borderClassName="border-b-0"
+      gridColor="rgba(30, 64, 175, 0.055)"
+      orbPrimaryClass="bg-[#0EA5E9]/18"
+      orbSecondaryClass="bg-[#4F46E5]/15"
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10 sm:space-y-16">
         {/* Main Call to Action Block (Deep Navy + Subtle Glow) */}
+        <ScrollReveal direction="scale">
         <div className="relative overflow-hidden p-6 sm:p-12 rounded-2xl sm:rounded-3xl bg-gradient-to-r from-[#080E1C] via-[#0D1B3E] to-[#1E2B6B] text-white shadow-xl flex flex-col lg:flex-row lg:items-center justify-between gap-6 sm:gap-8">
           <div
             aria-hidden="true"
@@ -107,10 +116,11 @@ export function CtaAndContactSection({ onExploreCourses }: CtaAndContactSectionP
             <ArrowRight className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
+        </ScrollReveal>
 
         {/* Contact & Training Inquiry Area */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 items-start">
-          <div className="lg:col-span-5 space-y-6">
+          <ScrollReveal direction="left" className="lg:col-span-5 space-y-6">
             <div className="space-y-2.5">
               <p className="text-sm font-semibold text-[#2563EB]">सम्पर्क र कार्यशाला अनुरोध</p>
               <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#172033] leading-tight">
@@ -166,9 +176,9 @@ export function CtaAndContactSection({ onExploreCourses }: CtaAndContactSectionP
                 </div>
               </div>
             )}
-          </div>
+          </ScrollReveal>
 
-          <div className="lg:col-span-7 p-6 sm:p-8 rounded-2xl bg-white border border-[#E5EAF2] shadow-sm">
+          <ScrollReveal direction="right" delayMs={90} className="lg:col-span-7 p-6 sm:p-8 rounded-2xl bg-white/95 backdrop-blur-xs border border-[#C7D7EE] shadow-sm">
             {!user ? (
               <div className="py-8 text-center space-y-5">
                 <h4 className="font-display text-xl font-bold text-[#172033]">
@@ -293,9 +303,9 @@ export function CtaAndContactSection({ onExploreCourses }: CtaAndContactSectionP
                 </button>
               </form>
             )}
-          </div>
+          </ScrollReveal>
         </div>
       </div>
-    </section>
+    </SectionAtmosphere>
   );
 }

@@ -464,18 +464,18 @@ async function completeAllStagesOfModule(params: {
 }
 
 // Test 1: Curriculum denominators & zero progress
-test('Test 1 & 2: Curriculum denominators (20/25/40/85) and zero progress dashboard metrics', async () => {
+test('Test 1 & 2: Curriculum denominators (20/25/30/75) and zero progress dashboard metrics', async () => {
   const harness = setupDashboardHarness();
   const snap = await harness.dashboardService.loadDashboardSnapshot({ uid: 'uid-zero-01' });
 
-  assert.equal(snap.platformSummary.totalModules, 17);
-  assert.equal(snap.platformSummary.totalStages, 85);
+  assert.equal(snap.platformSummary.totalModules, 15);
+  assert.equal(snap.platformSummary.totalStages, 75);
   assert.equal(snap.platformSummary.levels.basic.totalModules, 4);
   assert.equal(snap.platformSummary.levels.basic.totalStages, 20);
   assert.equal(snap.platformSummary.levels.intermediate.totalModules, 5);
   assert.equal(snap.platformSummary.levels.intermediate.totalStages, 25);
-  assert.equal(snap.platformSummary.levels.advanced.totalModules, 8);
-  assert.equal(snap.platformSummary.levels.advanced.totalStages, 40);
+  assert.equal(snap.platformSummary.levels.advanced.totalModules, 6);
+  assert.equal(snap.platformSummary.levels.advanced.totalStages, 30);
 
   assert.equal(snap.metrics.completedModulesCount, 0);
   assert.equal(snap.metrics.completedStagesCount, 0);
@@ -536,7 +536,7 @@ test('Test 4: Full module completion marks module completed (5/5, 100%) and upda
   assert.equal(snap.platformSummary.levels.basic.levelStatus, 'in_progress');
   assert.equal(snap.metrics.completedModulesCount, 1);
   assert.equal(snap.metrics.completedStagesCount, 5);
-  assert.equal(snap.metrics.overallProgressPercent, 6); // Math.round(5/85*100) = 6%
+  assert.equal(snap.metrics.overallProgressPercent, 7); // Math.round(5/75*100) = 7%
 });
 
 // Test 5: Failed quiz or unconfirmed passed quiz does NOT mark Test or Module completed
@@ -635,7 +635,7 @@ test('Test 7: Basic level completes only when all 4 modules (20/20 stages) are c
   assert.equal(snap.platformSummary.levels.basic.progressPercent, 100);
   assert.equal(snap.platformSummary.levels.basic.levelStatus, 'completed');
   assert.equal(snap.metrics.completedLevelsCount, 1);
-  assert.equal(snap.metrics.overallProgressPercent, 24); // 20/85 = 23.5 -> 24%
+  assert.equal(snap.metrics.overallProgressPercent, 27); // 20/75 = 26.67 -> 27%
 });
 
 // Test 8 & 9: Legacy completedSteps excluded from progress % & Dashboard removes toggleMethodStep
@@ -825,10 +825,10 @@ test('Test 13: Missing resume directs learner to first incomplete module and sta
   assert.equal(snap.continueTarget.stageId, 'watch'); // Learn done, Watch next incomplete!
 });
 
-// Test 14: All 17 modules (85/85 stages) completed state + real quiz-coverage boundary
-test('Test 14: Completing all 17 modules reaches real 85/85 stages (100%) and returns all_completed', async () => {
+// Test 14: All 15 modules (75/75 stages) completed state + real quiz-coverage boundary
+test('Test 14: Completing all 15 modules reaches real 75/75 stages (100%) and returns all_completed', async () => {
   const harness = setupDashboardHarness();
-  const uid = 'uid-all-85';
+  const uid = 'uid-all-75';
 
   for (const lvl of COURSE_LEVELS) {
     const lvlMap = getCurriculumMapping().levels[lvl.id];
@@ -844,8 +844,8 @@ test('Test 14: Completing all 17 modules reaches real 85/85 stages (100%) and re
   }
 
   const realSnap = await harness.dashboardService.loadDashboardSnapshot({ uid });
-  assert.equal(realSnap.metrics.completedModulesCount, 17);
-  assert.equal(realSnap.metrics.completedStagesCount, 85);
+  assert.equal(realSnap.metrics.completedModulesCount, 15);
+  assert.equal(realSnap.metrics.completedStagesCount, 75);
   assert.equal(realSnap.metrics.overallProgressPercent, 100);
   assert.equal(realSnap.metrics.isAllCompleted, true);
   assert.equal(realSnap.continueTarget.kind, 'all_completed');

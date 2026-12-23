@@ -14,6 +14,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { useCmsContent } from '../contexts/CmsContentContext';
 import { LEVEL_ACCENT_META, REDESIGN_ASSETS } from '../lib/visualAssets';
 import { ResilientImage } from './ResilientImage';
+import { ScrollReveal, SectionAtmosphere } from './motion/ScrollAtmosphere';
 
 interface LearningLevelsSectionProps {
   onSelectLevel: (levelId: LevelId) => void;
@@ -32,12 +33,17 @@ export function LearningLevelsSection({ onSelectLevel }: LearningLevelsSectionPr
   const { levels } = useCmsContent();
 
   return (
-    <section
+    <SectionAtmosphere
       id="courses"
-      className="py-12 sm:py-24 border-b border-[#E5EAF2] bg-[#F7F9FC]"
+      bgClassName="bg-gradient-to-b from-[#EEF4FC] via-[#EAF3FF] to-[#EEF0FF]"
+      borderClassName="border-b border-[#C9D5F2]/75"
+      gridColor="rgba(37, 99, 235, 0.05)"
+      orbPrimaryClass="bg-[#0EA5E9]/18"
+      orbSecondaryClass="bg-[#8B5CF6]/16"
+      orbTertiaryClass="bg-[#2563EB]/12"
     >
       <div id="levels" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 sm:gap-4 mb-7 sm:mb-12">
+        <ScrollReveal className="flex flex-col md:flex-row md:items-end justify-between gap-3 sm:gap-4 mb-7 sm:mb-12">
           <div className="max-w-2xl space-y-2">
             <p className="text-sm font-semibold text-[#2563EB]">Our AI Courses · संरचित सिकाइ यात्रा</p>
             <h2 className="font-display text-2xl sm:text-4xl font-bold text-[#172033] leading-tight">
@@ -51,10 +57,10 @@ export function LearningLevelsSection({ onSelectLevel }: LearningLevelsSectionPr
           <p className="font-display text-sm font-semibold text-[#64748B] whitespace-nowrap">
             Learn · Practice · Grow
           </p>
-        </div>
+        </ScrollReveal>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-7">
-          {levels.map((level) => {
+          {levels.map((level, idx) => {
             const cardImageSrc = level.imagePath.startsWith('https://')
               ? level.imagePath
               : REDESIGN_ASSETS.levelCardImage[level.id];
@@ -66,10 +72,14 @@ export function LearningLevelsSection({ onSelectLevel }: LearningLevelsSectionPr
             const actionText = isStarted ? 'Continue Learning' : 'Start Learning';
 
             return (
-              <article
+              <ScrollReveal
                 key={level.id}
-                className={`group flex flex-col rounded-2xl border border-[#E5EAF2] ${accent.borderHover} bg-white overflow-hidden shadow-sm transition-all duration-200 hover:shadow-lg hover:-translate-y-0.5`}
+                delayMs={idx * 90}
+                className="flex"
               >
+                <article
+                  className={`group flex flex-col w-full rounded-2xl border border-[#CBD9EC] ${accent.borderHover} bg-white/95 backdrop-blur-xs overflow-hidden shadow-sm transition-all duration-200 hover:shadow-lg hover:-translate-y-0.5`}
+                >
                 <button
                   type="button"
                   onClick={() => onSelectLevel(level.id)}
@@ -174,11 +184,12 @@ export function LearningLevelsSection({ onSelectLevel }: LearningLevelsSectionPr
                     </div>
                   </div>
                 </button>
-              </article>
+                </article>
+              </ScrollReveal>
             );
           })}
         </div>
       </div>
-    </section>
+    </SectionAtmosphere>
   );
 }

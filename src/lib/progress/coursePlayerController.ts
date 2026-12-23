@@ -170,7 +170,7 @@ export function validateApplyFormInput(input: {
       valid: false,
       errorCode: 'capstone_review_required',
       errorMessage:
-        'Advanced Module 08 Capstone पूरा गर्न मानवीय समीक्षा (Human Review) चेकलिस्ट अनिवार्य रूपमा पुष्टि गर्नुहोस्।',
+        'Advanced Module 06 Capstone पूरा गर्न मानवीय समीक्षा (Human Review) चेकलिस्ट अनिवार्य रूपमा पुष्टि गर्नुहोस्।',
       nonWhitespaceLength,
       trimmedSummary,
     };
@@ -422,7 +422,7 @@ export function getStageActionMessage(
       return {
         ok: false,
         message:
-          'Advanced Module 08 Capstone का लागि मानवीय समीक्षा (Human Review) चेकलिस्ट अनिवार्य रूपमा चिन्ह लगाउनुहोस्।',
+          'Advanced Module 06 Capstone का लागि मानवीय समीक्षा (Human Review) चेकलिस्ट अनिवार्य रूपमा चिन्ह लगाउनुहोस्।',
       };
     case 'apply_requirements_unmet':
       return {
