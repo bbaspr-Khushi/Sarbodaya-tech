@@ -225,6 +225,45 @@ export function CoursePlayer({
   const [resumedNotice, setResumedNotice] = useState<string | null>(null);
   const [videoEmbedFailed, setVideoEmbedFailed] = useState(false);
   const [activeSharePayload, setActiveSharePayload] = useState<LessonSharePayload | null>(null);
+  const [fontStep, setFontStep] = useState<number>(() => {
+    if (typeof window === 'undefined') return 0;
+    try {
+      const savedStep = localStorage.getItem('ai_sikau_font_step');
+      if (savedStep !== null) {
+        const parsed = Number(savedStep);
+        if (!isNaN(parsed) && parsed >= -2 && parsed <= 2) {
+          return parsed;
+        }
+      }
+      const savedScale = localStorage.getItem('ai_sikau_font_scale');
+      if (savedScale === 'small') return -1;
+      if (savedScale === 'large') return 1;
+      if (savedScale === 'xlarge') return 2;
+    } catch {}
+    return 0;
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('ai_sikau_font_step', String(fontStep));
+    } catch {}
+  }, [fontStep]);
+
+  const fontScaleFactor = useMemo(() => {
+    switch (fontStep) {
+      case -2:
+        return 0.85;
+      case -1:
+        return 0.925;
+      case 1:
+        return 1.125;
+      case 2:
+        return 1.25;
+      case 0:
+      default:
+        return 1.0;
+    }
+  }, [fontStep]);
 
   const [enrollBusy, setEnrollBusy] = useState(false);
   const [enrollFeedback, setEnrollFeedback] = useState<string | null>(null);
@@ -1612,13 +1651,36 @@ export function CoursePlayer({
                 </span>
               </nav>
 
-              <button
-                type="button"
-                onClick={() => setShowModuleOverview((prev) => !prev)}
-                className="text-xs font-semibold text-[#2563EB] hover:text-[#172033] underline cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] rounded-md px-1 py-0.5"
-              >
-                {showModuleOverview ? 'पाठ दृश्यमा फर्कनुहोस्' : 'मोड्युलमा फर्कनुहोस् (Back to Module)'}
-              </button>
+              <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1 bg-[#F7F9FC] border border-[#E5EAF2] rounded-xl p-0.5" role="group" aria-label="फन्ट साइज कन्ट्रोल">
+                  <span className="text-[11px] text-[#64748B] px-1 font-medium hidden sm:inline">फन्ट:</span>
+                  <button
+                    type="button"
+                    disabled={fontStep <= -2}
+                    onClick={() => setFontStep((prev) => Math.max(-2, prev - 1))}
+                    title="अक्षर सानो बनाउनुहोस् (Decrease Font Size)"
+                    className="px-2.5 py-1 text-xs font-semibold rounded-lg transition-colors cursor-pointer text-[#475569] hover:bg-white disabled:opacity-40 disabled:cursor-not-allowed"
+                  >
+                    A-
+                  </button>
+                  <button
+                    type="button"
+                    disabled={fontStep >= 2}
+                    onClick={() => setFontStep((prev) => Math.min(2, prev + 1))}
+                    title="अक्षर ठूलो बनाउनुहोस् (Increase Font Size)"
+                    className="px-2.5 py-1 text-xs font-semibold rounded-lg transition-colors cursor-pointer text-[#475569] hover:bg-white disabled:opacity-40 disabled:cursor-not-allowed"
+                  >
+                    A+
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowModuleOverview((prev) => !prev)}
+                  className="text-xs font-semibold text-[#2563EB] hover:text-[#172033] underline cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] rounded-md px-1 py-0.5 whitespace-nowrap"
+                >
+                  {showModuleOverview ? 'पाठ दृश्य' : 'मोड्युल'}
+                </button>
+              </div>
             </div>
 
             <div className="space-y-2.5">
@@ -1977,7 +2039,11 @@ export function CoursePlayer({
                     }
                   />
                 ) : (
-                  <div key={currentLearnBite.id} className="step-fade-in space-y-6">
+                  <div
+                    key={currentLearnBite.id}
+                    className="learn-reader-scalable step-fade-in space-y-6"
+                    style={{ '--reader-scale': fontScaleFactor } as React.CSSProperties}
+                  >
                   {currentLearnBite.id === 'overview' && (
                     <>
                       <p className="text-sm sm:text-base text-[#172033] leading-relaxed">

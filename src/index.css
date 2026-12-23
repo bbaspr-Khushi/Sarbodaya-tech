@@ -219,3 +219,33 @@
     margin: 0 auto;
   }
 }
+
+/* Learn Reader Scalable Typography (5 steps: -2 to +2) */
+.learn-reader-scalable {
+  --reader-scale: 1;
+}
+.learn-reader-scalable p,
+.learn-reader-scalable li,
+.learn-reader-scalable span,
+.learn-reader-scalable div,
+.learn-reader-scalable h4,
+.learn-reader-scalable h5,
+.learn-reader-scalable h6 {
+  font-size: calc(1em * var(--reader-scale));
+}
+.learn-reader-scalable .text-xs {
+  font-size: calc(0.75rem * var(--reader-scale)) !important;
+}
+.learn-reader-scalable .text-sm {
+  font-size: calc(0.875rem * var(--reader-scale)) !important;
+}
+.learn-reader-scalable .text-base {
+  font-size: calc(1rem * var(--reader-scale)) !important;
+}
+.learn-reader-scalable .text-lg {
+  font-size: calc(1.125rem * var(--reader-scale)) !important;
+}
+.learn-reader-scalable .sm\:text-\[15px\] {
+  font-size: calc(15px * var(--reader-scale)) !important;
+}
+
