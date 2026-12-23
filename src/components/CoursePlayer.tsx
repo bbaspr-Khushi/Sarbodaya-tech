@@ -7,6 +7,7 @@ import {
   Check,
   CheckCircle2,
   ChevronDown,
+  ChevronLeft,
   ChevronRight,
   Circle,
   ClipboardCheck,
@@ -22,8 +23,10 @@ import {
   LayoutDashboard,
   ListChecks,
   LogIn,
+  PenTool,
   PlayCircle,
   RefreshCw,
+  Rocket,
   Save,
   Share2,
   ShieldCheck,
@@ -1747,46 +1750,126 @@ export function CoursePlayer({
             )}
           </div>
 
-          {/* 2. Learning Journey Stepper (Rule-Driven Read-Only Status + Navigation) */}
-          <div className="rounded-2xl bg-white border border-[#E5EAF2] shadow-xs p-6 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h3 className="font-display text-base font-medium text-[#172033]">
-                  सिकाइ यात्रा (Learning Journey — मोड्युल ०{currentLesson.moduleIndex + 1})
-                </h3>
-                <p className="text-xs text-[#64748B]">
-                  Learn → Watch → Practice → Test → Apply · प्रत्येक चरणको वास्तविक शर्त पूरा भएपछि मात्र पूरा मानिन्छ
-                </p>
+          {/* 2. Compact Symbol-First Learning Journey Bar (Icon-Only + Tooltips) */}
+          <div className="rounded-2xl bg-white border border-[#E5EAF2] shadow-xs px-3 py-2.5 sm:px-4 sm:py-3 space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-4">
+              {/* 5 Minimal Icon-Only Stage Symbols with Pure CSS Tooltips */}
+              <div
+                role="navigation"
+                aria-label={`सिकाइ यात्रा — मोड्युल ०${currentLesson.moduleIndex + 1}`}
+                className="flex items-center gap-1.5 sm:gap-2"
+              >
+                {LEARNING_METHOD_STEPS.map((step) => {
+                  const detail = currentModuleSummary.stages[step.id];
+                  const isDone = detail.status === 'completed';
+                  const isInProgress = detail.status === 'in_progress';
+                  const isBlocked = Boolean(detail.blockedReason);
+                  const isActive = activeStage === step.id;
+                  const StageIcon =
+                    step.id === 'learn'
+                      ? BookOpen
+                      : step.id === 'watch'
+                        ? Eye
+                        : step.id === 'practice'
+                          ? PenTool
+                          : step.id === 'test'
+                            ? ClipboardCheck
+                            : Rocket;
+                  const statusText = STAGE_STATUS_LABELS[detail.status];
+                  const tooltipLabel = `${step.englishLabel} · ${step.nepaliLabel} (${statusText})`;
+
+                  return (
+                    <button
+                      key={step.id}
+                      type="button"
+                      onClick={() => handleStageClick(step.id)}
+                      aria-label={tooltipLabel}
+                      aria-current={isActive ? 'step' : undefined}
+                      title={tooltipLabel}
+                      className={`group relative inline-flex items-center justify-center w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl border transition-all duration-150 cursor-pointer active:scale-[0.95] focus-visible:outline-none focus-visible:ring-2 ${
+                        isActive
+                          ? 'bg-[#2563EB] border-[#2563EB] text-white shadow-sm focus-visible:ring-[#F4A62A]'
+                          : isDone
+                            ? 'bg-[#EFF6FF] border-[#2563EB]/40 text-[#2563EB] hover:bg-[#DBEAFE] focus-visible:ring-[#2563EB]'
+                            : isInProgress
+                              ? 'bg-[#FFFBEB] border-[#D97706]/40 text-[#B45309] hover:bg-[#FEF3C7] focus-visible:ring-[#2563EB]'
+                              : 'bg-[#F7F9FC] border-[#E5EAF2] text-[#475569] hover:text-[#2563EB] hover:border-[#2563EB]/40 focus-visible:ring-[#2563EB]'
+                      }`}
+                    >
+                      <StageIcon className="w-5 h-5" aria-hidden="true" />
+
+                      {/* Corner Status Marker (non-color state indicator) */}
+                      {isDone && (
+                        <span
+                          aria-hidden="true"
+                          className={`absolute -top-1 -right-1 inline-flex items-center justify-center w-4 h-4 rounded-full bg-white shadow-xs border ${
+                            isActive ? 'border-[#2563EB]/30 text-[#15803D]' : 'border-[#15803D]/30 text-[#15803D]'
+                          }`}
+                        >
+                          <Check className="w-2.5 h-2.5 stroke-[3]" />
+                        </span>
+                      )}
+                      {!isDone && (isInProgress || isBlocked) && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute -top-1 -right-1 inline-flex items-center justify-center w-4 h-4 rounded-full bg-white shadow-xs border border-[#D97706]/40 text-[#D97706]"
+                        >
+                          <Clock className="w-2.5 h-2.5" />
+                        </span>
+                      )}
+
+                      {/* Pure CSS Hover / Focus Tooltip */}
+                      <span
+                        role="tooltip"
+                        className="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2.5 py-1 rounded-lg bg-[#0D1B3E] text-white text-xs font-medium whitespace-nowrap shadow-lg opacity-0 translate-y-1 transition-all duration-150 group-hover:opacity-100 group-hover:translate-y-0 group-focus-visible:opacity-100 group-focus-visible:translate-y-0 z-30"
+                      >
+                        {step.englishLabel} · {step.nepaliLabel}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
 
-              {!isVerifiedSignedIn ? (
-                <button
-                  type="button"
-                  onClick={() => void signInWithGoogle()}
-                  disabled={authBusy}
-                  className="inline-flex items-center gap-2 px-4 py-2 min-h-[40px] text-xs font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] rounded-xl cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
-                >
-                  <LogIn className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Cloud खाता जडान (Google Login)</span>
-                </button>
-              ) : !enrollment ? (
-                <button
-                  type="button"
-                  onClick={() => void handleEnroll()}
-                  disabled={enrollBusy || !cloudActionStatus.ok}
-                  className="px-4 py-2 min-h-[40px] text-xs font-semibold text-[#172033] bg-[#F4A62A] hover:bg-[#E5981D] rounded-xl cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#142B4A]"
-                >
-                  {enrollBusy ? 'सुरु हुँदैछ...' : 'यो तह दर्ता सुरु गर्नुहोस्'}
-                </button>
-              ) : (
-                <span className="text-xs font-semibold text-[#15803D] tabular-nums">
-                  {completedStagesInModule}/५ मोड्युल चरण पूरा
-                </span>
-              )}
+              {/* Active Stage Name & Compact Progress / Auth Slot */}
+              <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 ml-auto">
+                <div className="flex items-center gap-2 text-right">
+                  <span className="text-sm sm:text-base font-bold text-[#172033] whitespace-nowrap">
+                    {LEARNING_METHOD_STEPS.find((s) => s.id === activeStage)?.englishLabel ?? 'Learn'}
+                  </span>
+                  <span className="text-xs sm:text-sm font-medium text-[#64748B] whitespace-nowrap hidden sm:inline">
+                    · {LEARNING_METHOD_STEPS.find((s) => s.id === activeStage)?.nepaliLabel}
+                  </span>
+                </div>
+
+                {!isVerifiedSignedIn ? (
+                  <button
+                    type="button"
+                    onClick={() => void signInWithGoogle()}
+                    disabled={authBusy}
+                    className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] text-xs font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] rounded-xl cursor-pointer disabled:opacity-60 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
+                  >
+                    <LogIn className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span className="hidden sm:inline">Google Login</span>
+                  </button>
+                ) : !enrollment ? (
+                  <button
+                    type="button"
+                    onClick={() => void handleEnroll()}
+                    disabled={enrollBusy || !cloudActionStatus.ok}
+                    className="px-3 py-2 min-h-[40px] text-xs font-semibold text-[#172033] bg-[#F4A62A] hover:bg-[#E5981D] rounded-xl cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#142B4A]"
+                  >
+                    {enrollBusy ? 'सुरु...' : 'दर्ता सुरु'}
+                  </button>
+                ) : (
+                  <span className="text-xs sm:text-sm font-bold text-[#15803D] tabular-nums whitespace-nowrap">
+                    {completedStagesInModule}/५
+                  </span>
+                )}
+              </div>
             </div>
 
             {isVerifiedSignedIn && !enrollment && !cloudActionStatus.ok && (
-              <div className="p-3 rounded-xl bg-[#FFFBEB] border border-[#D97706]/30 flex flex-wrap items-center justify-between gap-2 text-xs text-[#92400E]">
+              <div className="p-2.5 rounded-xl bg-[#FFFBEB] border border-[#D97706]/30 flex flex-wrap items-center justify-between gap-2 text-xs text-[#92400E]">
                 <span>{cloudActionStatus.message}</span>
                 {cloudActionStatus.reason === 'profile_missing' && (
                   <button
@@ -1811,72 +1894,6 @@ export function CoursePlayer({
                 {enrollError}
               </p>
             )}
-
-            <div className="flex overflow-x-auto snap-x snap-mandatory sm:grid sm:grid-cols-5 gap-2 pb-1 no-scrollbar">
-              {LEARNING_METHOD_STEPS.map((step) => {
-                const detail = currentModuleSummary.stages[step.id];
-                const isDone = detail.status === 'completed';
-                const isInProgress = detail.status === 'in_progress';
-                const isBlocked = Boolean(detail.blockedReason);
-                const isActive = activeStage === step.id;
-                return (
-                  <button
-                    key={step.id}
-                    type="button"
-                    onClick={() => handleStageClick(step.id)}
-                    aria-current={isActive ? 'step' : undefined}
-                    className={`min-w-[108px] shrink-0 snap-start sm:min-w-0 min-h-[64px] p-3 rounded-xl border text-left transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 ${
-                      isActive
-                        ? 'bg-[#2563EB] border-[#2563EB] text-white shadow-xs focus-visible:ring-[#F4A62A]'
-                        : isDone
-                          ? 'bg-[#EFF6FF] border-[#2563EB]/45 text-[#172033] focus-visible:ring-[#2563EB]'
-                          : isInProgress
-                            ? 'bg-[#FFFBEB] border-[#D97706]/35 text-[#172033] focus-visible:ring-[#2563EB]'
-                            : 'bg-[#F7F9FC] border-[#E5EAF2] text-[#172033] hover:border-[#2563EB]/45 focus-visible:ring-[#2563EB]'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-1 mb-1">
-                      <span
-                        className={`text-xs font-semibold ${
-                          isActive ? 'text-[#F4A62A]' : 'text-[#2563EB]'
-                        }`}
-                      >
-                        {step.englishLabel}
-                      </span>
-                      {isDone ? (
-                        <CheckCircle2
-                          className={`w-3.5 h-3.5 shrink-0 ${
-                            isActive ? 'text-[#F4A62A]' : 'text-[#15803D]'
-                          }`}
-                          aria-hidden="true"
-                        />
-                      ) : isInProgress || isBlocked ? (
-                        <Clock
-                          className={`w-3.5 h-3.5 shrink-0 ${
-                            isActive ? 'text-[#F4A62A]' : 'text-[#D97706]'
-                          }`}
-                          aria-hidden="true"
-                        />
-                      ) : (
-                        <Circle
-                          className={`w-3.5 h-3.5 shrink-0 ${
-                            isActive ? 'text-slate-300' : 'text-[#64748B]/60'
-                          }`}
-                          aria-hidden="true"
-                        />
-                      )}
-                    </div>
-                    <p
-                      className={`text-xs font-semibold ${
-                        isActive ? 'text-white' : 'text-[#172033]'
-                      }`}
-                    >
-                      {step.nepaliLabel}
-                    </p>
-                  </button>
-                );
-              })}
-            </div>
           </div>
 
           {/* 3. Single-Bite Lesson Content Window (Only Active Stage Mounted) */}
@@ -1888,91 +1905,88 @@ export function CoursePlayer({
                 ref={learnSectionRef}
                 className="step-fade-in rounded-2xl bg-white border border-[#E5EAF2] shadow-xs p-6 sm:p-8 space-y-6 scroll-mt-24"
               >
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div className="space-y-1.5">
-                    <p className="text-xs font-semibold text-[#2563EB] tabular-nums">
-                      पाठ सामग्री (Learn) · पुष्टि:{' '}
-                      {currentModuleSummary.learnSubProgress.confirmedLessons}/
-                      {currentModuleSummary.learnSubProgress.totalLessons} पाठ · स्थिति:{' '}
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div className="space-y-1">
+                    <p className="text-xs sm:text-sm font-semibold text-[#2563EB] tabular-nums">
+                      पाठ सामग्री (Learn) · {currentModuleSummary.learnSubProgress.confirmedLessons}/
+                      {currentModuleSummary.learnSubProgress.totalLessons} ·{' '}
                       {STAGE_STATUS_LABELS[currentModuleSummary.stages.learn.status]}
                     </p>
-                    <h3 className="font-display text-xl font-medium text-[#172033]">
+                    <h3 className="font-display text-2xl sm:text-[1.65rem] font-bold text-[#172033] leading-snug">
                       {currentLearnBite.title}
                     </h3>
                   </div>
-
-                  {learnBites.length > 1 && (
-                    <span className="text-xs font-semibold text-[#64748B] tabular-nums">
-                      भाग {safeLearnBiteIndex + 1} / {learnBites.length}
-                    </span>
-                  )}
                 </div>
 
-                {/* Sub-Bite Progress & Clickable Step Navigator inside Learn */}
-                {learnBites.length > 1 && (
-                  <div className="space-y-3 pb-4 border-b border-[#E5EAF2]">
-                    <div className="h-1.5 w-full rounded-full bg-[#E5EAF2] overflow-hidden">
+                {/* Compact Single-Line Arrow Stepper inside Learn */}
+                {learnBites.length > 1 && (() => {
+                  const activeBiteRecord =
+                    biteCheckMap[buildLessonBiteKey(currentLesson.id, currentLearnBite.id)];
+                  const isActiveBitePassed = activeBiteRecord?.status === 'passed';
+                  const isActiveBiteSkipped = activeBiteRecord?.status === 'skipped';
+                  return (
+                    <div className="space-y-2 pb-3 border-b border-[#E5EAF2]">
                       <div
-                        className="h-full bg-[#2563EB] transition-all duration-300"
-                        style={{
-                          width: `${Math.round(((safeLearnBiteIndex + 1) / learnBites.length) * 100)}%`,
-                        }}
-                      />
+                        role="navigation"
+                        aria-label="Learn पाठका साना भागहरू"
+                        className="flex items-center justify-between gap-2 sm:gap-3 rounded-xl bg-[#F7F9FC] border border-[#E5EAF2] px-1.5 py-1.5"
+                      >
+                        <button
+                          type="button"
+                          onClick={() => selectLearnBite(safeLearnBiteIndex - 1)}
+                          disabled={isFirstLearnBite}
+                          aria-label="अघिल्लो भाग"
+                          className="inline-flex items-center justify-center w-11 h-11 sm:w-10 sm:h-10 rounded-lg bg-white border border-[#E5EAF2] text-[#172033] hover:text-[#2563EB] hover:border-[#2563EB]/40 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                        >
+                          <ChevronLeft className="w-5 h-5" aria-hidden="true" />
+                        </button>
+
+                        <div className="flex items-center justify-center gap-2 min-w-0 px-1 text-center">
+                          <span className="text-sm sm:text-base font-bold text-[#2563EB] tabular-nums shrink-0">
+                            {safeLearnBiteIndex + 1}/{learnBites.length}
+                          </span>
+                          <span aria-hidden="true" className="text-[#CBD5E1] shrink-0">
+                            ·
+                          </span>
+                          <span className="text-sm sm:text-base font-semibold text-[#172033] truncate">
+                            {currentLearnBite.shortLabel}
+                          </span>
+                          {isActiveBitePassed && (
+                            <CheckCircle2
+                              className="w-4 h-4 text-[#15803D] shrink-0"
+                              aria-label="उत्तीर्ण"
+                            />
+                          )}
+                          {!isActiveBitePassed && isActiveBiteSkipped && (
+                            <FastForward
+                              className="w-3.5 h-3.5 text-[#92400E] shrink-0"
+                              aria-label="छोडिएको"
+                            />
+                          )}
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => selectLearnBite(safeLearnBiteIndex + 1)}
+                          disabled={isLastLearnBite}
+                          aria-label="अर्को भाग"
+                          className="inline-flex items-center justify-center w-11 h-11 sm:w-10 sm:h-10 rounded-lg bg-white border border-[#E5EAF2] text-[#172033] hover:text-[#2563EB] hover:border-[#2563EB]/40 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                        >
+                          <ChevronRight className="w-5 h-5" aria-hidden="true" />
+                        </button>
+                      </div>
+
+                      <div className="h-1 w-full rounded-full bg-[#E5EAF2] overflow-hidden">
+                        <div
+                          className="h-full bg-[#2563EB] transition-all duration-300"
+                          style={{
+                            width: `${Math.round(((safeLearnBiteIndex + 1) / learnBites.length) * 100)}%`,
+                          }}
+                        />
+                      </div>
                     </div>
-                    <div
-                      className="flex items-center gap-2 overflow-x-auto snap-x no-scrollbar pb-1"
-                      role="tablist"
-                      aria-label="Learn पाठका साना भागहरू"
-                    >
-                      {learnBites.map((bite, idx) => {
-                        const isBiteActive = idx === safeLearnBiteIndex;
-                        const biteRecord = biteCheckMap[buildLessonBiteKey(currentLesson.id, bite.id)];
-                        const isBitePassed = biteRecord?.status === 'passed';
-                        const isBiteSkipped = biteRecord?.status === 'skipped';
-                        return (
-                          <button
-                            key={bite.id}
-                            type="button"
-                            role="tab"
-                            aria-selected={isBiteActive}
-                            onClick={() => selectLearnBite(idx)}
-                            className={`inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] snap-start text-xs font-semibold rounded-lg border whitespace-nowrap shrink-0 transition-colors cursor-pointer tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] ${
-                              isBiteActive
-                                ? 'bg-[#2563EB] text-white border-[#2563EB]'
-                                : isBitePassed
-                                  ? 'bg-[#F0FDF4] text-[#15803D] border-[#15803D]/30 hover:border-[#15803D]'
-                                  : isBiteSkipped
-                                    ? 'bg-[#FFFBEB] text-[#92400E] border-[#D97706]/30 hover:border-[#D97706]'
-                                    : idx < safeLearnBiteIndex
-                                      ? 'bg-[#EFF6FF] text-[#2563EB] border-[#2563EB]/30 hover:border-[#2563EB]'
-                                      : 'bg-[#F7F9FC] text-[#64748B] border-[#E5EAF2] hover:text-[#172033] hover:border-[#2563EB]/40'
-                            }`}
-                          >
-                            <span>
-                              {idx + 1}. {bite.shortLabel}
-                            </span>
-                            {isBitePassed && (
-                              <CheckCircle2
-                                className={`w-3.5 h-3.5 shrink-0 ${
-                                  isBiteActive ? 'text-[#F4A62A]' : 'text-[#15803D]'
-                                }`}
-                                aria-label="उत्तीर्ण"
-                              />
-                            )}
-                            {!isBitePassed && isBiteSkipped && (
-                              <FastForward
-                                className={`w-3 h-3 shrink-0 ${
-                                  isBiteActive ? 'text-white/85' : 'text-[#92400E]'
-                                }`}
-                                aria-label="छोडिएको"
-                              />
-                            )}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
+                  );
+                })()}
 
                 {/* Active Learn Sub-Bite Content OR Quick-Check Gate Window */}
                 {biteMode === 'check' ? (
@@ -2025,7 +2039,7 @@ export function CoursePlayer({
 
                       <div className="pt-4 border-t border-[#E5EAF2] grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div className="space-y-2.5">
-                          <h4 className="font-display text-sm font-semibold text-[#172033] flex items-center gap-2">
+                          <h4 className="font-display text-base font-semibold text-[#172033] flex items-center gap-2">
                             <ListChecks className="w-4 h-4 text-[#2563EB]" aria-hidden="true" />
                             <span>सिकाइ उद्देश्य (Learning Objectives)</span>
                           </h4>
