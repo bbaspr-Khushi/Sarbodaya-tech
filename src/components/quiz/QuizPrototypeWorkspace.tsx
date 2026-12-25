@@ -31,6 +31,7 @@ import {
 } from '../../data/quizPrototypeData';
 import { useAuth } from '../../contexts/AuthContext';
 import { useCmsContent } from '../../contexts/CmsContentContext';
+import { useLanguage } from '../../contexts/LanguageContext';
 import { useOnlineStatus } from '../../hooks/useOnlineStatus';
 import { REDESIGN_ASSETS } from '../../lib/visualAssets';
 import { CLOUD_PRACTICE_SYNC_ENABLED } from '../../lib/syncManager';
@@ -122,6 +123,7 @@ export function QuizPrototypeWorkspace({
 }: QuizPrototypeWorkspaceProps) {
   const { authReady, user, enrollments, toggleMethodStep } = useAuth();
   const { levels } = useCmsContent();
+  const { t, isEnglish } = useLanguage();
   const onlineState = useOnlineStatus();
   const isVerifiedSignedIn = Boolean(user && user.emailVerified);
   const uid = isVerifiedSignedIn ? user?.uid ?? null : null;
@@ -529,9 +531,17 @@ export function QuizPrototypeWorkspace({
   return (
     <section
       id="quiz-prototype"
-      aria-label="Test चरण क्विज मूल्याङ्कन"
+      aria-label={t('quiz.aria')}
       className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-6"
     >
+      {isEnglish && (
+        <div
+          role="note"
+          className="rounded-xl bg-[#EFF6FF] border border-[#BFDBFE] px-4 py-2 text-xs sm:text-sm text-[#1E3A8A]"
+        >
+          {t('common.contentInNepaliNote')}
+        </div>
+      )}
       {/* Top Workspace Header */}
       <div className="rounded-2xl bg-white border border-[#E5EAF2] shadow-sm overflow-hidden">
         <div className="p-4 sm:p-5 border-b border-[#E5EAF2] flex flex-wrap items-center justify-between gap-3">
@@ -548,7 +558,7 @@ export function QuizPrototypeWorkspace({
               className="inline-flex items-center gap-2 px-3.5 py-2 min-h-[42px] text-xs sm:text-sm font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] rounded-xl transition-colors whitespace-nowrap cursor-pointer shadow-xs"
             >
               <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-              <span>Course Player (Test चरण)</span>
+              <span>Course Player ({t('stage.test')})</span>
             </button>
 
             <button
@@ -566,7 +576,7 @@ export function QuizPrototypeWorkspace({
                 className="inline-flex items-center gap-2 px-3.5 py-2 min-h-[42px] text-xs sm:text-sm font-medium text-[#172033] bg-[#F7F9FC] hover:bg-[#EFF6FF] border border-[#E5EAF2] rounded-xl transition-colors whitespace-nowrap cursor-pointer"
               >
                 <LayoutDashboard className="w-4 h-4 text-[#2563EB]" aria-hidden="true" />
-                <span>ड्यासबोर्ड</span>
+                <span>{t('nav.dashboard')}</span>
               </button>
             )}
 
@@ -577,7 +587,7 @@ export function QuizPrototypeWorkspace({
                 className="inline-flex items-center gap-2 px-3.5 py-2 min-h-[42px] text-xs sm:text-sm font-semibold text-white bg-[#0284C7] hover:bg-[#0369A1] rounded-xl transition-colors whitespace-nowrap cursor-pointer"
               >
                 <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-                <span>आधिकारिक मूल्याङ्कनमा फर्कनुहोस्</span>
+                <span>{t('nav.certificatePortal')}</span>
               </button>
             )}
 
@@ -587,12 +597,12 @@ export function QuizPrototypeWorkspace({
               className="inline-flex items-center gap-2 px-3.5 py-2 min-h-[42px] text-xs sm:text-sm font-semibold text-[#92400E] bg-[#FFFBEB] hover:bg-[#FEF3C7] border border-[#D97706]/35 rounded-xl transition-colors whitespace-nowrap cursor-pointer"
             >
               <Eye className="w-4 h-4 text-[#D97706]" aria-hidden="true" />
-              <span>Reviewer UI Preview</span>
+              <span>{t('footer.reviewerPreview')}</span>
             </button>
           </div>
 
           {/* Level Switcher */}
-          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="तह छनोट">
+          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={t('nav.levels')}>
             {levels.map((lvl) => {
               const active = lvl.id === level.id;
               return (

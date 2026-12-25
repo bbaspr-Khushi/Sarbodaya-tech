@@ -1,5 +1,7 @@
 import { OnlineStatusState } from '../hooks/useOnlineStatus';
 import { useCmsContent } from '../contexts/CmsContentContext';
+import { useLanguage } from '../contexts/LanguageContext';
+import { DEFAULT_CMS_SITE_SETTINGS } from '../lib/cms/cmsTypes';
 import { NetworkStatusBadge } from './pwa/NetworkStatusBar';
 import { AiBrandMark } from './AiBrandMark';
 
@@ -21,6 +23,13 @@ export function Footer({
   onlineState,
 }: FooterProps) {
   const { siteSettings } = useCmsContent();
+  const { t } = useLanguage();
+
+  const footerTagline =
+    siteSettings.footerTagline &&
+    siteSettings.footerTagline !== DEFAULT_CMS_SITE_SETTINGS.footerTagline
+      ? siteSettings.footerTagline
+      : t('footer.tagline');
 
   return (
     <footer className="border-t border-white/10 bg-[#080E1C] text-white pt-10 lg:pt-12 pb-8 lg:pb-[calc(3rem+env(safe-area-inset-bottom,0px))] safe-px print:hidden">
@@ -29,7 +38,7 @@ export function Footer({
           <div className="space-y-2.5 max-w-md">
             <div className="flex items-center gap-1.5 flex-wrap">
               <span className="font-display text-base font-medium text-slate-300 leading-snug">
-                Sarbodaya Tech –
+                {t('brand.orgPrefix')}
               </span>
               <span className="inline-flex items-center gap-1 font-display text-lg font-bold text-white leading-snug">
                 <AiBrandMark surface="dark" className="h-6 w-auto" />
@@ -38,12 +47,12 @@ export function Footer({
               </span>
             </div>
             <p className="text-sm text-slate-300 leading-relaxed">
-              {siteSettings.footerTagline}
+              {footerTagline}
             </p>
           </div>
 
           <nav
-            aria-label="फुटर लिङ्कहरू"
+            aria-label={t('footer.aria')}
             className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-slate-200"
           >
             <a
@@ -56,7 +65,7 @@ export function Footer({
               }}
               className="inline-flex items-center min-h-[44px] hover:text-[#38BDF8] transition-colors whitespace-nowrap py-1"
             >
-              About · परिचय
+              {t('nav.about')}
             </a>
             <a
               href="#courses"
@@ -68,7 +77,7 @@ export function Footer({
               }}
               className="inline-flex items-center min-h-[44px] hover:text-[#38BDF8] transition-colors whitespace-nowrap py-1"
             >
-              Courses · कोर्सहरू
+              {t('nav.courses')}
             </a>
             <a
               href="#contact"
@@ -80,27 +89,27 @@ export function Footer({
               }}
               className="inline-flex items-center min-h-[44px] hover:text-[#38BDF8] transition-colors whitespace-nowrap py-1"
             >
-              Contact · सम्पर्क
+              {t('nav.contact')}
             </a>
             <button
               type="button"
               onClick={() => onOpenLegal('privacy')}
               className="inline-flex items-center min-h-[44px] hover:text-[#38BDF8] transition-colors whitespace-nowrap py-1 cursor-pointer"
             >
-              Privacy Policy
+              {t('footer.privacy')}
             </button>
             <button
               type="button"
               onClick={() => onOpenLegal('terms')}
               className="inline-flex items-center min-h-[44px] hover:text-[#38BDF8] transition-colors whitespace-nowrap py-1 cursor-pointer"
             >
-              Terms & Conditions
+              {t('footer.terms')}
             </button>
           </nav>
         </div>
 
         <div className="pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-slate-400">
-          <p>© 2026 Sarbodaya Tech – Ai Sikau. सर्वाधिकार सुरक्षित।</p>
+          <p>{t('footer.copyright')}</p>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
             {onOpenQuizPrototype && (
               <a
@@ -111,7 +120,7 @@ export function Footer({
                 }}
                 className="inline-flex items-center min-h-[44px] text-slate-300 hover:text-[#38BDF8] transition-colors whitespace-nowrap"
               >
-                Quiz UX Preview
+                {t('footer.quizPreview')}
               </a>
             )}
             {onOpenReviewerPreview && (
@@ -123,7 +132,7 @@ export function Footer({
                 }}
                 className="inline-flex items-center min-h-[44px] text-[#93C5FD] hover:text-white transition-colors whitespace-nowrap"
               >
-                Reviewer UI Preview
+                {t('footer.reviewerPreview')}
               </a>
             )}
             {onOpenVerify && (
@@ -135,11 +144,11 @@ export function Footer({
                 }}
                 className="inline-flex items-center min-h-[44px] text-[#7DD3FC] hover:text-white transition-colors whitespace-nowrap"
               >
-                प्रमाणपत्र जाँच (Verify)
+                {t('footer.verifyCert')}
               </a>
             )}
             {onlineState && <NetworkStatusBadge onlineState={onlineState} onDarkSurface />}
-            <p>नेपालमा व्यवहारिक AI साक्षरता प्रवर्द्धनका लागि निर्मित।</p>
+            <p>{t('footer.builtForNepal')}</p>
           </div>
         </div>
       </div>

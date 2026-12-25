@@ -12,6 +12,8 @@ import {
 import { LevelId } from '../data/platformContent';
 import { useAuth } from '../contexts/AuthContext';
 import { useCmsContent } from '../contexts/CmsContentContext';
+import { useLanguage } from '../contexts/LanguageContext';
+import { LEVEL_BADGE_LABELS, LEVEL_CODES, LEVEL_EN_COPY } from '../i18n/translations';
 import { LEVEL_ACCENT_META, REDESIGN_ASSETS } from '../lib/visualAssets';
 import { ResilientImage } from './ResilientImage';
 import { ScrollReveal, SectionAtmosphere } from './motion/ScrollAtmosphere';
@@ -31,6 +33,7 @@ const HIGHLIGHT_ICONS = {
 export function LearningLevelsSection({ onSelectLevel }: LearningLevelsSectionProps) {
   const { enrollments } = useAuth();
   const { levels } = useCmsContent();
+  const { locale, t, pick } = useLanguage();
 
   return (
     <SectionAtmosphere
@@ -45,17 +48,16 @@ export function LearningLevelsSection({ onSelectLevel }: LearningLevelsSectionPr
       <div id="levels" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <ScrollReveal className="flex flex-col md:flex-row md:items-end justify-between gap-3 sm:gap-4 mb-7 sm:mb-12">
           <div className="max-w-2xl space-y-2">
-            <p className="text-sm font-semibold text-[#2563EB]">Our AI Courses · संरचित सिकाइ यात्रा</p>
+            <p className="text-sm font-semibold text-[#2563EB]">{t('levels.kicker')}</p>
             <h2 className="font-display text-2xl sm:text-4xl font-bold text-[#172033] leading-tight">
-              तीन सिकाइ तहहरू (Learning Levels)
+              {t('levels.heading')}
             </h2>
             <p className="text-sm sm:text-lg text-[#64748B] leading-relaxed">
-              आफ्नो वर्तमान ज्ञान र आवश्यकताअनुसार आधारभूत साक्षरतादेखि शिक्षण तथा शैक्षिक
-              Automation सम्मको उपयुक्त तह छनोट गर्नुहोस्।
+              {t('levels.subtitle')}
             </p>
           </div>
           <p className="font-display text-sm font-semibold text-[#64748B] whitespace-nowrap">
-            Learn · Practice · Grow
+            {t('levels.mantra')}
           </p>
         </ScrollReveal>
 
@@ -69,7 +71,8 @@ export function LearningLevelsSection({ onSelectLevel }: LearningLevelsSectionPr
             const progressPct = Math.min(100, Math.round((completedCount / 5) * 100));
             const accent = LEVEL_ACCENT_META[level.id];
             const isStarted = Boolean(enrollment && completedCount > 0);
-            const actionText = isStarted ? 'Continue Learning' : 'Start Learning';
+            const actionText = isStarted ? t('levels.ctaContinue') : t('levels.ctaStart');
+            const enCopy = LEVEL_EN_COPY[level.id];
 
             return (
               <ScrollReveal
@@ -100,20 +103,17 @@ export function LearningLevelsSection({ onSelectLevel }: LearningLevelsSectionPr
                     <div className="space-y-2.5 sm:space-y-3">
                       <div className="flex items-center justify-between gap-2 text-xs font-semibold tabular-nums">
                         <span className={accent.pillText}>
-                          {accent.badgeLabel} · {level.code}
+                          {LEVEL_BADGE_LABELS[locale][level.id]} · {LEVEL_CODES[locale][level.id]}
                         </span>
                         <span className="inline-flex items-center gap-1 text-[#64748B] font-medium">
                           <Layers className="w-3.5 h-3.5" aria-hidden="true" />
-                          {level.modules.length} Modules
+                          {t('levels.modulesCount', { count: level.modules.length })}
                         </span>
                       </div>
 
                       <h3 className="font-display text-lg sm:text-xl font-bold text-[#172033] leading-snug">
-                        {level.englishTitle}
+                        {pick(level.nepaliTitle, level.englishTitle)}
                       </h3>
-                      <p className={`text-sm font-semibold ${accent.pillText}`}>
-                        {level.nepaliTitle}
-                      </p>
 
                       {level.audienceNote && (
                         <div
@@ -123,25 +123,29 @@ export function LearningLevelsSection({ onSelectLevel }: LearningLevelsSectionPr
                             className={`w-4 h-4 ${accent.pillText} shrink-0 mt-0.5`}
                             aria-hidden="true"
                           />
-                          <span>{level.audienceNote}</span>
+                          <span>{pick(level.audienceNote, enCopy.audienceNote ?? level.audienceNote)}</span>
                         </div>
                       )}
 
                       <p className="text-sm text-[#475569] leading-relaxed">
-                        {level.shortDescription}
+                        {pick(level.shortDescription, enCopy.shortDescription)}
                       </p>
 
                       {level.highlights && level.highlights.length > 0 && (
                         <div className="pt-2 grid grid-cols-1 min-[380px]:grid-cols-2 gap-x-3 gap-y-2 text-xs text-[#64748B]">
-                          {level.highlights.map((item) => {
+                          {level.highlights.map((item, hIdx) => {
                             const Icon = HIGHLIGHT_ICONS[item.icon];
+                            const label = pick(
+                              item.label,
+                              enCopy.highlights?.[hIdx] ?? item.label
+                            );
                             return (
                               <div key={item.label} className="flex items-center gap-2 min-w-0">
                                 <Icon
                                   className={`w-3.5 h-3.5 ${accent.pillText} shrink-0`}
                                   aria-hidden="true"
                                 />
-                                <span className="leading-snug py-0.5">{item.label}</span>
+                                <span className="leading-snug py-0.5">{label}</span>
                               </div>
                             );
                           })}
@@ -156,12 +160,12 @@ export function LearningLevelsSection({ onSelectLevel }: LearningLevelsSectionPr
                             <span className="inline-flex items-center gap-1.5">
                               <CheckCircle2 className="w-4 h-4 text-[#15803D] shrink-0" aria-hidden="true" />
                               {enrollment.status === 'completed'
-                                ? 'सम्पन्न'
+                                ? t('common.completed')
                                 : enrollment.status === 'in_progress'
-                                  ? 'अध्ययनरत'
-                                  : 'भर्ना भएको'}
+                                  ? t('common.inProgress')
+                                  : t('common.enrolled')}
                             </span>
-                            <span>{completedCount}/5 चरण</span>
+                            <span>{t('levels.stepsProgress', { done: completedCount })}</span>
                           </div>
                           <div className="h-1.5 w-full rounded-full bg-[#E5EAF2] overflow-hidden">
                             <div

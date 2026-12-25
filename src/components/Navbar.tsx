@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { LogIn, LogOut, Menu, ShieldCheck, X } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useCmsContent } from '../contexts/CmsContentContext';
+import { useLanguage } from '../contexts/LanguageContext';
+import { LanguageToggle } from './LanguageToggle';
 import { PWAInstallButton } from './pwa/PWAInstallButton';
 import { AiBrandMark } from './AiBrandMark';
 
@@ -27,20 +29,8 @@ interface NavbarProps {
   onNavigateAdmin?: () => void;
 }
 
-const PUBLIC_NAV_LINKS: { id: HomeSectionTarget; label: string }[] = [
-  { id: 'home', label: 'गृहपृष्ठ' },
-  { id: 'about', label: 'परिचय' },
-  { id: 'courses', label: 'कोर्सहरू' },
-  { id: 'levels', label: 'सिकाइ तह' },
-  { id: 'contact', label: 'सम्पर्क' },
-];
-
-const SIGNED_IN_HOME_LINKS: { id: HomeSectionTarget; label: string }[] = [
-  { id: 'home', label: 'गृहपृष्ठ' },
-  { id: 'courses', label: 'कोर्सहरू' },
-  { id: 'levels', label: 'सिकाइ तह' },
-  { id: 'contact', label: 'सम्पर्क' },
-];
+const PUBLIC_NAV_IDS: HomeSectionTarget[] = ['home', 'about', 'courses', 'levels', 'contact'];
+const SIGNED_IN_HOME_IDS: HomeSectionTarget[] = ['home', 'courses', 'levels', 'contact'];
 
 export function Navbar({
   activeView,
@@ -54,6 +44,7 @@ export function Navbar({
   const { user, profile, authBusy, authNotice, clearAuthNotice, signInWithGoogle, signOutUser } =
     useAuth();
   const { isAdmin, siteSettings } = useCmsContent();
+  const { t } = useLanguage();
 
   useEffect(() => {
     const onScroll = () => {
@@ -80,9 +71,13 @@ export function Navbar({
 
   const isDarkHeroHeader = activeView === 'home' && !isScrolled && !mobileOpen;
   const isVerifiedSignedIn = Boolean(user && user.emailVerified);
-  const homeLinks = isVerifiedSignedIn ? SIGNED_IN_HOME_LINKS : PUBLIC_NAV_LINKS;
+  const homeLinkIds = isVerifiedSignedIn ? SIGNED_IN_HOME_IDS : PUBLIC_NAV_IDS;
+  const homeLinks = homeLinkIds.map((id) => ({
+    id,
+    label: t(`nav.${id}`),
+  }));
 
-  const displayName = profile?.displayName || user?.displayName || 'शिक्षार्थी';
+  const displayName = profile?.displayName || user?.displayName || t('common.learner');
   const userInitials = displayName
     .split(/\s+/)
     .filter(Boolean)
@@ -151,7 +146,7 @@ export function Navbar({
         </a>
 
         {/* Zone 2: Concise single-line navigation links */}
-        <nav aria-label="मुख्य मेनु" className="hidden lg:flex items-center gap-5">
+        <nav aria-label={t('nav.ariaMain')} className="hidden lg:flex items-center gap-5">
           {homeLinks.map((item) => (
             <a
               key={item.id}
@@ -180,7 +175,7 @@ export function Navbar({
                   : 'text-[#475569] border-transparent hover:text-[#2563EB] hover:border-[#2563EB] focus-visible:ring-[#2563EB]'
             }`}
           >
-            ड्यासबोर्ड
+            {t('nav.dashboard')}
           </button>
           {(siteSettings.certificatePortalEnabled || isAdmin) && (
             <button
@@ -194,7 +189,7 @@ export function Navbar({
                     : 'text-[#475569] border-transparent hover:text-[#2563EB] hover:border-[#2563EB] focus-visible:ring-[#2563EB]'
               }`}
             >
-              प्रमाणपत्र
+              {t('nav.certificate')}
             </button>
           )}
           {isAdmin && onNavigateAdmin && (
@@ -210,13 +205,16 @@ export function Navbar({
               }`}
             >
               <ShieldCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              <span>प्रशासक</span>
+              <span>{t('nav.admin')}</span>
             </button>
           )}
         </nav>
 
-        {/* Zone 3: Single Primary Action + PWA Install + Mobile Menu Toggle */}
+        {/* Zone 3: Language Switcher + Single Primary Action + PWA Install + Mobile Menu Toggle */}
         <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+          <div className="hidden sm:block">
+            <LanguageToggle surface={isDarkHeroHeader ? 'dark' : 'light'} compact />
+          </div>
           <div className="hidden md:block">
             <PWAInstallButton compact />
           </div>
@@ -226,7 +224,7 @@ export function Navbar({
               <button
                 type="button"
                 onClick={handleDashboardClick}
-                aria-label={`${displayName} — ड्यासबोर्ड खोल्नुहोस्`}
+                aria-label={t('nav.openDashboardAria', { name: displayName })}
                 className="sm:hidden inline-flex items-center justify-center w-11 h-11 rounded-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
               >
                 <span
@@ -248,7 +246,7 @@ export function Navbar({
                       ? 'text-slate-100 hover:text-[#38BDF8]'
                       : 'text-[#172033] hover:text-[#2563EB]'
                   }`}
-                  title="ड्यासबोर्ड खोल्नुहोस्"
+                  title={t('nav.openDashboard')}
                 >
                   {displayName}
                 </button>
@@ -266,7 +264,7 @@ export function Navbar({
                     className={`w-4 h-4 ${isDarkHeroHeader ? 'text-[#38BDF8]' : 'text-[#2563EB]'}`}
                     aria-hidden="true"
                   />
-                  <span>लगआउट</span>
+                  <span>{t('nav.logout')}</span>
                 </button>
               </div>
             </>
@@ -278,7 +276,7 @@ export function Navbar({
               className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 min-h-[44px] text-xs sm:text-sm font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] rounded-xl shadow-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0EA5E9]"
             >
               <LogIn className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>{authBusy ? 'प्रक्रियामा...' : 'लगइन'}</span>
+              <span>{authBusy ? t('common.processing') : t('nav.login')}</span>
             </button>
           )}
 
@@ -286,7 +284,7 @@ export function Navbar({
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-expanded={mobileOpen}
-            aria-label={mobileOpen ? 'मेनु बन्द गर्नुहोस्' : 'मेनु खोल्नुहोस्'}
+            aria-label={mobileOpen ? t('nav.closeMenu') : t('nav.openMenu')}
             className={`lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-xl border transition-colors cursor-pointer active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 ${
               isDarkHeroHeader
                 ? 'bg-white/10 border-white/15 text-white hover:bg-white/20 focus-visible:ring-[#38BDF8]'
@@ -312,7 +310,7 @@ export function Navbar({
               onClick={clearAuthNotice}
               className="inline-flex items-center justify-center self-end sm:self-auto px-3 py-1.5 min-h-[44px] text-xs font-semibold text-[#2563EB] hover:text-[#172033] underline whitespace-nowrap cursor-pointer shrink-0"
             >
-              बन्द गर्नुहोस्
+              {t('common.close')}
             </button>
           </div>
         </div>
@@ -329,15 +327,21 @@ export function Navbar({
           <div
             role="dialog"
             aria-modal="true"
-            aria-label="मोबाइल नेभिगेसन मेनु"
+            aria-label={t('nav.ariaMobileDialog')}
             className="relative z-10 bg-white border-b border-[#E5EAF2] rounded-b-3xl px-4 pt-3 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] space-y-3 shadow-2xl text-[#172033] max-h-[82dvh] overflow-y-auto overscroll-contain safe-px"
           >
             <div aria-hidden="true" className="w-10 h-1 rounded-full bg-[#E5EAF2] mx-auto mb-1" />
+            <div className="sm:hidden flex items-center justify-between gap-3 py-1">
+              <span className="text-xs font-semibold text-[#64748B]">
+                {t('common.switchLanguage')}
+              </span>
+              <LanguageToggle surface="light" />
+            </div>
             {/* Quick Install Action at top of drawer on mobile */}
             <div className="md:hidden empty:hidden">
               <PWAInstallButton fullWidth onAction={() => setMobileOpen(false)} />
             </div>
-            <nav aria-label="मोबाइल मेनु" className="flex flex-col divide-y divide-[#F1F5FB]">
+            <nav aria-label={t('nav.ariaMobile')} className="flex flex-col divide-y divide-[#F1F5FB]">
               {homeLinks.map((item) => (
                 <a
                   key={item.id}
@@ -360,7 +364,7 @@ export function Navbar({
                     : 'text-[#172033] hover:text-[#2563EB] active:bg-[#F7F9FC]'
                 }`}
               >
-                ड्यासबोर्ड (Dashboard)
+                {t('nav.dashboard')}
               </button>
               {(siteSettings.certificatePortalEnabled || isAdmin) && (
                 <button
@@ -372,7 +376,7 @@ export function Navbar({
                       : 'text-[#172033] hover:text-[#2563EB] active:bg-[#F7F9FC]'
                   }`}
                 >
-                  प्रमाणपत्र पोर्टल (Certificate)
+                  {t('nav.certificatePortal')}
                 </button>
               )}
               {isAdmin && onNavigateAdmin && (
@@ -386,7 +390,7 @@ export function Navbar({
                   }`}
                 >
                   <ShieldCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  <span>प्रशासक प्यानल (Admin CMS)</span>
+                  <span>{t('nav.adminPanel')}</span>
                 </button>
               )}
             </nav>
@@ -420,7 +424,7 @@ export function Navbar({
                     className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] text-sm font-medium text-[#172033] bg-[#F7F9FC] border border-[#E5EAF2] rounded-xl cursor-pointer shrink-0"
                   >
                     <LogOut className="w-4 h-4 text-[#2563EB]" aria-hidden="true" />
-                    <span>लगआउट</span>
+                    <span>{t('nav.logout')}</span>
                   </button>
                 </div>
               ) : (
@@ -434,7 +438,7 @@ export function Navbar({
                   className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 min-h-[48px] text-sm font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] rounded-xl transition-colors cursor-pointer active:scale-[0.98]"
                 >
                   <LogIn className="w-4 h-4" aria-hidden="true" />
-                  <span>Google बाट लगइन गर्नुहोस्</span>
+                  <span>{t('nav.loginWithGoogle')}</span>
                 </button>
               )}
             </div>

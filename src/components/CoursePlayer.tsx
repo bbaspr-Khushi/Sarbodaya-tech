@@ -44,6 +44,7 @@ import {
 } from '../data/platformContent';
 import { useAuth } from '../contexts/AuthContext';
 import { useCmsContent } from '../contexts/CmsContentContext';
+import { useLanguage } from '../contexts/LanguageContext';
 import { ResilientImage } from './ResilientImage';
 import { getPracticeActivityById } from '../data/practiceActivities';
 import { usePracticeSession } from '../hooks/usePracticeSession';
@@ -193,6 +194,7 @@ export function CoursePlayer({
     saveLevelNotes,
   } = useAuth();
   const { levels, enrichedLessons } = useCmsContent();
+  const { t, isEnglish } = useLanguage();
   const onlineState = useOnlineStatus();
 
   const level = useMemo(
@@ -1221,9 +1223,17 @@ export function CoursePlayer({
   return (
     <section
       id="course-player"
-      aria-label="कोर्स प्लेयर र पाठ अध्ययन"
+      aria-label={t('seo.courseTitle')}
       className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-4 sm:py-10 space-y-4 sm:space-y-6"
     >
+      {isEnglish && (
+        <div
+          role="note"
+          className="rounded-xl bg-[#EFF6FF] border border-[#BFDBFE] px-4 py-2 text-xs sm:text-sm text-[#1E3A8A]"
+        >
+          {t('common.contentInNepaliNote')}
+        </div>
+      )}
       {/* Top Course Player Header Bar */}
       <div className="rounded-2xl bg-white border border-[#E5EAF2] shadow-xs p-3.5 sm:p-6 space-y-3 sm:space-y-5">
         {/* Compact Mobile Top Row */}
@@ -1231,14 +1241,14 @@ export function CoursePlayer({
           <button
             type="button"
             onClick={onBackToCatalogue}
-            aria-label="कोर्स सूचीमा फर्कनुहोस्"
+            aria-label={t('nav.courses')}
             className="inline-flex items-center gap-1.5 px-2.5 min-h-[44px] text-xs font-medium text-[#172033] bg-[#F7F9FC] border border-[#E5EAF2] rounded-xl cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
           >
             <ArrowLeft className="w-4 h-4 text-[#2563EB]" aria-hidden="true" />
-            <span>कोर्स</span>
+            <span>{t('nav.courses')}</span>
           </button>
 
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar" role="group" aria-label="कोर्स तह छनोट">
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar" role="group" aria-label={t('nav.levels')}>
             {levels.map((lvl) => {
               const active = lvl.id === level.id;
               return (
@@ -1261,7 +1271,7 @@ export function CoursePlayer({
           <button
             type="button"
             onClick={() => onOpenCourseOverview(level.id)}
-            aria-label="तह सारांश (Overview)"
+            aria-label={t('nav.levels')}
             className="inline-flex items-center justify-center w-11 h-11 text-[#2563EB] bg-[#EFF6FF] border border-[#2563EB]/25 rounded-xl cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
           >
             <BookOpen className="w-4 h-4" aria-hidden="true" />
@@ -1277,7 +1287,7 @@ export function CoursePlayer({
               className="inline-flex items-center gap-2 px-3.5 py-2 min-h-[44px] text-xs sm:text-sm font-medium text-[#172033] bg-[#F7F9FC] hover:bg-[#F1F5FB] border border-[#E5EAF2] rounded-xl transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
             >
               <ArrowLeft className="w-4 h-4 text-[#2563EB]" aria-hidden="true" />
-              <span>कोर्स सूची (Courses)</span>
+              <span>{t('nav.courses')}</span>
             </button>
 
             <button
@@ -1286,7 +1296,7 @@ export function CoursePlayer({
               className="inline-flex items-center gap-2 px-3.5 py-2 min-h-[44px] text-xs sm:text-sm font-medium text-[#172033] bg-[#F7F9FC] hover:bg-[#F1F5FB] border border-[#E5EAF2] rounded-xl transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
             >
               <LayoutDashboard className="w-4 h-4 text-[#2563EB]" aria-hidden="true" />
-              <span>ड्यासबोर्ड (Dashboard)</span>
+              <span>{t('player.backToDashboard')}</span>
             </button>
 
             <button
@@ -1295,7 +1305,7 @@ export function CoursePlayer({
               className="inline-flex items-center gap-2 px-3.5 py-2 min-h-[44px] text-xs sm:text-sm font-medium text-[#2563EB] bg-[#EFF6FF] hover:bg-[#DBEAFE] border border-[#2563EB]/30 rounded-xl transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
             >
               <BookOpen className="w-4 h-4 text-[#2563EB]" aria-hidden="true" />
-              <span>तह सारांश (Overview)</span>
+              <span>{isEnglish ? 'Level Overview' : 'तह सारांश'}</span>
             </button>
           </div>
 
@@ -1695,9 +1705,9 @@ export function CoursePlayer({
                 {currentModule.detail}
               </p>
               <p className="text-xs text-[#64748B] tabular-nums">
-                मोड्युल स्थिति:{' '}
+                {isEnglish ? 'Module status:' : 'मोड्युल स्थिति:'}{' '}
                 <strong className="text-[#172033]">
-                  {STAGE_STATUS_LABELS[currentModuleSummary.status]} ({completedStagesInModule}/५ चरण)
+                  {t(`stage.status.${currentModuleSummary.status}` as 'stage.status.completed')} ({completedStagesInModule}/5)
                 </strong>
               </p>
             </div>
@@ -1707,11 +1717,11 @@ export function CoursePlayer({
               <div className="p-4 sm:p-5 rounded-xl bg-[#F7F9FC] border border-[#2563EB]/35 space-y-3">
                 <div className="flex items-center justify-between gap-2">
                   <p className="text-sm font-semibold text-[#172033]">
-                    मोड्युल ०{currentLesson.moduleIndex + 1} का सबै पाठहरू
+                    {t('levelModal.modulePrefix', { num: `0${currentLesson.moduleIndex + 1}` })}
                   </p>
                   <span className="text-xs text-[#64748B] tabular-nums">
                     {currentModuleSummary.learnSubProgress.confirmedLessons}/
-                    {moduleLessonsList.length} पाठ पुष्टि
+                    {moduleLessonsList.length}
                   </span>
                 </div>
                 <div className="divide-y divide-[#E5EAF2]">
@@ -1756,7 +1766,7 @@ export function CoursePlayer({
               {/* 5 Minimal Icon-Only Stage Symbols with Pure CSS Tooltips */}
               <div
                 role="navigation"
-                aria-label={`सिकाइ यात्रा — मोड्युल ०${currentLesson.moduleIndex + 1}`}
+                aria-label={t('player.stageBarAria')}
                 className="flex items-center gap-1.5 sm:gap-2"
               >
                 {LEARNING_METHOD_STEPS.map((step) => {
@@ -1775,8 +1785,9 @@ export function CoursePlayer({
                           : step.id === 'test'
                             ? ClipboardCheck
                             : Rocket;
-                  const statusText = STAGE_STATUS_LABELS[detail.status];
-                  const tooltipLabel = `${step.englishLabel} · ${step.nepaliLabel} (${statusText})`;
+                  const stageLabel = t(`stage.${step.id}` as 'stage.learn');
+                  const statusText = t(`stage.status.${detail.status}` as 'stage.status.completed');
+                  const tooltipLabel = `${stageLabel} (${statusText})`;
 
                   return (
                     <button
@@ -1823,7 +1834,7 @@ export function CoursePlayer({
                         role="tooltip"
                         className="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2.5 py-1 rounded-lg bg-[#0D1B3E] text-white text-xs font-medium whitespace-nowrap shadow-lg opacity-0 translate-y-1 transition-all duration-150 group-hover:opacity-100 group-hover:translate-y-0 group-focus-visible:opacity-100 group-focus-visible:translate-y-0 z-30"
                       >
-                        {step.englishLabel} · {step.nepaliLabel}
+                        {stageLabel}
                       </span>
                     </button>
                   );
@@ -1832,14 +1843,9 @@ export function CoursePlayer({
 
               {/* Active Stage Name & Compact Progress / Auth Slot */}
               <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 ml-auto">
-                <div className="flex items-center gap-2 text-right">
-                  <span className="text-sm sm:text-base font-bold text-[#172033] whitespace-nowrap">
-                    {LEARNING_METHOD_STEPS.find((s) => s.id === activeStage)?.englishLabel ?? 'Learn'}
-                  </span>
-                  <span className="text-xs sm:text-sm font-medium text-[#64748B] whitespace-nowrap hidden sm:inline">
-                    · {LEARNING_METHOD_STEPS.find((s) => s.id === activeStage)?.nepaliLabel}
-                  </span>
-                </div>
+                <span className="text-sm sm:text-base font-bold text-[#172033] whitespace-nowrap">
+                  {t(`stage.${activeStage}` as 'stage.learn')}
+                </span>
 
                 {!isVerifiedSignedIn ? (
                   <button
@@ -1849,7 +1855,7 @@ export function CoursePlayer({
                     className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] text-xs font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] rounded-xl cursor-pointer disabled:opacity-60 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
                   >
                     <LogIn className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span className="hidden sm:inline">Google Login</span>
+                    <span className="hidden sm:inline">{t('player.googleLogin')}</span>
                   </button>
                 ) : !enrollment ? (
                   <button
@@ -1858,11 +1864,11 @@ export function CoursePlayer({
                     disabled={enrollBusy || !cloudActionStatus.ok}
                     className="px-3 py-2 min-h-[40px] text-xs font-semibold text-[#172033] bg-[#F4A62A] hover:bg-[#E5981D] rounded-xl cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#142B4A]"
                   >
-                    {enrollBusy ? 'सुरु...' : 'दर्ता सुरु'}
+                    {enrollBusy ? t('common.processing') : t('player.startEnroll')}
                   </button>
                 ) : (
                   <span className="text-xs sm:text-sm font-bold text-[#15803D] tabular-nums whitespace-nowrap">
-                    {completedStagesInModule}/५
+                    {completedStagesInModule}/5
                   </span>
                 )}
               </div>
@@ -1908,9 +1914,9 @@ export function CoursePlayer({
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="space-y-1">
                     <p className="text-xs sm:text-sm font-semibold text-[#2563EB] tabular-nums">
-                      पाठ सामग्री (Learn) · {currentModuleSummary.learnSubProgress.confirmedLessons}/
+                      {t('stage.learn')} · {currentModuleSummary.learnSubProgress.confirmedLessons}/
                       {currentModuleSummary.learnSubProgress.totalLessons} ·{' '}
-                      {STAGE_STATUS_LABELS[currentModuleSummary.stages.learn.status]}
+                      {t(`stage.status.${currentModuleSummary.stages.learn.status}` as 'stage.status.completed')}
                     </p>
                     <h3 className="font-display text-2xl sm:text-[1.65rem] font-bold text-[#172033] leading-snug">
                       {currentLearnBite.title}
@@ -1928,14 +1934,14 @@ export function CoursePlayer({
                     <div className="space-y-2 pb-3 border-b border-[#E5EAF2]">
                       <div
                         role="navigation"
-                        aria-label="Learn पाठका साना भागहरू"
+                        aria-label={t('player.subPartsAria')}
                         className="flex items-center justify-between gap-2 sm:gap-3 rounded-xl bg-[#F7F9FC] border border-[#E5EAF2] px-1.5 py-1.5"
                       >
                         <button
                           type="button"
                           onClick={() => selectLearnBite(safeLearnBiteIndex - 1)}
                           disabled={isFirstLearnBite}
-                          aria-label="अघिल्लो भाग"
+                          aria-label={t('player.prevPart')}
                           className="inline-flex items-center justify-center w-11 h-11 sm:w-10 sm:h-10 rounded-lg bg-white border border-[#E5EAF2] text-[#172033] hover:text-[#2563EB] hover:border-[#2563EB]/40 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
                         >
                           <ChevronLeft className="w-5 h-5" aria-hidden="true" />
@@ -1954,13 +1960,13 @@ export function CoursePlayer({
                           {isActiveBitePassed && (
                             <CheckCircle2
                               className="w-4 h-4 text-[#15803D] shrink-0"
-                              aria-label="उत्तीर्ण"
+                              aria-label={t('quiz.passed')}
                             />
                           )}
                           {!isActiveBitePassed && isActiveBiteSkipped && (
                             <FastForward
                               className="w-3.5 h-3.5 text-[#92400E] shrink-0"
-                              aria-label="छोडिएको"
+                              aria-label={isEnglish ? 'Skipped' : 'छोडिएको'}
                             />
                           )}
                         </div>
@@ -1969,7 +1975,7 @@ export function CoursePlayer({
                           type="button"
                           onClick={() => selectLearnBite(safeLearnBiteIndex + 1)}
                           disabled={isLastLearnBite}
-                          aria-label="अर्को भाग"
+                          aria-label={t('player.nextPart')}
                           className="inline-flex items-center justify-center w-11 h-11 sm:w-10 sm:h-10 rounded-lg bg-white border border-[#E5EAF2] text-[#172033] hover:text-[#2563EB] hover:border-[#2563EB]/40 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
                         >
                           <ChevronRight className="w-5 h-5" aria-hidden="true" />
@@ -2283,7 +2289,11 @@ export function CoursePlayer({
                   >
                     <ArrowLeft className="w-4 h-4 text-[#2563EB]" aria-hidden="true" />
                     <span>
-                      {prevLearnBite ? `अघिल्लो: ${prevLearnBite.shortLabel}` : 'Learn को सुरुवात'}
+                      {prevLearnBite
+                        ? `${t('common.prev')}: ${prevLearnBite.shortLabel}`
+                        : isEnglish
+                          ? 'Start of Learn'
+                          : 'Learn को सुरुवात'}
                     </span>
                   </button>
 
@@ -2293,7 +2303,7 @@ export function CoursePlayer({
                       onClick={() => selectLearnBite(safeLearnBiteIndex + 1)}
                       className="inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[44px] text-xs sm:text-sm font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] rounded-xl transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
                     >
-                      <span>अर्को भाग: {nextLearnBite.shortLabel}</span>
+                      <span>{t('player.nextPartWithLabel', { label: nextLearnBite.shortLabel })}</span>
                       <ArrowRight className="w-4 h-4" aria-hidden="true" />
                     </button>
                   ) : (
@@ -2993,8 +3003,12 @@ export function CoursePlayer({
                             : currentModuleSummary.testSubProgress.hasPassedAttempt
                               ? `तपाईँले ${currentModuleSummary.testSubProgress.bestScorePercent ?? 0}% अङ्क प्राप्त गरिसक्नुभएको छ; अब क्विज नतिजा स्क्रिनमा "Confirm Test Completion" पुष्टि गर्न बाँकी छ।`
                               : level.id === 'advanced'
-                                ? '१५ मिश्रित प्रश्न (MCQ, True/False, बहु-उत्तर र Scenario) मा उत्तर दिई कम्तीमा ७०% ल्याएर स्पष्ट पुष्टि गर्नुहोस् (अधिकतम ३ प्रयास)।'
-                                : 'MCQ र True/False प्रश्नमा उत्तर दिई कम्तीमा ७०% ल्याएर स्पष्ट पुष्टि गर्नुहोस् (अधिकतम ३ प्रयास)।'}
+                                ? isEnglish
+                                  ? 'Answer 15 mixed questions (MCQ, True/False, multi-select, and scenario) and score at least 70% to confirm completion (max 3 attempts).'
+                                  : '15 मिश्रित प्रश्न (MCQ, True/False, बहु-उत्तर र Scenario) मा उत्तर दिई कम्तीमा 70% ल्याएर स्पष्ट पुष्टि गर्नुहोस् (अधिकतम 3 प्रयास)।'
+                                : isEnglish
+                                  ? 'Answer MCQ and True/False questions and score at least 70% to confirm completion (max 3 attempts).'
+                                  : 'MCQ र True/False प्रश्नमा उत्तर दिई कम्तीमा 70% ल्याएर स्पष्ट पुष्टि गर्नुहोस् (अधिकतम 3 प्रयास)।'}
                         </p>
                       </div>
                       <div className="flex flex-wrap items-center gap-2.5 shrink-0">
@@ -3006,10 +3020,10 @@ export function CoursePlayer({
                           <ClipboardCheck className="w-4 h-4" aria-hidden="true" />
                           <span>
                             {currentModuleSummary.testSubProgress.hasPassedAndConfirmed
-                              ? 'क्विज नतिजा र इतिहास हेर्नुहोस्'
+                              ? t('player.viewQuizHistory')
                               : currentModuleSummary.testSubProgress.hasPassedAttempt
-                                ? 'Test पुष्टि पूरा गर्नुहोस् (Open Quiz)'
-                                : 'Test क्विज सुरु गर्नुहोस् (Open Quiz)'}
+                                ? t('player.openQuizBtn')
+                                : t('player.openQuizBtn')}
                           </span>
                         </button>
                         {currentModuleSummary.testSubProgress.hasPassedAttempt && (
@@ -3031,7 +3045,7 @@ export function CoursePlayer({
                             className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] text-xs sm:text-sm font-semibold text-[#15803D] bg-[#F0FDF4] hover:bg-[#DCFCE7] border border-[#15803D]/30 rounded-xl transition-colors sm:whitespace-nowrap cursor-pointer leading-snug focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#15803D]"
                           >
                             <Share2 className="w-4 h-4 shrink-0" aria-hidden="true" />
-                            <span>क्विज सफलता सेयर गर्नुहोस् (Share)</span>
+                            <span>{t('player.shareQuizSuccess')}</span>
                           </button>
                         )}
                         {onOpenReviewerPreview && (

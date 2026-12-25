@@ -13,6 +13,7 @@ import {
   LEVEL_ARTWORK_FALLBACK_PATHS,
 } from '../src/lib/lessonShareCard';
 import { CANONICAL_HOME_URL } from '../src/data/seoData';
+import { TRANSLATIONS } from '../src/i18n/translations';
 
 const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -214,7 +215,8 @@ test('Milestone share triggers and editable post modal are wired across UI surfa
   );
   assert.match(playerSource, /buildCourseCompleteSharePayload/);
   assert.match(playerSource, /कोर्स सफलता सेयर गर्नुहोस्/);
-  assert.match(playerSource, /क्विज सफलता सेयर गर्नुहोस्/);
+  assert.match(playerSource, /t\('player\.shareQuizSuccess'\)/);
+  assert.equal(TRANSLATIONS.ne['player.shareQuizSuccess'], 'क्विज सफलता सेयर गर्नुहोस्');
 
   const dashboardSource = fs.readFileSync(
     path.join(ROOT_DIR, 'src/components/LearnerDashboard.tsx'),
@@ -232,14 +234,17 @@ test('Milestone share triggers and editable post modal are wired across UI surfa
   assert.match(workshopSource, /सफलता सेयर गर्नुहोस्/);
 });
 
-test('NetworkStatusBar renders compact bottom update popup with short English copy', () => {
+test('NetworkStatusBar renders compact bottom update popup with short localized copy', () => {
   const source = fs.readFileSync(
     path.join(ROOT_DIR, 'src/components/pwa/NetworkStatusBar.tsx'),
     'utf8'
   );
-  assert.match(source, /Update available/);
-  assert.match(source, /'Update'/);
-  assert.match(source, />\s*Later\s*</);
+  assert.match(source, /t\('pwa\.updateAvailable'\)/);
+  assert.match(source, /t\('pwa\.reload'\)/);
+  assert.match(source, /t\('pwa\.later'\)/);
+  assert.equal(TRANSLATIONS.en['pwa.reload'], 'Update');
+  assert.equal(TRANSLATIONS.en['pwa.later'], 'Later');
+  assert.equal(TRANSLATIONS.ne['pwa.updateAvailable'], 'नयाँ संस्करण उपलब्ध छ।');
   assert.doesNotMatch(source, /नयाँ संस्करण तयार छ/);
   assert.doesNotMatch(source, /अद्यावधिक लागू गर्नुहोस्/);
 });

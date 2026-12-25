@@ -1,9 +1,28 @@
 import { useCmsContent } from '../contexts/CmsContentContext';
+import { useLanguage } from '../contexts/LanguageContext';
+import { DEFAULT_CMS_SITE_SETTINGS } from '../lib/cms/cmsTypes';
 import { ResilientImage } from './ResilientImage';
 import { ScrollReveal, SectionAtmosphere } from './motion/ScrollAtmosphere';
 
 export function AboutSection() {
   const { siteSettings } = useCmsContent();
+  const { t } = useLanguage();
+
+  const heading =
+    siteSettings.aboutHeading &&
+    siteSettings.aboutHeading !== DEFAULT_CMS_SITE_SETTINGS.aboutHeading
+      ? siteSettings.aboutHeading
+      : t('about.heading');
+  const primaryText =
+    siteSettings.aboutPrimaryText &&
+    siteSettings.aboutPrimaryText !== DEFAULT_CMS_SITE_SETTINGS.aboutPrimaryText
+      ? siteSettings.aboutPrimaryText
+      : t('about.primary');
+  const secondaryText =
+    siteSettings.aboutSecondaryText &&
+    siteSettings.aboutSecondaryText !== DEFAULT_CMS_SITE_SETTINGS.aboutSecondaryText
+      ? siteSettings.aboutSecondaryText
+      : t('about.secondary');
 
   return (
     <SectionAtmosphere
@@ -20,8 +39,8 @@ export function AboutSection() {
             <div className="w-full aspect-[16/10] lg:aspect-auto rounded-2xl overflow-hidden border border-[#C6D8F0] bg-white/80 shadow-md">
               <ResilientImage
                 src="/src/assets/images/about_practical_ai_1797523234458.jpg"
-                alt="नोटबुक र डिजिटल ट्याब्लेटमार्फत व्यावहारिक AI सिकाइको वातावरण"
-                fallbackTitle="Ai Sikau — सरल र व्यावहारिक दृष्टिकोण"
+                alt={t('about.imgAlt')}
+                fallbackTitle={t('about.imgFallback')}
                 loading="lazy"
                 decoding="async"
                 className="w-full h-full lg:min-h-[260px] object-cover"
@@ -31,46 +50,46 @@ export function AboutSection() {
 
           <ScrollReveal direction="right" delayMs={90} className="lg:col-span-7 flex flex-col justify-center space-y-6">
             <div className="space-y-2.5">
-              <p className="text-sm font-semibold text-[#2563EB]">प्लेटफर्मको परिचय</p>
+              <p className="text-sm font-semibold text-[#2563EB]">{t('about.kicker')}</p>
               <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#172033] leading-tight">
-                {siteSettings.aboutHeading}
+                {heading}
               </h2>
             </div>
 
             <p className="text-base sm:text-lg text-[#334155] leading-relaxed">
-              {siteSettings.aboutPrimaryText}
+              {primaryText}
             </p>
 
             <p className="text-base text-[#64748B] leading-relaxed">
-              {siteSettings.aboutSecondaryText}
+              {secondaryText}
             </p>
 
             <div className="pt-6 border-t border-[#C6D8F0]/80 grid grid-cols-1 sm:grid-cols-3 gap-6">
               <div>
                 <p className="text-xs font-semibold text-[#0EA5E9] tabular-nums mb-1">01</p>
                 <h3 className="font-display text-base font-semibold text-[#172033] mb-1">
-                  सरल व्याख्या
+                  {t('about.p1Title')}
                 </h3>
                 <p className="text-sm text-[#64748B] leading-relaxed">
-                  नेपाली भाषामा स्पष्ट र बोझरहित अवधारणा।
+                  {t('about.p1Body')}
                 </p>
               </div>
               <div>
                 <p className="text-xs font-semibold text-[#2563EB] tabular-nums mb-1">02</p>
                 <h3 className="font-display text-base font-semibold text-[#172033] mb-1">
-                  प्रत्यक्ष प्रदर्शन
+                  {t('about.p2Title')}
                 </h3>
                 <p className="text-sm text-[#64748B] leading-relaxed">
-                  हरेक पाठमा वास्तविक AI Tools चलाएर देखाइने अभ्यास।
+                  {t('about.p2Body')}
                 </p>
               </div>
               <div>
                 <p className="text-xs font-semibold text-[#8B5CF6] tabular-nums mb-1">03</p>
                 <h3 className="font-display text-base font-semibold text-[#172033] mb-1">
-                  व्यावहारिक सिकाइ
+                  {t('about.p3Title')}
                 </h3>
                 <p className="text-sm text-[#64748B] leading-relaxed">
-                  दैनिक जीवन र पेशासँग जोडिएका वास्तविक कार्यशाला।
+                  {t('about.p3Body')}
                 </p>
               </div>
             </div>

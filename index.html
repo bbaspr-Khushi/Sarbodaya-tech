@@ -78,7 +78,12 @@
             "@type": ["Organization", "EducationalOrganization"],
             "@id": "https://www.sarbodaya.com.np/#organization",
             "name": "Sarbodaya Tech – Ai Sikau",
-            "alternateName": "Ai Sikau",
+            "alternateName": ["Ai Sikau", "AI Sikau", "AI सिकौँ", "Sarbodaya Tech"],
+            "brand": {
+              "@type": "Brand",
+              "name": "Ai Sikau",
+              "alternateName": ["AI Sikau", "AI सिकौँ"]
+            },
             "url": "https://www.sarbodaya.com.np/",
             "logo": {
               "@type": "ImageObject",
@@ -94,6 +99,15 @@
               "name": "Nepal"
             },
             "knowsLanguage": ["ne", "en"],
+            "knowsAbout": [
+              "Artificial Intelligence Education",
+              "AI Literacy",
+              "Prompt Engineering",
+              "AI Productivity",
+              "Google NotebookLM",
+              "Lesson Planning",
+              "Educational Automation"
+            ],
             "contactPoint": [
               {
                 "@type": "ContactPoint",
@@ -164,6 +178,7 @@
                   "@type": "Course",
                   "name": "Basic – AI Literacy & Practical Use",
                   "alternateName": "आधारभूत तह — AI साक्षरता र व्यावहारिक प्रयोग",
+                  "url": "https://www.sarbodaya.com.np/#levels",
                   "description": "Learn foundational AI concepts, everyday AI tools, introductory prompt engineering, and responsible AI use in simple Nepali across 4 core modules.",
                   "educationalLevel": "Beginner",
                   "inLanguage": ["ne", "en"],
@@ -184,6 +199,7 @@
                   "@type": "Course",
                   "name": "Intermediate – AI Productivity & Professional Skills",
                   "alternateName": "मध्यम तह — AI उत्पादकत्व र व्यावसायिक सीप",
+                  "url": "https://www.sarbodaya.com.np/#levels",
                   "description": "Build practical productivity skills with structured prompting, research and document workflows, data analysis support, and image, audio, and video tools across 5 core modules.",
                   "educationalLevel": "Intermediate",
                   "inLanguage": ["ne", "en"],
@@ -204,6 +220,7 @@
                   "@type": "Course",
                   "name": "Advanced – AI Reasoning, Concept Automation & Innovation",
                   "alternateName": "उच्च तह — शिक्षक र शिक्षाकर्मीका लागि AI तर्क, Automation र नवप्रवर्तन",
+                  "url": "https://www.sarbodaya.com.np/#levels",
                   "description": "Designed for teachers and educators covering critical thinking, Google NotebookLM, lesson plans, slides, multimedia, and question banks across 6 modules plus a Capstone project.",
                   "educationalLevel": "Advanced",
                   "inLanguage": ["ne", "en"],
@@ -282,7 +299,65 @@
     </script>
   </head>
   <body class="bg-[#F7F9FC] text-[#172033] antialiased selection:bg-[#2563EB]/20 selection:text-[#172033]">
-    <div id="root"></div>
+    <div id="root">
+      <div class="max-w-4xl mx-auto px-6 py-12 space-y-8">
+        <header class="space-y-3">
+          <p class="text-sm font-semibold text-[#2563EB]">Sarbodaya Tech · Nepal · Nepali &amp; English</p>
+          <h1 class="text-3xl font-bold text-[#172033]">Ai Sikau (AI Sikau / AI सिकौँ) — AI सिकौँ। AI बुझौँ। AI प्रयोग गरौँ।</h1>
+          <p class="text-base text-[#334155]">
+            Ai Sikau is a Nepal-focused AI education and practical AI learning platform operated by Sarbodaya Tech. It helps teachers, educators, students, women and entrepreneurs, professionals, and community members understand and apply Artificial Intelligence practically in simple Nepali and English.
+          </p>
+          <nav aria-label="Main sections" class="flex flex-wrap gap-4 text-sm font-semibold text-[#2563EB]">
+            <a href="#about">About</a>
+            <a href="#levels">Learning Levels</a>
+            <a href="#audience">Who Can Learn</a>
+            <a href="#method">5-Step Method</a>
+            <a href="#faq">FAQ</a>
+            <a href="#contact">Contact</a>
+          </nav>
+        </header>
+        <main class="space-y-8">
+          <section id="about" class="space-y-2">
+            <h2 class="text-xl font-bold text-[#172033]">What is Ai Sikau?</h2>
+            <p class="text-[#334155]">
+              Brand: Ai Sikau (AI सिकौँ) · Organization: Sarbodaya Tech · Country: Nepal · Languages: Nepali and English · Category: AI Education and Practical AI Learning. No prior coding or technical background is required.
+            </p>
+          </section>
+          <section id="levels" class="space-y-3">
+            <h2 class="text-xl font-bold text-[#172033]">Three Structured Learning Levels</h2>
+            <ul class="space-y-2 text-[#334155]">
+              <li><strong>Basic – AI Literacy &amp; Practical Use (4 Modules):</strong> Foundational AI concepts, everyday AI tools, introductory prompt engineering, and responsible AI use.</li>
+              <li><strong>Intermediate – AI Productivity &amp; Professional Skills (5 Modules):</strong> Structured prompting, research and document workflows, data analysis support, and image, audio, and video AI tools.</li>
+              <li><strong>Advanced – AI Reasoning, Concept Automation &amp; Innovation (6 Modules + Capstone):</strong> Built for teachers and educators covering Google NotebookLM, lesson plans, slides, multimedia, and question banks.</li>
+            </ul>
+          </section>
+          <section id="audience" class="space-y-2">
+            <h2 class="text-xl font-bold text-[#172033]">Who Can Learn?</h2>
+            <p class="text-[#334155]">
+              Designed for students, teachers and educators, women and entrepreneurs, working professionals, and community members across Nepal looking to build practical, responsible AI skills.
+            </p>
+          </section>
+          <section id="method" class="space-y-2">
+            <h2 class="text-xl font-bold text-[#172033]">5-Step Practical Learning Method</h2>
+            <p class="text-[#334155]">
+              Every lesson follows Learn → Watch → Practice → Test → Apply so learners move from clear Nepali concepts and live demonstrations to hands-on prompts, self-assessment, and real-world use.
+            </p>
+          </section>
+          <section id="faq" class="space-y-2">
+            <h2 class="text-xl font-bold text-[#172033]">Frequently Asked Questions</h2>
+            <p class="text-[#334155]">
+              <strong>Who can join?</strong> Students, teachers, educators, women, entrepreneurs, professionals, and community members — no prior coding background is required. <strong>How do learners earn certificates?</strong> Scoring 60% or higher on a level assessment unlocks a verifiable digital completion certificate.
+            </p>
+          </section>
+          <section id="contact" class="space-y-2">
+            <h2 class="text-xl font-bold text-[#172033]">Certificates, Access &amp; Contact</h2>
+            <p class="text-[#334155]">
+              Online and Offline workshops are available for individuals, schools, and organizations in Nepal. Learners who score 60% or higher on a level assessment can download or print a digital completion certificate verifiable by ID or QR code. Contact: <a href="mailto:hello@sarbodayatech.com" class="text-[#2563EB] underline">hello@sarbodayatech.com</a>.
+            </p>
+          </section>
+        </main>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

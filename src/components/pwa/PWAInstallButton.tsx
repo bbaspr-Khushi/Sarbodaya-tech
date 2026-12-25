@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Download, Smartphone, X } from 'lucide-react';
 import { usePWAInstall } from '../../hooks/usePWAInstall';
+import { useLanguage } from '../../contexts/LanguageContext';
 
 interface PWAInstallButtonProps {
   compact?: boolean;
@@ -13,6 +14,7 @@ export function PWAInstallButton({
   fullWidth = false,
   onAction,
 }: PWAInstallButtonProps) {
+  const { t } = useLanguage();
   const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
   const [showIOSGuide, setShowIOSGuide] = useState(false);
 
@@ -33,10 +35,10 @@ export function PWAInstallButton({
           void install();
         }}
         className={baseButtonClasses}
-        title="Ai Sikau एप उपकरणमा इन्स्टल गर्नुहोस्"
+        title={t('pwa.installFull')}
       >
         <Download className="w-4 h-4 text-[#2563EB] shrink-0" aria-hidden="true" />
-        <span>Install App · एप इन्स्टल</span>
+        <span>{t('pwa.install')}</span>
       </button>
     );
   }
@@ -54,7 +56,7 @@ export function PWAInstallButton({
           className={baseButtonClasses}
         >
           <Smartphone className="w-4 h-4 text-[#2563EB] shrink-0" aria-hidden="true" />
-          <span>Install App · एप थप्नुहोस्</span>
+          <span>{t('pwa.install')}</span>
         </button>
 
         {showIOSGuide && (
@@ -74,12 +76,12 @@ export function PWAInstallButton({
                   id="ios-install-title"
                   className="font-display text-lg font-bold text-[#172033]"
                 >
-                  iPhone / iPad मा Ai Sikau थप्नुहोस्
+                  {t('pwa.iosTitle')}
                 </h3>
                 <button
                   type="button"
                   onClick={closeGuide}
-                  aria-label="बन्द गर्नुहोस्"
+                  aria-label={t('common.close')}
                   className="inline-flex items-center justify-center w-11 h-11 rounded-xl text-[#64748B] hover:text-[#172033] hover:bg-[#F7F9FC] border border-transparent hover:border-[#E5EAF2] cursor-pointer shrink-0"
                 >
                   <X className="w-5 h-5" aria-hidden="true" />
@@ -87,13 +89,14 @@ export function PWAInstallButton({
               </div>
               <ol className="space-y-2.5 text-sm text-[#334155] list-decimal list-inside leading-relaxed">
                 <li>
-                  Safari को तल वा माथि रहेको{' '}
-                  <strong className="font-semibold text-[#172033]">Share</strong> बटन थिच्नुहोस्।
+                  {t('pwa.iosStep1Pre')}{' '}
+                  <strong className="font-semibold text-[#172033]">Share</strong>{' '}
+                  {t('pwa.iosStep1Post')}
                 </li>
                 <li>
-                  तल स्क्रोल गरी{' '}
-                  <strong className="font-semibold text-[#172033]">Add to Home Screen</strong>{' '}
-                  छान्नुहोस्।
+                  {t('pwa.iosStep2Pre')}{' '}
+                  <strong className="font-semibold text-[#172033]">Add to Home Screen</strong>
+                  {t('pwa.iosStep2Post')}
                 </li>
               </ol>
               <button
@@ -101,7 +104,7 @@ export function PWAInstallButton({
                 onClick={closeGuide}
                 className="w-full py-3 min-h-[44px] rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-sm font-semibold cursor-pointer transition-colors"
               >
-                बुझियो
+                {t('common.understood')}
               </button>
             </div>
           </div>

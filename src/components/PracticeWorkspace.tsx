@@ -25,6 +25,7 @@ import { useOnlineStatus } from '../hooks/useOnlineStatus';
 import { ActivityRunner } from './practice/ActivityRunner';
 import { SyncStatusIndicator } from './practice/SyncStatusIndicator';
 import { NetworkStatusBadge } from './pwa/NetworkStatusBar';
+import { useLanguage } from '../contexts/LanguageContext';
 
 interface PracticeWorkspaceProps {
   levelId: LevelId;
@@ -35,7 +36,7 @@ interface PracticeWorkspaceProps {
   onBackToDashboard: () => void;
 }
 
-const FILTER_OPTIONS: Array<{ id: 'all' | PracticeActivityType; label: string }> = [
+const FILTER_OPTIONS_NE: Array<{ id: 'all' | PracticeActivityType; label: string }> = [
   { id: 'all', label: 'सबै' },
   { id: 'prompt', label: 'Prompt' },
   { id: 'scenario', label: 'परिस्थिति' },
@@ -43,6 +44,16 @@ const FILTER_OPTIONS: Array<{ id: 'all' | PracticeActivityType; label: string }>
   { id: 'document_task', label: 'सामग्री कार्य' },
   { id: 'workflow', label: 'कार्यप्रवाह' },
   { id: 'reflection', label: 'चिन्तन' },
+];
+
+const FILTER_OPTIONS_EN: Array<{ id: 'all' | PracticeActivityType; label: string }> = [
+  { id: 'all', label: 'All' },
+  { id: 'prompt', label: 'Prompt' },
+  { id: 'scenario', label: 'Scenario' },
+  { id: 'short_answer', label: 'Short Answer' },
+  { id: 'document_task', label: 'Document Task' },
+  { id: 'workflow', label: 'Workflow' },
+  { id: 'reflection', label: 'Reflection' },
 ];
 
 export function PracticeWorkspace({
@@ -55,6 +66,8 @@ export function PracticeWorkspace({
 }: PracticeWorkspaceProps) {
   const { authBusy, signInWithGoogle } = useAuth();
   const { levels } = useCmsContent();
+  const { t, isEnglish } = useLanguage();
+  const FILTER_OPTIONS = isEnglish ? FILTER_OPTIONS_EN : FILTER_OPTIONS_NE;
   const onlineState = useOnlineStatus();
   const level = useMemo(
     () => levels.find((l) => l.id === levelId) ?? levels[0],
@@ -127,9 +140,17 @@ export function PracticeWorkspace({
   return (
     <section
       id="practice-workspace"
-      aria-label="अभ्यास प्रयोगशाला (Practice Workspace)"
+      aria-label={t('practice.aria')}
       className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-4 sm:py-10 space-y-4 sm:space-y-6"
     >
+      {isEnglish && (
+        <div
+          role="note"
+          className="rounded-xl bg-[#EFF6FF] border border-[#BFDBFE] px-4 py-2 text-xs sm:text-sm text-[#1E3A8A]"
+        >
+          {t('common.contentInNepaliNote')}
+        </div>
+      )}
       {/* Top Workspace Header */}
       <div className="rounded-2xl bg-white border border-[#E5EAF2] shadow-xs p-3.5 sm:p-6 space-y-3 sm:space-y-5">
         {/* Compact Mobile Top Row */}
@@ -137,14 +158,14 @@ export function PracticeWorkspace({
           <button
             type="button"
             onClick={() => onBackToLesson(level.id, currentActivity.id)}
-            aria-label="पाठमा फर्कनुहोस्"
+            aria-label={t('quiz.backToLesson')}
             className="inline-flex items-center gap-1.5 px-2.5 min-h-[44px] text-xs font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] rounded-xl whitespace-nowrap cursor-pointer shrink-0"
           >
             <ArrowLeft className="w-4 h-4 text-[#F4A62A]" aria-hidden="true" />
-            <span>पाठ</span>
+            <span>{t('common.lesson')}</span>
           </button>
 
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar" role="group" aria-label="तह छनोट">
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar" role="group" aria-label={t('nav.levels')}>
             {levels.map((lvl) => {
               const active = lvl.id === level.id;
               return (
@@ -174,7 +195,7 @@ export function PracticeWorkspace({
               className="inline-flex items-center gap-2 px-3.5 py-2 min-h-[44px] text-xs sm:text-sm font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] rounded-xl transition-colors whitespace-nowrap cursor-pointer"
             >
               <ArrowLeft className="w-4 h-4 text-[#F4A62A]" aria-hidden="true" />
-              <span>पाठमा फर्कनुहोस् (Back to Lesson)</span>
+              <span>{t('quiz.backToLesson')}</span>
             </button>
 
             <button
@@ -183,7 +204,7 @@ export function PracticeWorkspace({
               className="inline-flex items-center gap-2 px-3.5 py-2 min-h-[44px] text-xs sm:text-sm font-medium text-[#172033] bg-[#F7F9FC] hover:bg-[#F1F5FB] border border-[#E5EAF2] rounded-xl transition-colors whitespace-nowrap cursor-pointer"
             >
               <BookOpen className="w-4 h-4 text-[#2563EB]" aria-hidden="true" />
-              <span>कोर्स सूची</span>
+              <span>{t('nav.courses')}</span>
             </button>
 
             {isVerifiedSignedIn && (
@@ -193,7 +214,7 @@ export function PracticeWorkspace({
                 className="inline-flex items-center gap-2 px-3.5 py-2 min-h-[44px] text-xs sm:text-sm font-medium text-[#172033] bg-[#F7F9FC] hover:bg-[#F1F5FB] border border-[#E5EAF2] rounded-xl transition-colors whitespace-nowrap cursor-pointer"
               >
                 <LayoutDashboard className="w-4 h-4 text-[#2563EB]" aria-hidden="true" />
-                <span>ड्यासबोर्ड</span>
+                <span>{t('nav.dashboard')}</span>
               </button>
             )}
           </div>
@@ -476,7 +497,7 @@ export function PracticeWorkspace({
               className="inline-flex items-center justify-center gap-2 px-4 py-3 min-h-[44px] text-sm font-medium text-[#172033] bg-[#F7F9FC] hover:bg-[#F1F5FB] border border-[#E5EAF2] rounded-xl transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
             >
               <ArrowLeft className="w-4 h-4 text-[#2563EB]" aria-hidden="true" />
-              <span>अघिल्लो अभ्यास</span>
+              <span>{t('practice.prevActivity')}</span>
             </button>
 
             <button
@@ -484,7 +505,7 @@ export function PracticeWorkspace({
               onClick={() => onBackToLesson(level.id, currentActivity.id)}
               className="inline-flex items-center justify-center gap-2 px-4 py-3 min-h-[44px] text-xs sm:text-sm font-semibold text-[#2563EB] bg-[#EFF6FF] hover:bg-[#CCFBF1]/60 border border-[#2563EB]/30 rounded-xl transition-colors cursor-pointer"
             >
-              <span>यो पाठ अध्ययन गर्नुहोस्</span>
+              <span>{t('quiz.backToLesson')}</span>
             </button>
 
             <button
@@ -493,7 +514,7 @@ export function PracticeWorkspace({
               onClick={() => nextActivity && selectActivity(nextActivity.id)}
               className="inline-flex items-center justify-center gap-2 px-5 py-3 min-h-[44px] text-sm font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] rounded-xl transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
             >
-              <span>{nextActivity ? 'अर्को अभ्यास (Next Activity)' : 'तहको अन्तिम अभ्यास'}</span>
+              <span>{nextActivity ? t('practice.nextActivity') : t('practice.lastActivity')}</span>
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </button>
           </div>

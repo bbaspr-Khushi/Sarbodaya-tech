@@ -5,6 +5,7 @@ import { describe, it } from 'node:test';
 import QRCode from 'qrcode';
 import { COURSE_LEVELS } from '../src/data/platformContent';
 import { MASTER_EXAM_QUESTIONS } from '../src/data/masterExamData';
+import { TRANSLATIONS } from '../src/i18n/translations';
 import {
   findValidCertificateForLevel,
   getBestAttemptForLevel,
@@ -347,7 +348,8 @@ describe('Three-Level Assessments, Nepal Phone Validation & Retake Preservation'
     );
     assert.equal(navbarSource.includes('कार्यशाला MVP'), false);
     assert.equal(navbarSource.includes('AI पाठयोजना'), false);
-    assert.equal(navbarSource.includes('प्रमाणपत्र'), true);
+    assert.equal(navbarSource.includes("t('nav.certificate')"), true);
+    assert.equal(TRANSLATIONS.ne['nav.certificate'], 'प्रमाणपत्र');
 
     const plannerPath = path.resolve(process.cwd(), 'src/components/AILessonPlanner.tsx');
     assert.equal(fs.existsSync(plannerPath), true, 'AILessonPlanner.tsx must be preserved intact');

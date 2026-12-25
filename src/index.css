@@ -26,9 +26,14 @@
   --color-error: #DC2626;
   --color-info: #2563EB;
 
-  /* Bilingual English Display + Nepali Body Typography */
-  --font-heading: "Manrope", "Noto Sans Devanagari", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  /* Nepali-First Typography (Manrope for English terms & 0-9 digits) */
+  --font-heading: "Noto Sans Devanagari", "Manrope", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-body: "Noto Sans Devanagari", "Manrope", ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
+html[data-lang="en"] {
+  --font-heading: "Manrope", "Noto Sans Devanagari", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-body: "Manrope", "Noto Sans Devanagari", ui-sans-serif, system-ui, -apple-system, sans-serif;
 }
 
 @theme {
@@ -79,17 +84,17 @@
   /* Balanced heading hierarchy with Devanagari matra clearance */
   h1 {
     font-weight: 700;
-    line-height: 1.2;
+    line-height: 1.26;
   }
 
   h2 {
     font-weight: 700;
-    line-height: 1.28;
+    line-height: 1.32;
   }
 
   h3 {
     font-weight: 600;
-    line-height: 1.36;
+    line-height: 1.38;
   }
 
   p {

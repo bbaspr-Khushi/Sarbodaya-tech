@@ -18,6 +18,9 @@ import {
   MethodStepId,
 } from '../data/platformContent';
 import { useCmsContent } from '../contexts/CmsContentContext';
+import { useLanguage } from '../contexts/LanguageContext';
+import { DEFAULT_CMS_SITE_SETTINGS } from '../lib/cms/cmsTypes';
+import { LEVEL_CODES, METHOD_STEP_EN_COPY } from '../i18n/translations';
 import { REDESIGN_ASSETS } from '../lib/visualAssets';
 import { NeuralNetworkCanvas } from './NeuralNetworkCanvas';
 import { ResilientImage } from './ResilientImage';
@@ -37,12 +40,30 @@ const HERO_STEP_ICONS: Record<MethodStepId, typeof BookOpenCheck> = {
 
 export function HeroSection({ onStartLearning, onSelectLevel }: HeroSectionProps) {
   const { levels, siteSettings } = useCmsContent();
+  const { locale, t, pick } = useLanguage();
   const [heroStepIndex, setHeroStepIndex] = useState(0);
   const heroRef = useRef<HTMLElement | null>(null);
   const totalSteps = LEARNING_METHOD_STEPS.length;
   const activeStep = LEARNING_METHOD_STEPS[heroStepIndex] ?? LEARNING_METHOD_STEPS[0];
   const ActiveStepIcon = HERO_STEP_ICONS[activeStep.id];
   const heroVisualUrl = siteSettings.heroImageUrl?.trim() || REDESIGN_ASSETS.heroCompanion;
+
+  const isCustomTagline =
+    siteSettings.heroTagline && siteSettings.heroTagline !== DEFAULT_CMS_SITE_SETTINGS.heroTagline;
+  const isCustomHeadline =
+    siteSettings.heroHeadline &&
+    siteSettings.heroHeadline !== DEFAULT_CMS_SITE_SETTINGS.heroHeadline;
+  const isCustomSubheadline =
+    siteSettings.heroSubheadline &&
+    siteSettings.heroSubheadline !== DEFAULT_CMS_SITE_SETTINGS.heroSubheadline;
+  const isCustomLead =
+    siteSettings.heroNepaliLead &&
+    siteSettings.heroNepaliLead !== DEFAULT_CMS_SITE_SETTINGS.heroNepaliLead;
+
+  const heroTagline = isCustomTagline ? siteSettings.heroTagline : t('hero.tagline');
+  const heroHeadline = isCustomHeadline ? siteSettings.heroHeadline : t('hero.headline');
+  const heroSubheadline = isCustomSubheadline ? siteSettings.heroSubheadline : t('hero.subheadline');
+  const heroLead = isCustomLead ? siteSettings.heroNepaliLead : t('hero.lead');
 
   useEffect(() => {
     const el = heroRef.current;
@@ -234,19 +255,19 @@ export function HeroSection({ onStartLearning, onSelectLevel }: HeroSectionProps
           {/* Left Content Column breathing over calm left space of full-bleed image */}
           <div className="lg:col-span-7 flex flex-col justify-center space-y-4 sm:space-y-6">
             <p className="text-xs sm:text-sm font-semibold text-[#7DD3FC] tracking-wide drop-shadow-xs">
-              {siteSettings.heroTagline}
+              {heroTagline}
             </p>
 
-            <h1 className="font-display text-[2.15rem] sm:text-5xl lg:text-[3.75rem] font-extrabold tracking-tight text-white leading-[1.12] drop-shadow-sm">
-              {siteSettings.heroHeadline}
+            <h1 className="font-display text-[2.15rem] sm:text-5xl lg:text-[3.5rem] font-extrabold tracking-tight text-white leading-[1.2] drop-shadow-sm">
+              {heroHeadline}
             </h1>
 
             <div className="space-y-1.5 sm:space-y-2.5 max-w-xl">
               <p className="font-display text-base sm:text-xl font-medium text-slate-100 tracking-wide">
-                {siteSettings.heroSubheadline}
+                {heroSubheadline}
               </p>
               <p className="text-sm sm:text-lg font-medium text-[#BAE6FD] leading-relaxed">
-                {siteSettings.heroNepaliLead}
+                {heroLead}
               </p>
             </div>
 
@@ -256,7 +277,7 @@ export function HeroSection({ onStartLearning, onSelectLevel }: HeroSectionProps
                 onClick={onStartLearning}
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3 min-h-[48px] text-sm sm:text-base font-semibold text-white bg-gradient-to-r from-[#2563EB] to-[#0EA5E9] hover:from-[#1D4ED8] hover:to-[#0284C7] rounded-xl shadow-lg shadow-[#0EA5E9]/25 transition-all active:scale-[0.98] sm:whitespace-nowrap shrink-0 cursor-pointer leading-snug focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
               >
-                <span>Start Learning</span>
+                <span>{t('hero.ctaStart')}</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </button>
 
@@ -265,16 +286,16 @@ export function HeroSection({ onStartLearning, onSelectLevel }: HeroSectionProps
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3 min-h-[48px] text-sm sm:text-base font-semibold text-white bg-[#0B1734]/60 hover:bg-white/15 border border-[#7DD3FC]/30 backdrop-blur-md rounded-xl transition-colors active:scale-[0.98] sm:whitespace-nowrap shrink-0 leading-snug focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
               >
                 <BookOpen className="w-4 h-4 text-[#7DD3FC]" aria-hidden="true" />
-                <span>Explore Courses</span>
+                <span>{t('hero.ctaExplore')}</span>
               </a>
             </div>
 
             <div className="pt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm font-medium text-slate-200/90">
-              <span>नेपाली भाषामा सहज सिकाइ</span>
+              <span>{t('hero.meta1')}</span>
               <span aria-hidden="true" className="text-[#7DD3FC]/60">·</span>
-              <span>Basic देखि Advanced</span>
+              <span>{t('hero.meta2')}</span>
               <span aria-hidden="true" className="text-[#7DD3FC]/60">·</span>
-              <span>Online र Offline</span>
+              <span>{t('hero.meta3')}</span>
             </div>
           </div>
 
@@ -290,16 +311,16 @@ export function HeroSection({ onStartLearning, onSelectLevel }: HeroSectionProps
             </div>
             <div>
               <p className="font-display text-base sm:text-lg font-bold text-white tabular-nums leading-tight">
-                3 Course Levels
+                {t('hero.levelsCountTitle')}
               </p>
-              <p className="text-xs text-slate-300">Basic · Intermediate · Advanced</p>
+              <p className="text-xs text-slate-300">{t('hero.levelsCountSub')}</p>
             </div>
           </div>
 
           {/* Interactive Step-by-Step 5-Step Practice Strip */}
           <div
             role="region"
-            aria-label="5-Step Practice चरणहरू"
+            aria-label={t('hero.practiceRegionAria')}
             onKeyDown={handleStepperKeyDown}
             className="lg:col-span-6 pt-3 sm:pt-0 border-t border-white/10 lg:border-t-0 lg:rounded-xl lg:border lg:border-white/12 lg:bg-white/[0.06] lg:px-4 lg:py-3 flex flex-col gap-2"
           >
@@ -310,13 +331,10 @@ export function HeroSection({ onStartLearning, onSelectLevel }: HeroSectionProps
                 </div>
                 <div key={activeStep.id} aria-live="polite" className="min-w-0 step-fade-in">
                   <p className="text-xs font-semibold text-[#7DD3FC] tabular-nums leading-tight">
-                    5-Step Practice · {heroStepIndex + 1}/{totalSteps}
+                    {t('hero.practiceLabel', { current: heroStepIndex + 1, total: totalSteps })}
                   </p>
                   <p className="font-display text-sm sm:text-base font-bold text-white leading-snug">
-                    {activeStep.order}. {activeStep.englishLabel}{' '}
-                    <span className="font-normal text-slate-300 text-xs sm:text-sm">
-                      · {activeStep.nepaliLabel}
-                    </span>
+                    {activeStep.order}. {pick(activeStep.nepaliLabel, activeStep.englishLabel)}
                   </p>
                 </div>
               </div>
@@ -325,7 +343,7 @@ export function HeroSection({ onStartLearning, onSelectLevel }: HeroSectionProps
                 <button
                   type="button"
                   onClick={handlePrevStep}
-                  aria-label="अघिल्लो चरण"
+                  aria-label={t('hero.prevStep')}
                   className="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white transition-colors cursor-pointer active:scale-[0.95] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
                 >
                   <ChevronLeft className="w-4 h-4" aria-hidden="true" />
@@ -333,7 +351,7 @@ export function HeroSection({ onStartLearning, onSelectLevel }: HeroSectionProps
                 <button
                   type="button"
                   onClick={handleNextStep}
-                  aria-label="अर्को चरण"
+                  aria-label={t('hero.nextStep')}
                   className="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white transition-colors cursor-pointer active:scale-[0.95] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
                 >
                   <ChevronRight className="w-4 h-4" aria-hidden="true" />
@@ -342,10 +360,13 @@ export function HeroSection({ onStartLearning, onSelectLevel }: HeroSectionProps
             </div>
 
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-3">
-              <p className="text-xs text-slate-300 leading-relaxed">{activeStep.modeDetail}</p>
-              <div className="flex items-center justify-center sm:justify-end shrink-0" role="tablist" aria-label="चरण चयन">
+              <p className="text-xs text-slate-300 leading-relaxed">
+                {pick(activeStep.modeDetail, METHOD_STEP_EN_COPY[activeStep.id].modeDetail)}
+              </p>
+              <div className="flex items-center justify-center sm:justify-end shrink-0" role="tablist" aria-label={t('hero.stepSelectAria')}>
                 {LEARNING_METHOD_STEPS.map((step, idx) => {
                   const isActive = idx === heroStepIndex;
+                  const stepLabel = pick(step.nepaliLabel, step.englishLabel);
                   return (
                     <button
                       key={step.id}
@@ -353,7 +374,7 @@ export function HeroSection({ onStartLearning, onSelectLevel }: HeroSectionProps
                       role="tab"
                       aria-selected={isActive}
                       aria-current={isActive ? 'step' : undefined}
-                      aria-label={`चरण ${idx + 1}: ${step.englishLabel}`}
+                      aria-label={t('hero.stepIndexAria', { index: idx + 1, label: stepLabel })}
                       onClick={() => setHeroStepIndex(idx)}
                       className="inline-flex items-center justify-center min-w-[36px] min-h-[44px] sm:min-w-[28px] px-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] rounded-full"
                     >
@@ -377,9 +398,9 @@ export function HeroSection({ onStartLearning, onSelectLevel }: HeroSectionProps
             </div>
             <div>
               <p className="font-display text-base sm:text-lg font-bold text-white leading-tight">
-                Verified Certificate
+                {t('hero.certTitle')}
               </p>
-              <p className="text-xs text-slate-300">QR प्रमाणित आधिकारिक प्रमाणपत्र</p>
+              <p className="text-xs text-slate-300">{t('hero.certSub')}</p>
             </div>
           </div>
         </div>
@@ -408,7 +429,7 @@ export function HeroSection({ onStartLearning, onSelectLevel }: HeroSectionProps
               >
                 <div className="flex items-center justify-between gap-3 mb-0.5 md:mb-1.5">
                   <span className={`text-xs font-semibold tabular-nums ${accentText}`}>
-                    {level.code} · {level.englishTitle.split('–')[0].trim()}
+                    {LEVEL_CODES[locale][level.id]}
                   </span>
                   <ArrowRight
                     className="w-4 h-4 text-slate-300 group-hover:text-white transition-transform group-hover:translate-x-0.5 shrink-0"
@@ -416,7 +437,7 @@ export function HeroSection({ onStartLearning, onSelectLevel }: HeroSectionProps
                   />
                 </div>
                 <p className="font-display text-sm md:text-base font-medium text-white leading-snug">
-                  {level.nepaliTitle}
+                  {pick(level.nepaliTitle, level.englishTitle)}
                 </p>
               </button>
             );

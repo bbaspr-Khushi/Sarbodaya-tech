@@ -142,7 +142,7 @@ export const SEO_FAQ_ITEMS: FaqItem[] = [
     questionNe: 'Ai Sikau मा कति सिकाइ तहहरू छन्?',
     questionEn: 'What are the three learning levels on Ai Sikau?',
     answerNe:
-      'तीन संरचित तहहरू छन्: Basic (AI साक्षरता र दैनिक प्रयोग — ४ मोड्युल), Intermediate (AI उत्पादकत्व र व्यावसायिक सीप — ५ मोड्युल), र Advanced (शिक्षक तथा शिक्षाकर्मीका लागि NotebookLM, पाठ योजना, स्लाइड, भिडियो र प्रश्न बैंक — ६ मोड्युल र Capstone प्रोजेक्ट)।',
+      'तीन संरचित तहहरू छन्: Basic (AI साक्षरता र दैनिक प्रयोग — 4 मोड्युल), Intermediate (AI उत्पादकत्व र व्यावसायिक सीप — 5 मोड्युल), र Advanced (शिक्षक तथा शिक्षाकर्मीका लागि NotebookLM, पाठ योजना, स्लाइड, भिडियो र प्रश्न बैंक — 6 मोड्युल र Capstone प्रोजेक्ट)।',
     answerEn:
       'There are three structured levels: Basic (AI Literacy & Practical Use — 4 modules), Intermediate (AI Productivity & Professional Skills — 5 modules), and Advanced (AI Reasoning & Teaching Tools for Teachers & Educators — 6 modules plus a Capstone project).',
     schemaQuestion: 'Ai Sikau मा कति सिकाइ तहहरू छन्? / What are the three learning levels on Ai Sikau?',
@@ -168,7 +168,7 @@ export const SEO_FAQ_ITEMS: FaqItem[] = [
     questionNe: 'प्रमाणपत्र कसरी प्राप्त र प्रमाणित गरिन्छ?',
     questionEn: 'How do workshop certificates and verification work?',
     answerNe:
-      'प्रत्येक तहको मूल्याङ्कनमा ६०% वा सोभन्दा बढी अङ्क प्राप्त गरेपछि डिजिटल प्रमाणपत्र डाउनलोड वा प्रिन्ट गर्न सकिन्छ। जारी गरिएको प्रमाणपत्रको ID वा QR कोडमार्फत आधिकारिक जाँच पृष्ठबाट स्थिति पुष्टि गर्न सकिन्छ।',
+      'प्रत्येक तहको मूल्याङ्कनमा 60% वा सोभन्दा बढी अङ्क प्राप्त गरेपछि डिजिटल प्रमाणपत्र डाउनलोड वा प्रिन्ट गर्न सकिन्छ। जारी गरिएको प्रमाणपत्रको ID वा QR कोडमार्फत आधिकारिक जाँच पृष्ठबाट स्थिति पुष्टि गर्न सकिन्छ।',
     answerEn:
       'After scoring 60% or higher on a level assessment, learners can download or print a digital completion certificate. Anyone can verify a certificate ID or QR code on the official verification view.',
     schemaQuestion: 'प्रमाणपत्र कसरी प्राप्त र प्रमाणित गरिन्छ? / How do workshop certificates and verification work?',

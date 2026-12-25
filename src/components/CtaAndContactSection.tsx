@@ -9,6 +9,9 @@ import {
 } from '../data/platformContent';
 import { useAuth } from '../contexts/AuthContext';
 import { useCmsContent } from '../contexts/CmsContentContext';
+import { useLanguage } from '../contexts/LanguageContext';
+import { DEFAULT_CMS_SITE_SETTINGS } from '../lib/cms/cmsTypes';
+import { AUDIENCE_EN_COPY } from '../i18n/translations';
 import { ScrollReveal, SectionAtmosphere } from './motion/ScrollAtmosphere';
 
 interface CtaAndContactSectionProps {
@@ -18,6 +21,22 @@ interface CtaAndContactSectionProps {
 export function CtaAndContactSection({ onExploreCourses }: CtaAndContactSectionProps) {
   const { user, profile, inquiries, authBusy, signInWithGoogle, submitInquiry } = useAuth();
   const { levels, siteSettings } = useCmsContent();
+  const { t, pick } = useLanguage();
+
+  const ctaHeading =
+    siteSettings.ctaHeading && siteSettings.ctaHeading !== DEFAULT_CMS_SITE_SETTINGS.ctaHeading
+      ? siteSettings.ctaHeading
+      : t('cta.heading');
+  const ctaDescription =
+    siteSettings.ctaDescription &&
+    siteSettings.ctaDescription !== DEFAULT_CMS_SITE_SETTINGS.ctaDescription
+      ? siteSettings.ctaDescription
+      : t('cta.description');
+  const trainingNote =
+    siteSettings.trainingLocationNote &&
+    siteSettings.trainingLocationNote !== DEFAULT_CMS_SITE_SETTINGS.trainingLocationNote
+      ? siteSettings.trainingLocationNote
+      : t('contact.formatValue');
 
   const [senderName, setSenderName] = useState('');
   const [audienceRole, setAudienceRole] = useState<LearnerGroupId>('students');
@@ -42,7 +61,7 @@ export function CtaAndContactSection({ onExploreCourses }: CtaAndContactSectionP
     setFormSuccess(null);
 
     if (!user) {
-      setFormError('सन्देश पठाउन पहिले Google बाट लगइन गर्नुहोस्।');
+      setFormError(t('contact.errLogin'));
       return;
     }
 
@@ -50,11 +69,11 @@ export function CtaAndContactSection({ onExploreCourses }: CtaAndContactSectionP
     const cleanMsg = message.trim();
 
     if (cleanName.length < BLUEPRINT_LIMITS.SENDER_NAME_MIN) {
-      setFormError('कृपया कम्तीमा २ अक्षरको नाम लेख्नुहोस्।');
+      setFormError(t('contact.errName'));
       return;
     }
     if (cleanMsg.length < BLUEPRINT_LIMITS.MESSAGE_MIN) {
-      setFormError('कृपया कम्तीमा १० अक्षरको जिज्ञासा वा सन्देश लेख्नुहोस्।');
+      setFormError(t('contact.errMessage'));
       return;
     }
 
@@ -68,12 +87,12 @@ export function CtaAndContactSection({ onExploreCourses }: CtaAndContactSectionP
         message: cleanMsg,
       });
       setMessage('');
-      setFormSuccess('तपाईँको सन्देश सफलतापूर्वक सुरक्षित भयो। Sarbodaya Tech टोलीले चाँडै सम्पर्क गर्नेछ।');
+      setFormSuccess(t('contact.success'));
     } catch (err) {
       setFormError(
         err instanceof Error && !err.message.startsWith('{')
           ? err.message
-          : 'सन्देश पठाउन समस्या भयो। कृपया पुनः प्रयास गर्नुहोस्।'
+          : t('contact.errGeneric')
       );
     } finally {
       setSubmitting(false);
@@ -98,12 +117,12 @@ export function CtaAndContactSection({ onExploreCourses }: CtaAndContactSectionP
             className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-[#0EA5E9]/20 blur-[90px]"
           />
           <div className="relative z-10 space-y-2.5 sm:space-y-3 max-w-2xl">
-            <p className="text-sm font-semibold text-[#7DD3FC]">आफ्नो पहिलो पाइला चाल्नुहोस्</p>
+            <p className="text-sm font-semibold text-[#7DD3FC]">{t('cta.kicker')}</p>
             <h2 className="font-display text-2xl sm:text-4xl font-bold text-white leading-tight">
-              {siteSettings.ctaHeading}
+              {ctaHeading}
             </h2>
             <p className="text-sm sm:text-base text-slate-200 leading-relaxed">
-              {siteSettings.ctaDescription}
+              {ctaDescription}
             </p>
           </div>
 
@@ -112,7 +131,7 @@ export function CtaAndContactSection({ onExploreCourses }: CtaAndContactSectionP
             onClick={onExploreCourses}
             className="relative z-10 w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3.5 min-h-[48px] sm:min-h-[52px] text-sm sm:text-base font-semibold text-white bg-gradient-to-r from-[#2563EB] to-[#0EA5E9] hover:from-[#1D4ED8] hover:to-[#0284C7] rounded-xl shadow-lg transition-all active:scale-[0.98] sm:whitespace-nowrap shrink-0 cursor-pointer leading-snug focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
           >
-            <span>Explore Courses</span>
+            <span>{t('cta.button')}</span>
             <ArrowRight className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
@@ -122,13 +141,12 @@ export function CtaAndContactSection({ onExploreCourses }: CtaAndContactSectionP
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 items-start">
           <ScrollReveal direction="left" className="lg:col-span-5 space-y-6">
             <div className="space-y-2.5">
-              <p className="text-sm font-semibold text-[#2563EB]">सम्पर्क र कार्यशाला अनुरोध</p>
+              <p className="text-sm font-semibold text-[#2563EB]">{t('contact.kicker')}</p>
               <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#172033] leading-tight">
-                तालिम वा सहकार्यका लागि सम्पर्क गर्नुहोस्
+                {t('contact.heading')}
               </h3>
               <p className="text-base text-[#64748B] leading-relaxed">
-                व्यक्तिगत सिकाइ, विद्यालय, महिला उद्यमी समूह वा संस्थागत Offline कार्यशालाका लागि
-                आफ्नो विवरण पठाउनुहोस्।
+                {t('contact.subtitle')}
               </p>
             </div>
 
@@ -136,15 +154,15 @@ export function CtaAndContactSection({ onExploreCourses }: CtaAndContactSectionP
               <div className="flex items-start gap-3">
                 <Mail className="w-5 h-5 text-[#2563EB] shrink-0 mt-0.5" aria-hidden="true" />
                 <div>
-                  <p className="font-semibold text-[#172033]">इमेल सम्पर्क</p>
+                  <p className="font-semibold text-[#172033]">{t('contact.emailLabel')}</p>
                   <p className="text-[#64748B]">{siteSettings.contactEmail}</p>
                 </div>
               </div>
               <div className="flex items-start gap-3">
                 <MapPin className="w-5 h-5 text-[#0EA5E9] shrink-0 mt-0.5" aria-hidden="true" />
                 <div>
-                  <p className="font-semibold text-[#172033]">प्रशिक्षण ढाँचा</p>
-                  <p className="text-[#64748B]">{siteSettings.trainingLocationNote}</p>
+                  <p className="font-semibold text-[#172033]">{t('contact.formatLabel')}</p>
+                  <p className="text-[#64748B]">{trainingNote}</p>
                 </div>
               </div>
             </div>
@@ -152,27 +170,30 @@ export function CtaAndContactSection({ onExploreCourses }: CtaAndContactSectionP
             {/* User's Saved Inquiries */}
             {user && inquiries.length > 0 && (
               <div className="pt-4 border-t border-[#E5EAF2] space-y-3">
-                <p className="text-sm font-semibold text-[#172033]">
-                  तपाईँले पठाउनुभएका सन्देशहरू ({inquiries.length})
+                <p className="text-sm font-semibold text-[#172033] tabular-nums">
+                  {t('contact.savedInquiries', { count: inquiries.length })}
                 </p>
                 <div className="space-y-2.5 max-h-64 overflow-y-auto pr-1">
-                  {inquiries.map((inq) => (
-                    <div
-                      key={inq.id}
-                      className="p-3.5 rounded-xl bg-white border border-[#E5EAF2] text-xs space-y-1 shadow-xs"
-                    >
-                      <div className="flex items-center justify-between gap-2 text-[#2563EB] font-medium">
-                        <span>
-                          {levels.find((l) => l.id === inq.interestedLevel)?.englishTitle.split(
-                            '–'
-                          )[0] || inq.interestedLevel}{' '}
-                          · {inq.trainingMode}
-                        </span>
-                        <span className="text-[#15803D] font-semibold">पठाइएको</span>
+                  {inquiries.map((inq) => {
+                    const lvl = levels.find((l) => l.id === inq.interestedLevel);
+                    return (
+                      <div
+                        key={inq.id}
+                        className="p-3.5 rounded-xl bg-white border border-[#E5EAF2] text-xs space-y-1 shadow-xs"
+                      >
+                        <div className="flex items-center justify-between gap-2 text-[#2563EB] font-medium">
+                          <span>
+                            {lvl
+                              ? pick(lvl.nepaliTitle.split('—')[0].trim(), lvl.englishTitle.split('–')[0].trim())
+                              : inq.interestedLevel}{' '}
+                            · {inq.trainingMode}
+                          </span>
+                          <span className="text-[#15803D] font-semibold">{t('common.sent')}</span>
+                        </div>
+                        <p className="text-[#334155] leading-relaxed">{inq.message}</p>
                       </div>
-                      <p className="text-[#334155] leading-relaxed">{inq.message}</p>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             )}
@@ -182,11 +203,10 @@ export function CtaAndContactSection({ onExploreCourses }: CtaAndContactSectionP
             {!user ? (
               <div className="py-8 text-center space-y-5">
                 <h4 className="font-display text-xl font-bold text-[#172033]">
-                  सन्देश पठाउन र प्रगति सुरक्षित गर्न लगइन गर्नुहोस्
+                  {t('contact.loginHeading')}
                 </h4>
                 <p className="text-sm sm:text-base text-[#64748B] max-w-md mx-auto leading-relaxed">
-                  तपाईँको सिकाइ तहको प्रगति र प्रशिक्षण अनुरोधहरू सुरक्षित रूपमा भण्डारण गर्न
-                  Google खाताबाट लगइन गर्नुहोस्।
+                  {t('contact.loginDesc')}
                 </p>
                 <button
                   type="button"
@@ -195,14 +215,14 @@ export function CtaAndContactSection({ onExploreCourses }: CtaAndContactSectionP
                   className="inline-flex items-center gap-2.5 px-6 py-3 min-h-[46px] text-sm font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] rounded-xl transition-colors cursor-pointer disabled:opacity-60 leading-snug shadow-xs"
                 >
                   <LogIn className="w-4 h-4" aria-hidden="true" />
-                  <span>{authBusy ? 'प्रक्रियामा...' : 'Google बाट लगइन गर्नुहोस्'}</span>
+                  <span>{authBusy ? t('common.processing') : t('nav.loginWithGoogle')}</span>
                 </button>
               </div>
             ) : (
               <form onSubmit={(e) => void handleSubmit(e)} className="space-y-5">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <label className="block space-y-1.5">
-                    <span className="text-sm font-medium text-[#172033]">तपाईँको नाम</span>
+                    <span className="text-sm font-medium text-[#172033]">{t('contact.nameLabel')}</span>
                     <input
                       type="text"
                       required
@@ -210,13 +230,13 @@ export function CtaAndContactSection({ onExploreCourses }: CtaAndContactSectionP
                       maxLength={BLUEPRINT_LIMITS.SENDER_NAME_MAX}
                       value={senderName}
                       onChange={(e) => setSenderName(e.target.value)}
-                      placeholder="जस्तै: सिता शर्मा"
+                      placeholder={t('contact.namePlaceholder')}
                       className="w-full px-3.5 py-2.5 min-h-[44px] text-base sm:text-sm rounded-xl bg-[#F7F9FC] border border-[#E5EAF2] text-[#172033] placeholder:text-[#64748B]/70 focus:outline-none focus:border-[#2563EB] focus:bg-white"
                     />
                   </label>
 
                   <label className="block space-y-1.5">
-                    <span className="text-sm font-medium text-[#172033]">तपाईँको समूह</span>
+                    <span className="text-sm font-medium text-[#172033]">{t('contact.groupLabel')}</span>
                     <select
                       value={audienceRole}
                       onChange={(e) => setAudienceRole(e.target.value as LearnerGroupId)}
@@ -224,7 +244,7 @@ export function CtaAndContactSection({ onExploreCourses }: CtaAndContactSectionP
                     >
                       {AUDIENCE_GROUPS.map((g) => (
                         <option key={g.id} value={g.id}>
-                          {g.nepaliName}
+                          {pick(g.nepaliName, AUDIENCE_EN_COPY[g.id].name)}
                         </option>
                       ))}
                     </select>
@@ -233,7 +253,7 @@ export function CtaAndContactSection({ onExploreCourses }: CtaAndContactSectionP
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <label className="block space-y-1.5">
-                    <span className="text-sm font-medium text-[#172033]">रुचिको सिकाइ तह</span>
+                    <span className="text-sm font-medium text-[#172033]">{t('contact.levelLabel')}</span>
                     <select
                       value={interestedLevel}
                       onChange={(e) => setInterestedLevel(e.target.value as LevelId)}
@@ -241,29 +261,29 @@ export function CtaAndContactSection({ onExploreCourses }: CtaAndContactSectionP
                     >
                       {levels.map((l) => (
                         <option key={l.id} value={l.id}>
-                          {l.englishTitle}
+                          {pick(l.nepaliTitle, l.englishTitle)}
                         </option>
                       ))}
                     </select>
                   </label>
 
                   <label className="block space-y-1.5">
-                    <span className="text-sm font-medium text-[#172033]">सिकाइ माध्यम</span>
+                    <span className="text-sm font-medium text-[#172033]">{t('contact.modeLabel')}</span>
                     <select
                       value={trainingMode}
                       onChange={(e) => setTrainingMode(e.target.value as TrainingMode)}
                       className="w-full min-h-[44px] px-3.5 py-2.5 text-base sm:text-sm rounded-xl bg-[#F7F9FC] border border-[#E5EAF2] text-[#172033] focus:outline-none focus:border-[#2563EB] focus:bg-white"
                     >
-                      <option value="hybrid">Online + Offline (दुवै)</option>
-                      <option value="online">Online मात्र</option>
-                      <option value="offline">Offline कार्यशाला</option>
+                      <option value="hybrid">{t('contact.modeHybrid')}</option>
+                      <option value="online">{t('contact.modeOnline')}</option>
+                      <option value="offline">{t('contact.modeOffline')}</option>
                     </select>
                   </label>
                 </div>
 
                 <label className="block space-y-1.5">
                   <span className="text-sm font-medium text-[#172033]">
-                    जिज्ञासा वा प्रशिक्षण विवरण
+                    {t('contact.messageLabel')}
                   </span>
                   <textarea
                     required
@@ -272,7 +292,7 @@ export function CtaAndContactSection({ onExploreCourses }: CtaAndContactSectionP
                     maxLength={BLUEPRINT_LIMITS.MESSAGE_MAX}
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
-                    placeholder="तपाईँ वा तपाईँको संस्था के सिक्न चाहनुहुन्छ, छोटकरीमा लेख्नुहोस्..."
+                    placeholder={t('contact.messagePlaceholder')}
                     className="w-full px-3.5 py-2.5 text-base sm:text-sm rounded-xl bg-[#F7F9FC] border border-[#E5EAF2] text-[#172033] placeholder:text-[#64748B]/70 focus:outline-none focus:border-[#2563EB] focus:bg-white"
                   />
                   <span className="block text-xs text-[#64748B] text-right tabular-nums">
@@ -299,7 +319,7 @@ export function CtaAndContactSection({ onExploreCourses }: CtaAndContactSectionP
                   className="inline-flex items-center justify-center gap-2 px-6 py-3 min-h-[46px] text-sm font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] rounded-xl transition-colors cursor-pointer disabled:opacity-60 leading-snug shadow-xs"
                 >
                   <Send className="w-4 h-4" aria-hidden="true" />
-                  <span>{submitting ? 'पठाउँदैछ...' : 'सन्देश पठाउनुहोस्'}</span>
+                  <span>{submitting ? t('contact.sendingBtn') : t('contact.sendBtn')}</span>
                 </button>
               </form>
             )}

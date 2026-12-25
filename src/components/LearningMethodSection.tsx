@@ -6,6 +6,8 @@ import {
   Rocket,
 } from 'lucide-react';
 import { LEARNING_METHOD_STEPS, MethodStepId } from '../data/platformContent';
+import { useLanguage } from '../contexts/LanguageContext';
+import { METHOD_STEP_EN_COPY } from '../i18n/translations';
 import { ScrollReveal, SectionAtmosphere } from './motion/ScrollAtmosphere';
 
 const STEP_ICONS: Record<MethodStepId, typeof BookOpenCheck> = {
@@ -25,6 +27,8 @@ const STEP_ACCENTS: Record<MethodStepId, { iconBg: string; iconText: string; bor
 };
 
 export function LearningMethodSection() {
+  const { t, pick } = useLanguage();
+
   return (
     <SectionAtmosphere
       className="py-12 sm:py-20"
@@ -37,13 +41,13 @@ export function LearningMethodSection() {
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 sm:space-y-12">
         <ScrollReveal className="text-center max-w-3xl mx-auto space-y-3">
-          <p className="text-sm font-semibold text-[#2563EB]">सिकाइको संरचना · 5-Step Practice</p>
+          <p className="text-sm font-semibold text-[#2563EB]">{t('method.kicker')}</p>
           <h2 className="font-display text-2xl sm:text-4xl font-bold text-[#172033] leading-tight">
-            सिकाइको ५-चरण विधि
+            {t('method.heading')}
           </h2>
           <p className="text-sm sm:text-base text-[#64748B] leading-relaxed">
-            <strong className="text-[#172033]">Learn → Watch → Practice → Test → Apply</strong>{' '}
-            चरणहरू मार्फत Ai Sikau को व्यावहारिक सिकाइ यात्रा सहज रूपमा पूरा गर्नुहोस्।
+            <strong className="text-[#172033]">{t('method.flowLine')}</strong>{' '}
+            {t('method.subtitleTail')}
           </p>
         </ScrollReveal>
 
@@ -52,6 +56,7 @@ export function LearningMethodSection() {
           {LEARNING_METHOD_STEPS.map((step, idx) => {
             const Icon = STEP_ICONS[step.id];
             const accent = STEP_ACCENTS[step.id];
+            const enStep = METHOD_STEP_EN_COPY[step.id];
             return (
               <ScrollReveal key={step.id} delayMs={idx * 70} className="flex">
               <div
@@ -68,19 +73,17 @@ export function LearningMethodSection() {
                   </div>
 
                   <div className="space-y-1">
-                    <h3 className="font-display text-lg font-bold text-[#172033] flex items-center gap-2">
-                      <span>{step.englishLabel}</span>
-                      <span className="text-xs font-semibold text-[#2563EB]">· {step.nepaliLabel}</span>
+                    <h3 className="font-display text-lg font-bold text-[#172033]">
+                      {pick(step.nepaliLabel, step.englishLabel)}
                     </h3>
                     <p className="text-xs sm:text-sm text-[#475569] leading-relaxed">
-                      {step.description}
+                      {pick(step.description, enStep.description)}
                     </p>
                   </div>
                 </div>
 
-                <div className="pt-3 border-t border-[#E5EAF2] text-[11px] font-medium text-[#64748B] flex items-center gap-1.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#2563EB]" aria-hidden="true" />
-                  <span>{step.modeDetail}</span>
+                <div className="pt-3 border-t border-[#E5EAF2] text-[11px] font-medium text-[#64748B]">
+                  {pick(step.modeDetail, enStep.modeDetail)}
                 </div>
               </div>
               </ScrollReveal>

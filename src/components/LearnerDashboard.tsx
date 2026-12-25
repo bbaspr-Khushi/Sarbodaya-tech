@@ -46,6 +46,7 @@ import {
   buildCourseCompleteSharePayload,
   LessonSharePayload,
 } from '../lib/lessonShareCard';
+import { useLanguage } from '../contexts/LanguageContext';
 
 export type DashboardTab = 'overview' | 'learning' | 'notes' | 'inquiries' | 'profile';
 
@@ -115,6 +116,7 @@ export function LearnerDashboard({
   onOpenAdminCms,
 }: LearnerDashboardProps) {
   const { isAdmin, levels } = useCmsContent();
+  const { t, isEnglish } = useLanguage();
   const {
     profileLoading,
     profileError,
@@ -206,7 +208,7 @@ export function LearnerDashboard({
   if (!authReady || progressLoading || (isVerifiedSignedIn && profileLoading && !profile)) {
     return (
       <section
-        aria-label="सिकाइ ड्यासबोर्ड लोड हुँदैछ"
+        aria-label={t('dashboard.loading')}
         className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20"
       >
         <div className="rounded-2xl bg-white border border-[#E5EAF2] shadow-xs p-8 sm:p-10 space-y-6 animate-pulse motion-reduce:animate-none">
@@ -218,7 +220,7 @@ export function LearnerDashboard({
             </div>
           </div>
           <p className="text-sm font-medium text-[#2563EB]">
-            तपाईँको सिकाइ ड्यासबोर्ड र स्थानीय IndexedDB प्रगति लोड हुँदैछ...
+            {t('dashboard.loading')}
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {[1, 2, 3, 4].map((slot) => (
@@ -239,15 +241,15 @@ export function LearnerDashboard({
           <div className="flex items-center gap-3">
             <AlertTriangle className="w-6 h-6 text-[#DC2626] shrink-0" aria-hidden="true" />
             <h1 className="font-display text-2xl font-bold text-[#172033]">
-              ड्यासबोर्ड प्रगति लोड गर्न समस्या भयो
+              {t('dashboard.loadErrTitle')}
             </h1>
           </div>
           <p role="alert" className="text-sm sm:text-base text-[#DC2626] leading-relaxed">
-            {progressError || 'स्थानीय IndexedDB बाट सिकाइ प्रगति पढ्न सकिएन।'}
+            {progressError || t('dashboard.loadErrDesc')}
           </p>
           {!onlineState.isOnline && (
             <p role="status" className="text-xs sm:text-sm font-medium text-[#92400E]">
-              तपाईँ हाल अफलाइन हुनुहुन्छ। स्थानीय प्रगति पढ्न इन्टरनेट आवश्यक पर्दैन, तर IndexedDB भण्डारण उपलब्ध हुनुपर्छ।
+              {t('pwa.offlineBanner')}
             </p>
           )}
           <div className="flex flex-wrap items-center gap-3">
@@ -257,7 +259,7 @@ export function LearnerDashboard({
               className="inline-flex items-center gap-2 px-5 py-2.5 min-h-[44px] text-sm font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] rounded-xl transition-colors cursor-pointer"
             >
               <RefreshCw className="w-4 h-4" aria-hidden="true" />
-              <span>पुनः प्रयास गर्नुहोस्</span>
+              <span>{t('common.retry')}</span>
             </button>
             <button
               type="button"
@@ -371,11 +373,11 @@ export function LearnerDashboard({
     icon: typeof LayoutDashboard;
     requiresAuth?: boolean;
   }[] = [
-    { id: 'overview', label: 'ड्यासबोर्ड', english: 'Dashboard', icon: LayoutDashboard },
-    { id: 'learning', label: 'मेरो सिकाइ', english: 'My Learning', icon: BookOpen },
-    { id: 'notes', label: 'अध्ययन नोट्स', english: 'Study Notes', icon: FileText, requiresAuth: true },
-    { id: 'inquiries', label: 'तालिम अनुरोध', english: 'Inquiries', icon: Mail, requiresAuth: true },
-    { id: 'profile', label: 'प्रोफाइल', english: 'Profile', icon: UserIcon, requiresAuth: true },
+    { id: 'overview', label: t('dashboard.tabOverview'), english: 'Dashboard', icon: LayoutDashboard },
+    { id: 'learning', label: t('dashboard.tabLearning'), english: 'My Learning', icon: BookOpen },
+    { id: 'notes', label: t('dashboard.tabNotes'), english: 'Study Notes', icon: FileText, requiresAuth: true },
+    { id: 'inquiries', label: t('dashboard.tabInquiries'), english: 'Inquiries', icon: Mail, requiresAuth: true },
+    { id: 'profile', label: t('nav.profile'), english: 'Profile', icon: UserIcon, requiresAuth: true },
   ];
 
   const hasUnsavedNoteChanges = draftNotes !== savedNotesForSelectedLevel;
@@ -385,7 +387,7 @@ export function LearnerDashboard({
   return (
     <section
       id="dashboard"
-      aria-label="शिक्षार्थी ड्यासबोर्ड"
+      aria-label={t('dashboard.aria')}
       className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-12"
     >
       {/* Top Learner Banner */}
@@ -394,7 +396,7 @@ export function LearnerDashboard({
           {photoUrl ? (
             <img
               src={photoUrl}
-              alt={`${displayName} को प्रोफाइल फोटो`}
+              alt={displayName}
               referrerPolicy="no-referrer"
               onError={() => setAvatarFailed(true)}
               className="w-14 h-14 sm:w-16 sm:h-16 rounded-full object-cover border-2 border-[#2563EB]/40 shrink-0 bg-[#F7F9FC]"
@@ -412,11 +414,11 @@ export function LearnerDashboard({
             <p className="text-xs font-semibold text-[#2563EB]">
               Sarbodaya Tech – Ai Sikau ·{' '}
               {actorScope.actorType === 'authenticated'
-                ? 'प्रमाणित सिकाइ ड्यासबोर्ड'
-                : 'अतिथि स्थानीय ड्यासबोर्ड (Guest Mode)'}
+                ? t('dashboard.verifiedMode')
+                : t('dashboard.guestMode')}
             </p>
             <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#172033] truncate py-0.5">
-              नमस्ते, {displayName}
+              {t('dashboard.welcome', { name: displayName })}
             </h1>
             <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs sm:text-sm text-[#64748B]">
               {isVerifiedSignedIn ? (
@@ -424,12 +426,12 @@ export function LearnerDashboard({
                   <span className="font-medium text-[#172033]">{activeGroupObj.nepaliName}</span>
                   <span aria-hidden="true">·</span>
                   <span>
-                    सक्रिय तह: {spotlightLevelObj.englishTitle.split('–')[0].trim()}
+                    {t('dashboard.activeLevel')}: {spotlightLevelObj.englishTitle.split('–')[0].trim()}
                   </span>
                 </>
               ) : (
                 <span>
-                  अतिथिको स्थानीय प्रगति मात्र देखाइएको छ — Google खातासँग मिसाइँदैन।
+                  {t('dashboard.guestNotice')}
                 </span>
               )}
             </div>
@@ -444,7 +446,7 @@ export function LearnerDashboard({
               className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] text-sm font-semibold text-white bg-[#0284C7] hover:bg-[#0369A1] rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0EA5E9]"
             >
               <ShieldCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>Admin CMS</span>
+              <span>{t('nav.adminPanel')}</span>
             </button>
           )}
           <button
@@ -453,7 +455,7 @@ export function LearnerDashboard({
             className="hidden lg:inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] text-sm font-medium text-[#172033] bg-[#F7F9FC] hover:bg-[#F1F5FB] border border-[#E5EAF2] rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
           >
             <BookOpen className="w-4 h-4 text-[#2563EB]" aria-hidden="true" />
-            <span>Courses · कोर्सहरू</span>
+            <span>{t('nav.courses')}</span>
           </button>
 
           {isVerifiedSignedIn ? (
@@ -464,7 +466,7 @@ export function LearnerDashboard({
               className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] text-sm font-medium text-[#172033] bg-white hover:bg-[#F1F5FB] border border-[#E5EAF2] rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
             >
               <LogOut className="w-4 h-4 text-[#2563EB]" aria-hidden="true" />
-              <span>लगआउट</span>
+              <span>{t('nav.logout')}</span>
             </button>
           ) : (
             <button
@@ -474,7 +476,7 @@ export function LearnerDashboard({
               className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] text-sm font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
             >
               <LogIn className="w-4 h-4" aria-hidden="true" />
-              <span>{authBusy ? 'प्रक्रियामा...' : 'Google लगइन'}</span>
+              <span>{authBusy ? t('common.processing') : t('player.googleLogin')}</span>
             </button>
           )}
         </div>
@@ -545,29 +547,19 @@ export function LearnerDashboard({
       <div className="flex flex-col lg:flex-row gap-5 lg:gap-8 items-start">
         {/* Mobile / Tablet Scrollable 5-Tab Dashboard Bar */}
         <nav
-          aria-label="ड्यासबोर्ड मेनु"
+          aria-label={t('dashboard.menuAria')}
           className="w-full lg:hidden flex items-center gap-1.5 overflow-x-auto snap-x snap-mandatory no-scrollbar pb-1 -mx-1 px-1"
         >
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;
-            const shortLabel =
-              item.id === 'overview'
-                ? 'सारांश'
-                : item.id === 'learning'
-                  ? 'मेरो सिकाइ'
-                  : item.id === 'notes'
-                    ? 'नोट्स'
-                    : item.id === 'inquiries'
-                      ? 'अनुरोध'
-                      : 'प्रोफाइल';
             return (
               <button
                 key={item.id}
                 type="button"
                 onClick={() => onChangeTab(item.id)}
                 aria-current={isActive ? 'page' : undefined}
-                aria-label={`${item.label} (${item.english})`}
+                aria-label={item.label}
                 className={`inline-flex items-center gap-1.5 px-3.5 py-2.5 min-h-[44px] snap-start text-xs sm:text-sm rounded-xl border whitespace-nowrap shrink-0 transition-all cursor-pointer active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] ${
                   isActive
                     ? 'bg-[#2563EB] text-white border-[#2563EB] font-semibold shadow-xs'
@@ -578,7 +570,7 @@ export function LearnerDashboard({
                   className={`w-4 h-4 shrink-0 ${isActive ? 'text-white' : 'text-[#2563EB]'}`}
                   aria-hidden="true"
                 />
-                <span>{shortLabel}</span>
+                <span>{item.label}</span>
               </button>
             );
           })}
@@ -586,8 +578,10 @@ export function LearnerDashboard({
 
         {/* Desktop Sidebar Navigation */}
         <aside className="hidden lg:block w-64 shrink-0 rounded-2xl bg-white border border-[#E5EAF2] shadow-xs p-4 space-y-2 sticky top-24">
-          <p className="px-3 pt-1 pb-2 text-xs font-semibold text-[#64748B]">नेभिगेसन</p>
-          <nav aria-label="ड्यासबोर्ड साइडबार" className="space-y-1">
+          <p className="px-3 pt-1 pb-2 text-xs font-semibold text-[#64748B]">
+            {isEnglish ? 'Navigation' : 'नेभिगेसन'}
+          </p>
+          <nav aria-label={t('dashboard.sidebarAria')} className="space-y-1">
             {navItems.map((item) => {
               const Icon = item.icon;
               const isActive = activeTab === item.id;
@@ -609,11 +603,6 @@ export function LearnerDashboard({
                     />
                     <span className="truncate py-0.5">{item.label}</span>
                   </span>
-                  <span
-                    className={`text-xs shrink-0 ${isActive ? 'text-slate-300' : 'text-[#64748B]'}`}
-                  >
-                    {item.english}
-                  </span>
                 </button>
               );
             })}
@@ -627,9 +616,8 @@ export function LearnerDashboard({
             >
               <span className="flex items-center gap-2.5">
                 <BookOpen className="w-4 h-4 text-[#2563EB] shrink-0" aria-hidden="true" />
-                <span>सबै कोर्सहरू</span>
+                <span>{t('nav.courses')}</span>
               </span>
-              <span className="text-xs text-[#64748B]">Courses</span>
             </button>
             {isVerifiedSignedIn && (
               <button
@@ -639,7 +627,7 @@ export function LearnerDashboard({
                 className="w-full flex items-center gap-2.5 px-3.5 py-2.5 min-h-[44px] text-sm text-[#172033] hover:bg-[#F7F9FC] hover:text-[#DC2626] rounded-xl transition-colors cursor-pointer disabled:opacity-60"
               >
                 <LogOut className="w-4 h-4 text-[#64748B] shrink-0" aria-hidden="true" />
-                <span>लगआउट गर्नुहोस्</span>
+                <span>{t('nav.logout')}</span>
               </button>
             )}
           </div>
@@ -655,10 +643,10 @@ export function LearnerDashboard({
               </div>
               <div className="space-y-2 max-w-md mx-auto">
                 <h2 className="font-display text-xl font-bold text-[#172033]">
-                  यो खण्डका लागि Google लगइन आवश्यक छ
+                  {t('dashboard.authRequiredTitle')}
                 </h2>
                 <p className="text-sm text-[#64748B] leading-relaxed">
-                  अध्ययन नोट्स, तालिम अनुरोध र प्रोफाइल सेटिङ तपाईँको व्यक्तिगत Google खातामा सुरक्षित हुन्छन्। ड्यासबोर्ड र मेरो सिकाइ प्रगति भने अतिथि मोडमा पनि हेर्न सकिन्छ।
+                  {t('dashboard.authRequiredDesc')}
                 </p>
               </div>
               <div className="flex flex-wrap items-center justify-center gap-3">
@@ -669,7 +657,7 @@ export function LearnerDashboard({
                   className="inline-flex items-center gap-2 px-5 py-2.5 min-h-[44px] text-sm font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] rounded-xl cursor-pointer disabled:opacity-60"
                 >
                   <LogIn className="w-4 h-4" aria-hidden="true" />
-                  <span>Google बाट लगइन गर्नुहोस्</span>
+                  <span>{t('nav.loginWithGoogle')}</span>
                 </button>
                 <button
                   type="button"
@@ -677,7 +665,7 @@ export function LearnerDashboard({
                   className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] text-sm font-medium text-[#172033] bg-[#F7F9FC] hover:bg-[#F1F5FB] border border-[#E5EAF2] rounded-xl cursor-pointer"
                 >
                   <ArrowLeft className="w-4 h-4 text-[#2563EB]" aria-hidden="true" />
-                  <span>प्रगति ड्यासबोर्डमा फर्कनुहोस्</span>
+                  <span>{t('dashboard.backToOverview')}</span>
                 </button>
               </div>
             </div>

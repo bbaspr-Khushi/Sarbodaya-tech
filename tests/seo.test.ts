@@ -76,6 +76,7 @@ test('robots.txt allows Googlebot, Bingbot, and OAI-SearchBot while disallowing 
   assert.match(robots, /User-agent:\s*Googlebot[\s\S]*?Allow:\s*\//);
   assert.match(robots, /User-agent:\s*Bingbot[\s\S]*?Allow:\s*\//);
   assert.match(robots, /User-agent:\s*OAI-SearchBot[\s\S]*?Allow:\s*\//);
+  assert.match(robots, /User-agent:\s*ChatGPT-User[\s\S]*?Allow:\s*\//);
   assert.match(robots, /User-agent:\s*GPTBot\s*\nDisallow:\s*\//);
   assert.doesNotMatch(robots, /Disallow:\s*\/assets/i);
   assert.match(robots, new RegExp(`Sitemap:\\s*${CANONICAL_HOME_URL.replace(/\./g, '\\.')}sitemap\\.xml`));
@@ -114,12 +115,24 @@ test('JSON-LD structured data graph is valid, unique, factual, and synced with v
   assert.ok(org, 'Organization node must exist');
   assert.equal(org.url, CANONICAL_HOME_URL);
   assert.equal(org.email, CONTACT_EMAIL);
+  assert.ok(Array.isArray(org.alternateName), 'alternateName should list brand spellings');
+  for (const name of ['Ai Sikau', 'AI Sikau', 'AI सिकौँ', 'Sarbodaya Tech']) {
+    assert.ok((org.alternateName as string[]).includes(name), `Missing alternateName: ${name}`);
+  }
+  assert.ok(org.brand, 'Organization should declare Ai Sikau brand');
+  assert.ok(Array.isArray(org.knowsAbout) && (org.knowsAbout as string[]).length > 0);
   assert.equal('aggregateRating' in org, false, 'Must not fabricate ratings');
   assert.equal('address' in org, false, 'Must not fabricate physical address');
 
-  const coursesList = data['@graph'].find((n) => n['@type'] === 'ItemList');
+  const coursesList = data['@graph'].find((n) => n['@type'] === 'ItemList') as {
+    numberOfItems: number;
+    itemListElement: Array<{ item: { url?: string } }>;
+  };
   assert.ok(coursesList, 'Course ItemList must exist');
   assert.equal(coursesList.numberOfItems, 3);
+  for (const entry of coursesList.itemListElement) {
+    assert.equal(entry.item.url, `${CANONICAL_HOME_URL}#levels`);
+  }
 
   const faqNode = data['@graph'].find((n) => n['@type'] === 'FAQPage') as {
     mainEntity: Array<{ name: string; acceptedAnswer: { text: string } }>;
@@ -179,4 +192,29 @@ test('vercel.json serves robots.txt, sitemap.xml, og-image.png, and static asset
     );
   }
   assert.equal(pattern.test('/'), true);
+});
+
+test('dist/index.html provides readable crawlable HTML inside #root for non-JS and AI crawlers', () => {
+  const html = fs.readFileSync(path.join(DIST_DIR, 'index.html'), 'utf8');
+  const rootMatch = html.match(/<div id="root">([\s\S]*)<\/div>\s*<\/body>/);
+  assert.ok(rootMatch, 'Expected fallback HTML inside #root');
+  const rootHtml = rootMatch[1];
+  for (const phrase of [
+    'Ai Sikau',
+    'AI सिकौँ',
+    'Sarbodaya Tech',
+    'Nepal',
+    'Nepali and English',
+    'Basic',
+    'Intermediate',
+    'Advanced',
+    'hello@sarbodayatech.com',
+  ]) {
+    assert.ok(rootHtml.includes(phrase), `Crawlable fallback HTML missing phrase: ${phrase}`);
+  }
+  assert.match(rootHtml, /<h1[^>]*>/);
+  assert.match(rootHtml, /href="#levels"/);
+  assert.match(rootHtml, /href="#faq"/);
+  assert.match(rootHtml, /id="faq"/);
+  assert.match(rootHtml, /href="#contact"/);
 });

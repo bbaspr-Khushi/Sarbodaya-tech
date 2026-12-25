@@ -17,6 +17,8 @@ import {
 } from '../data/platformContent';
 import { useAuth } from '../contexts/AuthContext';
 import { useCmsContent } from '../contexts/CmsContentContext';
+import { useLanguage } from '../contexts/LanguageContext';
+import { LEVEL_BADGE_LABELS, LEVEL_CODES, LEVEL_EN_COPY } from '../i18n/translations';
 import { LEVEL_ACCENT_META, REDESIGN_ASSETS } from '../lib/visualAssets';
 import { ResilientImage } from './ResilientImage';
 
@@ -40,6 +42,7 @@ export function LevelModal({ levelId, onClose, onOpenCoursePlayer }: LevelModalP
     saveLevelNotes,
   } = useAuth();
   const { levels } = useCmsContent();
+  const { locale, t, pick } = useLanguage();
 
   const level = levels.find((l) => l.id === levelId) ?? null;
   const enrollment = level ? enrollments[level.id] : undefined;
@@ -80,11 +83,11 @@ export function LevelModal({ levelId, onClose, onOpenCoursePlayer }: LevelModalP
   const handleEnroll = async () => {
     if (!isVerifiedUser) return;
     if (isOffline) {
-      setSaveError('अफलाइन अवस्थामा क्लाउड दर्ता गर्न सकिँदैन; स्थानीय सिकाइ भने उपलब्ध छ।');
+      setSaveError(t('levelModal.errOfflineEnroll'));
       return;
     }
     if (profileLoading || !profile || profileError) {
-      setSaveError('प्रोफाइल विवरण तयार नभएकोले तह सुरु गर्न सकिएन।');
+      setSaveError(t('levelModal.errProfileEnroll'));
       return;
     }
     setBusyAction('enroll');
@@ -92,12 +95,12 @@ export function LevelModal({ levelId, onClose, onOpenCoursePlayer }: LevelModalP
     setSaveError(null);
     try {
       await enrollInLevel(level.id);
-      setSaveFeedback('यो सिकाइ तह तपाईँको खातामा सुरु गरियो।');
+      setSaveFeedback(t('levelModal.enrolledOk'));
     } catch (err) {
       setSaveError(
         err instanceof Error && err.message && !err.message.startsWith('{')
           ? err.message
-          : 'तह सुरु गर्न समस्या भयो। कृपया पुनः प्रयास गर्नुहोस्।'
+          : t('levelModal.enrollErr')
       );
     } finally {
       setBusyAction(null);
@@ -107,7 +110,7 @@ export function LevelModal({ levelId, onClose, onOpenCoursePlayer }: LevelModalP
   const handleToggleStep = async (stepId: MethodStepId) => {
     if (!isVerifiedUser || isCompleted) return;
     if (isOffline || profileLoading || !profile) {
-      setSaveError('प्रोफाइल वा इन्टरनेट जडान तयार नभएकोले क्लाउड चरण अद्यावधिक गर्न सकिएन।');
+      setSaveError(t('levelModal.errStep'));
       return;
     }
     setBusyAction(stepId);
@@ -119,7 +122,7 @@ export function LevelModal({ levelId, onClose, onOpenCoursePlayer }: LevelModalP
       setSaveError(
         err instanceof Error && err.message && !err.message.startsWith('{')
           ? err.message
-          : 'चरण अद्यावधिक गर्न समस्या भयो।'
+          : t('levelModal.errStepGeneric')
       );
     } finally {
       setBusyAction(null);
@@ -129,11 +132,11 @@ export function LevelModal({ levelId, onClose, onOpenCoursePlayer }: LevelModalP
   const handleSaveNotes = async () => {
     if (!isVerifiedUser) return;
     if (isOffline) {
-      setSaveError('अफलाइन अवस्थामा क्लाउड नोट सुरक्षित गर्न सकिँदैन।');
+      setSaveError(t('levelModal.errOfflineNotes'));
       return;
     }
     if (profileLoading || !profile || profileError) {
-      setSaveError('प्रोफाइल विवरण लोड नभएकोले नोट सुरक्षित गर्न सकिएन।');
+      setSaveError(t('levelModal.errProfileNotes'));
       return;
     }
     setBusyAction('notes');
@@ -141,17 +144,19 @@ export function LevelModal({ levelId, onClose, onOpenCoursePlayer }: LevelModalP
     setSaveError(null);
     try {
       await saveLevelNotes(level.id, notes);
-      setSaveFeedback('अध्ययन नोट सुरक्षित गरियो।');
+      setSaveFeedback(t('levelModal.notesSaved'));
     } catch (err) {
       setSaveError(
         err instanceof Error && err.message && !err.message.startsWith('{')
           ? err.message
-          : 'अध्ययन नोट सुरक्षित गर्न सकिएन। कृपया पुनः प्रयास गर्नुहोस्।'
+          : t('levelModal.notesErr')
       );
     } finally {
       setBusyAction(null);
     }
   };
+
+  const enLevelCopy = LEVEL_EN_COPY[level.id];
 
   return (
     <div
@@ -168,16 +173,17 @@ export function LevelModal({ levelId, onClose, onOpenCoursePlayer }: LevelModalP
         <div className="sticky top-0 z-10 flex items-center justify-between gap-3 px-5 sm:px-6 py-4 bg-white/95 backdrop-blur border-b border-[#E5EAF2]">
           <div className="min-w-0">
             <p className={`text-xs font-semibold tabular-nums ${LEVEL_ACCENT_META[level.id].pillText}`}>
-              {LEVEL_ACCENT_META[level.id].badgeLabel} · {level.code} · {level.formatLabel}
+              {LEVEL_BADGE_LABELS[locale][level.id]} · {LEVEL_CODES[locale][level.id]} ·{' '}
+              {pick(level.formatLabel, enLevelCopy.formatLabel)}
             </p>
             <h2 id="level-modal-title" className="font-display text-lg sm:text-xl font-bold text-[#172033] leading-snug">
-              {level.englishTitle}
+              {pick(level.nepaliTitle, level.englishTitle)}
             </h2>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="बन्द गर्नुहोस्"
+            aria-label={t('common.close')}
             className="w-11 h-11 rounded-xl bg-[#F7F9FC] hover:bg-[#F1F5FB] border border-[#E5EAF2] text-[#172033] flex items-center justify-center cursor-pointer shrink-0"
           >
             <X className="w-5 h-5" aria-hidden="true" />
@@ -194,7 +200,7 @@ export function LevelModal({ levelId, onClose, onOpenCoursePlayer }: LevelModalP
                     : REDESIGN_ASSETS.levelCardImage[level.id]
                 }
                 alt={level.imageAlt}
-                fallbackTitle={level.englishTitle}
+                fallbackTitle={pick(level.nepaliTitle, level.englishTitle)}
                 className="w-full h-full object-cover"
               />
             </div>
@@ -202,17 +208,15 @@ export function LevelModal({ levelId, onClose, onOpenCoursePlayer }: LevelModalP
               {level.audienceNote && (
                 <div className={`flex items-start gap-2 text-xs font-medium text-[#172033] ${LEVEL_ACCENT_META[level.id].surfaceTint} border border-[#E5EAF2] rounded-xl px-3 py-2`}>
                   <GraduationCap className={`w-4 h-4 ${LEVEL_ACCENT_META[level.id].pillText} shrink-0 mt-0.5`} aria-hidden="true" />
-                  <span>{level.audienceNote}</span>
+                  <span>{pick(level.audienceNote, enLevelCopy.audienceNote ?? level.audienceNote)}</span>
                 </div>
               )}
-              <p className={`font-display text-base font-semibold ${LEVEL_ACCENT_META[level.id].pillText}`}>
-                {level.nepaliTitle}
-              </p>
               <p className="text-sm sm:text-base text-[#334155] leading-relaxed">
-                {level.detailedSummary}
+                {pick(level.detailedSummary, enLevelCopy.detailedSummary)}
               </p>
               <p className="text-sm text-[#334155] pt-1">
-                <strong className="text-[#172033]">नतिजा:</strong> {level.practicalOutcome}
+                <strong className="text-[#172033]">{t('levelModal.outcomeLabel')}:</strong>{' '}
+                {pick(level.practicalOutcome, enLevelCopy.practicalOutcome)}
               </p>
               {onOpenCoursePlayer && (
                 <div className="pt-2">
@@ -225,7 +229,7 @@ export function LevelModal({ levelId, onClose, onOpenCoursePlayer }: LevelModalP
                     className={`inline-flex items-center gap-2 px-5 py-2.5 min-h-[44px] text-sm font-semibold text-white ${LEVEL_ACCENT_META[level.id].buttonBg} ${LEVEL_ACCENT_META[level.id].buttonHover} rounded-xl transition-colors cursor-pointer leading-snug shadow-xs`}
                   >
                     <PlayCircle className="w-4 h-4" aria-hidden="true" />
-                    <span>कोर्स प्लेयर खोल्नुहोस् (Open Course Player)</span>
+                    <span>{t('levelModal.openPlayer')}</span>
                   </button>
                 </div>
               )}
@@ -235,7 +239,7 @@ export function LevelModal({ levelId, onClose, onOpenCoursePlayer }: LevelModalP
           {/* Syllabus Modules */}
           <div className="space-y-3">
             <h3 className="font-display text-base font-medium text-[#172033]">
-              यस तहका मुख्य पाठहरू ({level.modules.length} मोड्युल)
+              {t('levelModal.lessonsHeading', { count: level.modules.length })}
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               {level.modules.map((mod, idx) => (
@@ -244,7 +248,7 @@ export function LevelModal({ levelId, onClose, onOpenCoursePlayer }: LevelModalP
                   className="p-4 rounded-xl bg-[#F7F9FC] border border-[#E5EAF2] space-y-2"
                 >
                   <p className="text-xs font-semibold text-[#2563EB] tabular-nums">
-                    मोड्युल ०{idx + 1}
+                    {t('levelModal.modulePrefix', { num: `0${idx + 1}` })}
                   </p>
                   <p className="font-display text-sm font-semibold text-[#172033] leading-snug">
                     {mod.title}
@@ -273,7 +277,7 @@ export function LevelModal({ levelId, onClose, onOpenCoursePlayer }: LevelModalP
               <div className="space-y-1">
                 <p className="text-xs font-semibold text-[#2563EB]">{level.capstone.title}</p>
                 <h3 className="font-display text-lg font-semibold text-[#172033]">
-                  उदाहरण प्रोजेक्ट: {level.capstone.exampleTitle}
+                  {t('levelModal.exampleProject', { title: level.capstone.exampleTitle })}
                 </h3>
                 <p className="text-sm text-[#172033] leading-relaxed">
                   {level.capstone.description}
@@ -304,10 +308,10 @@ export function LevelModal({ levelId, onClose, onOpenCoursePlayer }: LevelModalP
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h3 className="font-display text-base font-medium text-[#172033]">
-                  सिकाइ प्रगति ट्र्याकर
+                  {t('levelModal.trackerHeading')}
                 </h3>
                 <p className="text-xs text-[#64748B]">
-                  Learn → Watch → Practice → Test → Apply चरणहरू चिन्ह लगाउनुहोस्
+                  {t('levelModal.trackerSub')}
                 </p>
               </div>
               {!user ? (
@@ -318,7 +322,7 @@ export function LevelModal({ levelId, onClose, onOpenCoursePlayer }: LevelModalP
                   className="inline-flex items-center gap-2 px-4 py-2 min-h-[44px] text-xs font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] rounded-lg cursor-pointer"
                 >
                   <LogIn className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>प्रगति सुरक्षित गर्न लगइन गर्नुहोस्</span>
+                  <span>{t('levelModal.loginToTrack')}</span>
                 </button>
               ) : !enrollment ? (
                 <button
@@ -327,12 +331,12 @@ export function LevelModal({ levelId, onClose, onOpenCoursePlayer }: LevelModalP
                   disabled={busyAction === 'enroll'}
                   className="px-4 py-2 min-h-[44px] text-xs font-semibold text-[#172033] bg-[#F4A62A] hover:bg-[#E5981D] rounded-lg cursor-pointer disabled:opacity-60"
                 >
-                  {busyAction === 'enroll' ? 'सुरु हुँदैछ...' : 'यो तह सुरु गर्नुहोस्'}
+                  {busyAction === 'enroll' ? t('levelModal.startingLevel') : t('levelModal.startLevel')}
                 </button>
               ) : (
                 <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#15803D] tabular-nums">
                   <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
-                  {completedSteps.length}/५ चरण पूरा
+                  {t('levelModal.stepsDone', { done: completedSteps.length })}
                 </span>
               )}
             </div>
@@ -353,12 +357,12 @@ export function LevelModal({ levelId, onClose, onOpenCoursePlayer }: LevelModalP
                     } ${!user || isCompleted ? 'opacity-80 cursor-default' : 'cursor-pointer'}`}
                   >
                     <div className="flex items-center justify-between gap-1 mb-1">
-                      <span className="text-xs font-semibold text-[#2563EB]">
-                        {step.englishLabel}
+                      <span className="text-xs font-semibold text-[#2563EB] tabular-nums">
+                        {step.order}
                       </span>
                       {checked && <Check className="w-3.5 h-3.5 text-[#15803D]" aria-hidden="true" />}
                     </div>
-                    <p className="text-xs font-medium">{step.nepaliLabel}</p>
+                    <p className="text-xs font-medium">{pick(step.nepaliLabel, step.englishLabel)}</p>
                   </button>
                 );
               })}
@@ -368,7 +372,7 @@ export function LevelModal({ levelId, onClose, onOpenCoursePlayer }: LevelModalP
               <div className="pt-3 border-t border-[#E5EAF2] space-y-2">
                 <label className="block space-y-1.5">
                   <span className="text-xs font-medium text-[#172033]">
-                    मेरो अध्ययन नोट (अधिकतम {BLUEPRINT_LIMITS.SAVED_NOTES_MAX} अक्षर)
+                    {t('levelModal.notesLabel', { max: BLUEPRINT_LIMITS.SAVED_NOTES_MAX })}
                   </span>
                   <textarea
                     rows={2}
@@ -379,7 +383,7 @@ export function LevelModal({ levelId, onClose, onOpenCoursePlayer }: LevelModalP
                       setSaveFeedback(null);
                       setSaveError(null);
                     }}
-                    placeholder="यस तहमा सिक्न चाहेको मुख्य विषय वा लक्ष्य लेख्नुहोस्..."
+                    placeholder={t('levelModal.notesPlaceholder')}
                     className="w-full px-3 py-2 text-base sm:text-sm rounded-lg bg-white border border-[#E5EAF2] text-[#172033] placeholder:text-[#64748B]/70 focus:outline-none focus:border-[#2563EB]"
                   />
                 </label>
@@ -403,7 +407,7 @@ export function LevelModal({ levelId, onClose, onOpenCoursePlayer }: LevelModalP
                     className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[44px] text-xs font-semibold text-[#172033] bg-white hover:bg-[#F1F5FB] border border-[#E5EAF2] rounded-lg cursor-pointer disabled:opacity-60"
                   >
                     <Save className="w-3.5 h-3.5 text-[#2563EB]" aria-hidden="true" />
-                    <span>{busyAction === 'notes' ? 'सुरक्षित हुँदैछ...' : 'नोट सुरक्षित गर्नुहोस्'}</span>
+                    <span>{busyAction === 'notes' ? t('common.saving') : t('levelModal.saveNote')}</span>
                   </button>
                 </div>
               </div>

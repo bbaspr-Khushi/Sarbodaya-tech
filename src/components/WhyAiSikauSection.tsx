@@ -1,5 +1,7 @@
 import { ArrowRight, Award, ShieldCheck } from 'lucide-react';
 import { WHY_AI_SIKAU_PILLARS } from '../data/platformContent';
+import { useLanguage } from '../contexts/LanguageContext';
+import { WHY_PILLAR_EN_COPY } from '../i18n/translations';
 import { AiBrandMark } from './AiBrandMark';
 import { ScrollReveal, SectionAtmosphere } from './motion/ScrollAtmosphere';
 
@@ -9,6 +11,8 @@ interface WhyAiSikauSectionProps {
 }
 
 export function WhyAiSikauSection({ onOpenCertificate, onOpenVerify }: WhyAiSikauSectionProps) {
+  const { t, pick } = useLanguage();
+
   return (
     <SectionAtmosphere
       bgClassName="bg-gradient-to-b from-[#F5F2FF] via-[#EAF1FC] to-[#F2F6FD]"
@@ -20,12 +24,12 @@ export function WhyAiSikauSection({ onOpenCertificate, onOpenVerify }: WhyAiSika
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10 sm:space-y-14">
         <div>
           <ScrollReveal className="max-w-2xl space-y-2 mb-7 sm:mb-12">
-            <p className="text-sm font-semibold text-[#2563EB]">हाम्रो प्रतिबद्धता</p>
+            <p className="text-sm font-semibold text-[#2563EB]">{t('why.kicker')}</p>
             <h2 className="font-display text-2xl sm:text-4xl font-bold text-[#172033] leading-tight">
-              किन Ai Sikau नै रोज्ने?
+              {t('why.heading')}
             </h2>
             <p className="text-sm sm:text-lg text-[#64748B] leading-relaxed">
-              नेपाली परिवेश, भाषा र वास्तविक आवश्यकतालाई केन्द्रमा राखेर तयार पारिएको सिकाइ अनुभव।
+              {t('why.subtitle')}
             </p>
           </ScrollReveal>
 
@@ -42,14 +46,14 @@ export function WhyAiSikauSection({ onOpenCertificate, onOpenVerify }: WhyAiSika
               >
                 <div className="flex items-center justify-between gap-3 mb-2 md:mb-4">
                   <span className="text-xs font-semibold text-[#2563EB] tabular-nums">
-                    ०{index + 1} · {pillar.subtitle}
+                    0{index + 1}
                   </span>
                 </div>
                 <h3 className="font-display text-lg md:text-xl font-semibold text-[#172033] mb-1.5 md:mb-2.5 leading-snug">
-                  {pillar.title}
+                  {pick(pillar.title, pillar.subtitle)}
                 </h3>
                 <p className="text-sm md:text-base text-[#475569] leading-relaxed">
-                  {pillar.description}
+                  {pick(pillar.description, WHY_PILLAR_EN_COPY[pillar.id]?.description ?? pillar.description)}
                 </p>
               </div>
             ))}
@@ -64,15 +68,13 @@ export function WhyAiSikauSection({ onOpenCertificate, onOpenVerify }: WhyAiSika
             <div className="lg:col-span-7 space-y-3">
               <p className="text-sm font-semibold text-[#8B5CF6] inline-flex items-center gap-2">
                 <Award className="w-4 h-4" aria-hidden="true" />
-                आधिकारिक प्रमाणपत्र (Verified Certificate)
+                {t('why.certKicker')}
               </p>
               <h3 className="font-display text-xl sm:text-3xl font-bold text-[#172033] leading-tight">
-                प्रत्येक तह पूरा गरेपछि QR प्रमाणित प्रमाणपत्र प्राप्त गर्नुहोस्
+                {t('why.certHeading')}
               </h3>
               <p className="text-sm sm:text-base text-[#475569] leading-relaxed max-w-2xl">
-                Basic, Intermediate र Advanced / Master तीनवटै तहमा ६०% वा सोभन्दा बढी अङ्क प्राप्त
-                गरेपछि Sarbodaya Tech – Ai Sikau द्वारा जारी आधिकारिक डिजिटल प्रमाणपत्र डाउनलोड वा
-                प्रिन्ट गर्न सक्नुहुन्छ।
+                {t('why.certBody')}
               </p>
               <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3 pt-2">
                 {onOpenCertificate && (
@@ -81,7 +83,7 @@ export function WhyAiSikauSection({ onOpenCertificate, onOpenVerify }: WhyAiSika
                     onClick={onOpenCertificate}
                     className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 min-h-[44px] rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-sm font-semibold transition-colors cursor-pointer active:scale-[0.98]"
                   >
-                    <span>प्रमाणपत्र पोर्टल खोल्नुहोस्</span>
+                    <span>{t('why.openCertPortal')}</span>
                     <ArrowRight className="w-4 h-4" aria-hidden="true" />
                   </button>
                 )}
@@ -92,7 +94,7 @@ export function WhyAiSikauSection({ onOpenCertificate, onOpenVerify }: WhyAiSika
                     className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 min-h-[44px] rounded-xl bg-white hover:bg-[#F7F9FC] border border-[#E5EAF2] text-[#172033] text-sm font-semibold transition-colors cursor-pointer active:scale-[0.98]"
                   >
                     <ShieldCheck className="w-4 h-4 text-[#0EA5E9]" aria-hidden="true" />
-                    <span>प्रमाणपत्र जाँच गर्नुहोस्</span>
+                    <span>{t('why.verifyCert')}</span>
                   </button>
                 )}
               </div>
@@ -107,14 +109,14 @@ export function WhyAiSikauSection({ onOpenCertificate, onOpenVerify }: WhyAiSika
                   SARBODAYA TECH · AI SIKAU
                 </p>
                 <p className="font-display text-lg sm:text-xl font-bold text-[#172033]">
-                  Certificate of Completion
+                  {t('why.certPreviewTitle')}
                 </p>
                 <p className="text-xs text-[#64748B]">
-                  Basic · Intermediate · Advanced / Master
+                  {t('why.certPreviewTracks')}
                 </p>
                 <div className="pt-3 border-t border-[#E5EAF2] flex items-center justify-between text-xs text-[#64748B]">
-                  <span>QR Verifiable ID</span>
-                  <span className="font-semibold text-[#15803D]">Official Seal</span>
+                  <span>{t('why.certPreviewId')}</span>
+                  <span className="font-semibold text-[#15803D]">{t('why.certPreviewSeal')}</span>
                 </div>
               </div>
             </div>

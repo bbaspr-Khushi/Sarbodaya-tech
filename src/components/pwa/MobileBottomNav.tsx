@@ -1,6 +1,7 @@
 import { Award, BookOpen, Home, PenTool, User } from 'lucide-react';
 import { DashboardTab } from '../LearnerDashboard';
 import { LevelId } from '../../data/platformContent';
+import { useLanguage } from '../../contexts/LanguageContext';
 
 export type MobileNavView =
   | 'home'
@@ -38,6 +39,7 @@ export function MobileBottomNav({
   onSelectCertificate,
   onSelectProfile,
 }: MobileBottomNavProps) {
+  const { t } = useLanguage();
   const isHomeActive = activeView === 'home';
   const isCoursesActive =
     activeView === 'course' ||
@@ -50,45 +52,40 @@ export function MobileBottomNav({
   const items = [
     {
       id: 'home',
-      label: 'Home',
-      shortLabel: 'Home',
-      ariaLabel: 'Home — गृहपृष्ठ',
+      shortLabel: t('nav.home'),
+      ariaLabel: t('nav.bottomHomeAria'),
       icon: Home,
       active: isHomeActive,
       onClick: onSelectHome,
     },
     {
       id: 'courses',
-      label: 'Courses',
-      shortLabel: 'Courses',
-      ariaLabel: 'Courses — सिकाइ तह वा सक्रिय पाठ',
+      shortLabel: t('nav.courses'),
+      ariaLabel: t('nav.bottomCoursesAria'),
       icon: BookOpen,
       active: isCoursesActive,
       onClick: onSelectCourses,
     },
     {
       id: 'practice',
-      label: 'Practice',
-      shortLabel: 'Practice',
-      ariaLabel: 'Practice — अभ्यास प्रयोगशाला',
+      shortLabel: t('nav.practice'),
+      ariaLabel: t('nav.bottomPracticeAria'),
       icon: PenTool,
       active: isPracticeActive,
       onClick: () => onSelectPractice(activeLevelId),
     },
     {
       id: 'certificate',
-      label: 'Cert',
-      shortLabel: 'Cert',
-      ariaLabel: 'Certificate — प्रमाणपत्र पोर्टल',
+      shortLabel: t('nav.certificate'),
+      ariaLabel: t('nav.bottomCertAria'),
       icon: Award,
       active: isCertificateActive,
       onClick: onSelectCertificate,
     },
     {
       id: 'profile',
-      label: 'Profile',
-      shortLabel: 'Profile',
-      ariaLabel: isSignedIn ? 'Profile — पूर्ण ड्यासबोर्ड' : 'Profile — ड्यासबोर्ड र लगइन',
+      shortLabel: t('nav.profile'),
+      ariaLabel: isSignedIn ? t('nav.bottomProfileSignedIn') : t('nav.bottomProfileSignedOut'),
       icon: User,
       active: isProfileActive,
       onClick: onSelectProfile,
@@ -97,7 +94,7 @@ export function MobileBottomNav({
 
   return (
     <nav
-      aria-label="मोबाइल सिकाइ नेभिगेसन"
+      aria-label={t('nav.ariaMobileBottom')}
       className="fixed bottom-0 inset-x-0 z-40 lg:hidden bg-white/95 backdrop-blur-md border-t border-[#E5EAF2] shadow-[0_-4px_20px_-10px_rgba(23,32,51,0.14)] safe-pb safe-px print:hidden"
     >
       <div className="grid grid-cols-5 items-stretch max-w-lg mx-auto">

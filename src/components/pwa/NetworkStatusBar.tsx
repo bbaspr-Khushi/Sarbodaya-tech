@@ -1,6 +1,7 @@
 import { CheckCircle2, RefreshCw, Wifi, WifiOff, X } from 'lucide-react';
 import { OnlineStatusState } from '../../hooks/useOnlineStatus';
 import { PwaLifecycleState } from '../../hooks/usePwaLifecycle';
+import { useLanguage } from '../../contexts/LanguageContext';
 
 interface NetworkStatusBadgeProps {
   onlineState: OnlineStatusState;
@@ -11,6 +12,8 @@ export function NetworkStatusBadge({
   onlineState,
   onDarkSurface = false,
 }: NetworkStatusBadgeProps) {
+  const { t } = useLanguage();
+
   if (!onlineState.isOnline) {
     return (
       <span
@@ -24,7 +27,7 @@ export function NetworkStatusBadge({
           className={`w-3.5 h-3.5 shrink-0 ${onDarkSurface ? 'text-[#FBBF24]' : 'text-[#D97706]'}`}
           aria-hidden="true"
         />
-        <span>Offline – Using available local resources</span>
+        <span>{t('pwa.offlineBadge')}</span>
       </span>
     );
   }
@@ -39,7 +42,7 @@ export function NetworkStatusBadge({
         }`}
       >
         <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-        <span>Reconnected – Internet restored</span>
+        <span>{t('pwa.reconnectedBadge')}</span>
       </span>
     );
   }
@@ -56,7 +59,7 @@ export function NetworkStatusBadge({
         className={`w-3.5 h-3.5 shrink-0 ${onDarkSurface ? 'text-[#38BDF8]' : 'text-[#0284C7]'}`}
         aria-hidden="true"
       />
-      <span>Online – Internet connected</span>
+      <span>{t('pwa.onlineBadge')}</span>
     </span>
   );
 }
@@ -72,6 +75,7 @@ export function NetworkStatusBar({
   pwaState,
   hasBottomNav = false,
 }: NetworkStatusBarProps) {
+  const { t } = useLanguage();
   const showOffline = !onlineState.isOnline;
   const showReconnected = onlineState.isOnline && onlineState.justReconnected;
   const showUpdate = pwaState.updateAvailable;
@@ -97,9 +101,9 @@ export function NetworkStatusBar({
                   <WifiOff className="w-4 h-4 text-[#D97706] shrink-0 mt-0.5" aria-hidden="true" />
                   <span className="leading-snug">
                     <strong className="font-semibold text-[#92400E]">
-                      Offline – Using available local resources.
+                      {t('pwa.offlineBadge')}.
                     </strong>{' '}
-                    अफलाइनमा कोर्स संरचना र IndexedDB अभ्यास चल्छ; Google लगइन र क्लाउड सिंकका लागि इन्टरनेट चाहिन्छ।
+                    {t('pwa.offlineNote')}
                   </span>
                 </div>
               </div>
@@ -115,15 +119,15 @@ export function NetworkStatusBar({
                   <CheckCircle2 className="w-4 h-4 text-[#15803D] shrink-0 mt-0.5" aria-hidden="true" />
                   <span className="leading-snug">
                     <strong className="font-semibold">
-                      Reconnected – Internet restored.
+                      {t('pwa.reconnectedBadge')}.
                     </strong>{' '}
-                    तपाईँको डेटा समक्रमण स्थिति तल Sync सूचकमा देखिनेछ।
+                    {t('pwa.reconnectedNote')}
                   </span>
                 </div>
                 <button
                   type="button"
                   onClick={onlineState.dismissReconnected}
-                  aria-label="सूचना बन्द गर्नुहोस्"
+                  aria-label={t('pwa.dismissNotice')}
                   className="inline-flex items-center justify-center w-11 h-11 rounded-lg text-[#15803D] hover:text-[#172033] hover:bg-black/5 cursor-pointer shrink-0"
                 >
                   <X className="w-4 h-4" aria-hidden="true" />
@@ -138,12 +142,12 @@ export function NetworkStatusBar({
                 className="flex items-center justify-between gap-2 rounded-xl bg-[#EFF6FF] border border-[#BFDBFE] pl-3.5 pr-1 py-1 text-xs sm:text-sm text-[#1E40AF]"
               >
                 <span className="py-1.5 leading-snug">
-                  Ai Sikau आवश्यक स्थानीय प्रयोगका लागि तयार भयो (अभ्यास डेटा यस उपकरणमा सुरक्षित रहन्छ)।
+                  {t('pwa.offlineReadyNote')}
                 </span>
                 <button
                   type="button"
                   onClick={pwaState.dismissOfflineReady}
-                  aria-label="सूचना बन्द गर्नुहोस्"
+                  aria-label={t('pwa.dismissNotice')}
                   className="inline-flex items-center justify-center w-11 h-11 rounded-lg text-[#2563EB] hover:text-[#172033] hover:bg-black/5 cursor-pointer shrink-0"
                 >
                   <X className="w-4 h-4" aria-hidden="true" />
@@ -173,7 +177,7 @@ export function NetworkStatusBar({
                 aria-hidden="true"
               />
               <span className="text-xs sm:text-sm font-medium text-white whitespace-nowrap truncate">
-                Update available
+                {t('pwa.updateAvailable')}
               </span>
             </div>
 
@@ -183,7 +187,7 @@ export function NetworkStatusBar({
                 onClick={pwaState.dismissUpdate}
                 className="px-2.5 py-1.5 min-h-[36px] rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-white/10 transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
               >
-                Later
+                {t('pwa.later')}
               </button>
               <button
                 type="button"
@@ -191,7 +195,7 @@ export function NetworkStatusBar({
                 disabled={pwaState.applyingUpdate}
                 className="px-3 py-1.5 min-h-[36px] rounded-lg bg-[#0EA5E9] hover:bg-[#38BDF8] text-[#080E1C] text-xs font-bold transition-colors cursor-pointer disabled:opacity-60 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
               >
-                {pwaState.applyingUpdate ? 'Updating...' : 'Update'}
+                {pwaState.applyingUpdate ? t('pwa.updating') : t('pwa.reload')}
               </button>
             </div>
           </div>

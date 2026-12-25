@@ -20,6 +20,12 @@ Allow: /
 Disallow: /__/
 Disallow: /api/
 
+# OpenAI User-Initiated Browsing — ALLOWED
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /__/
+Disallow: /api/
+
 # OpenAI Model Training Crawler — DISALLOWED (kept separate from OAI-SearchBot)
 User-agent: GPTBot
 Disallow: /

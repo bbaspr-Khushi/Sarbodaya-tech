@@ -75,7 +75,7 @@ export interface CourseLevel {
 export const COURSE_LEVELS: CourseLevel[] = [
   {
     id: 'basic',
-    code: 'तह ०१',
+    code: 'तह 01',
     nepaliTitle: 'आधारभूत तह — AI साक्षरता र व्यावहारिक प्रयोग',
     englishTitle: 'Basic – AI Literacy & Practical Use',
     shortDescription:
@@ -85,7 +85,7 @@ export const COURSE_LEVELS: CourseLevel[] = [
     imagePath: '/src/assets/images/level_basic_literacy_1797523235731.jpg',
     imageAlt: 'Basic AI Literacy isometric visual with compass and foundational cubes',
     accentTone: 'cyan',
-    formatLabel: '४ मुख्य मोड्युल · Online + Offline अभ्यास',
+    formatLabel: '4 मुख्य मोड्युल · Online + Offline अभ्यास',
     modules: [
       {
         title: 'AI के हो र कसरी काम गर्छ?',
@@ -108,7 +108,7 @@ export const COURSE_LEVELS: CourseLevel[] = [
   },
   {
     id: 'intermediate',
-    code: 'तह ०२',
+    code: 'तह 02',
     nepaliTitle: 'मध्यम तह — AI उत्पादकत्व र व्यावसायिक सीप',
     englishTitle: 'Intermediate – AI Productivity & Professional Skills',
     shortDescription:
@@ -118,7 +118,7 @@ export const COURSE_LEVELS: CourseLevel[] = [
     imagePath: '/src/assets/images/level_intermediate_skills_1797523235785.jpg',
     imageAlt: 'Intermediate AI Productivity visual showing layered glass data and media workflows',
     accentTone: 'blue',
-    formatLabel: '५ मुख्य मोड्युल · केस स्टडी र अभ्यास',
+    formatLabel: '5 मुख्य मोड्युल · केस स्टडी र अभ्यास',
     modules: [
       {
         title: 'उन्नत Prompting र भूमिका-आधारित संरचना',
@@ -145,11 +145,11 @@ export const COURSE_LEVELS: CourseLevel[] = [
   },
   {
     id: 'advanced',
-    code: 'तह ०३',
+    code: 'तह 03',
     nepaliTitle: 'उच्च तह — शिक्षक र शिक्षाकर्मीका लागि AI तर्क, Automation र नवप्रवर्तन',
     englishTitle: 'Advanced – AI Reasoning, Concept Automation & Innovation',
     audienceNote:
-      'Especially Designed for Teachers & Educators · शिक्षक, विद्यालय र शिक्षाकर्मीका लागि विशेष रूपले तयार पारिएको',
+      'शिक्षक, विद्यालय र शिक्षाकर्मीका लागि विशेष रूपले तयार पारिएको',
     shortDescription:
       'NotebookLM, Lesson Plans, Slides, Videos र Question Banks मार्फत शिक्षण तयारी, सिकाइ सामग्री निर्माण र मूल्याङ्कनलाई व्यवस्थित बनाउने व्यावहारिक सीप सिक्नुहोस्।',
     detailedSummary:
@@ -158,7 +158,7 @@ export const COURSE_LEVELS: CourseLevel[] = [
     imageAlt:
       'Advanced AI for Educators isometric visual showing textbooks, lesson plans, presentation slides, and classroom assessment tools',
     accentTone: 'sky',
-    formatLabel: '६ मुख्य मोड्युल · शिक्षण Capstone प्रोजेक्ट',
+    formatLabel: '6 मुख्य मोड्युल · शिक्षण Capstone प्रोजेक्ट',
     highlights: [
       { icon: 'notebook', label: 'Google NotebookLM' },
       { icon: 'slides', label: 'Lesson Plans र Slides' },
@@ -317,7 +317,7 @@ export interface LearningMethodStep {
 export const LEARNING_METHOD_STEPS: LearningMethodStep[] = [
   {
     id: 'learn',
-    order: '०१',
+    order: '01',
     englishLabel: 'Learn',
     nepaliLabel: 'सिक्नुहोस्',
     description: 'सरल नेपाली भाषामा मूल अवधारणा, शब्दार्थ र वास्तविक उदाहरण बुझ्नुहोस्।',
@@ -325,7 +325,7 @@ export const LEARNING_METHOD_STEPS: LearningMethodStep[] = [
   },
   {
     id: 'watch',
-    order: '०२',
+    order: '02',
     englishLabel: 'Watch',
     nepaliLabel: 'हेर्नुहोस्',
     description: 'प्रशिक्षकले प्रत्यक्ष रूपमा AI Tool चलाएर देखाएको चरणबद्ध प्रदर्शन अवलोकन गर्नुहोस्।',
@@ -333,7 +333,7 @@ export const LEARNING_METHOD_STEPS: LearningMethodStep[] = [
   },
   {
     id: 'practice',
-    order: '०३',
+    order: '03',
     englishLabel: 'Practice',
     nepaliLabel: 'अभ्यास गर्नुहोस्',
     description: 'आफ्नै विषय वा कामसँग मिल्ने Prompt र कार्यपत्रमा हातले अभ्यास गर्नुहोस्।',
@@ -341,7 +341,7 @@ export const LEARNING_METHOD_STEPS: LearningMethodStep[] = [
   },
   {
     id: 'test',
-    order: '०४',
+    order: '04',
     englishLabel: 'Test',
     nepaliLabel: 'परीक्षण गर्नुहोस्',
     description: 'छोटो मूल्याङ्कन र परिस्थितिगत प्रश्नमार्फत आफ्नो बुझाइ जाँच गर्नुहोस्।',
@@ -349,7 +349,7 @@ export const LEARNING_METHOD_STEPS: LearningMethodStep[] = [
   },
   {
     id: 'apply',
-    order: '०५',
+    order: '05',
     englishLabel: 'Apply',
     nepaliLabel: 'प्रयोग गर्नुहोस्',
     description: 'आफ्नो अध्ययन, कक्षा, व्यवसाय वा समुदायमा सिकेको सीपलाई वास्तविक रूपमा लागू गर्नुहोस्।',

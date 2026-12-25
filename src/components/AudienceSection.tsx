@@ -9,6 +9,8 @@ import {
 } from 'lucide-react';
 import { AUDIENCE_GROUPS, LearnerGroupId, LevelId } from '../data/platformContent';
 import { useAuth } from '../contexts/AuthContext';
+import { useLanguage } from '../contexts/LanguageContext';
+import { AUDIENCE_EN_COPY } from '../i18n/translations';
 import { ScrollReveal, SectionAtmosphere } from './motion/ScrollAtmosphere';
 
 interface AudienceSectionProps {
@@ -25,6 +27,7 @@ const AUDIENCE_ICONS: Record<LearnerGroupId, typeof GraduationCap> = {
 
 export function AudienceSection({ onSelectLevel }: AudienceSectionProps) {
   const { user, profile, updateLearnerPreferences } = useAuth();
+  const { t, pick } = useLanguage();
   const [selectedId, setSelectedId] = useState<LearnerGroupId>(
     profile?.learnerGroup ?? 'students'
   );
@@ -35,6 +38,7 @@ export function AudienceSection({ onSelectLevel }: AudienceSectionProps) {
   const activeGroupId = profile?.learnerGroup && !savedFeedback ? selectedId : selectedId;
   const activeGroup =
     AUDIENCE_GROUPS.find((g) => g.id === activeGroupId) ?? AUDIENCE_GROUPS[0];
+  const activeGroupName = pick(activeGroup.nepaliName, AUDIENCE_EN_COPY[activeGroup.id].name);
 
   const handleSaveTrack = async (groupId: LearnerGroupId) => {
     setSelectedId(groupId);
@@ -44,12 +48,12 @@ export function AudienceSection({ onSelectLevel }: AudienceSectionProps) {
     setSaveError(null);
     try {
       await updateLearnerPreferences({ learnerGroup: groupId });
-      setSavedFeedback('तपाईँको सिकाइ समूह सुरक्षित गरियो।');
+      setSavedFeedback(t('audience.savedOk'));
     } catch (err) {
       setSaveError(
         err instanceof Error && err.message && !err.message.startsWith('{')
           ? err.message
-          : 'सिकाइ समूह सुरक्षित गर्न सकिएन। कृपया पुनः प्रयास गर्नुहोस्।'
+          : t('audience.savedErr')
       );
     } finally {
       setSavingGroup(false);
@@ -66,13 +70,12 @@ export function AudienceSection({ onSelectLevel }: AudienceSectionProps) {
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <ScrollReveal className="max-w-2xl space-y-2 mb-6 sm:mb-10">
-          <p className="text-sm font-semibold text-[#2563EB]">सबैका लागि समावेशी शिक्षा</p>
+          <p className="text-sm font-semibold text-[#2563EB]">{t('audience.kicker')}</p>
           <h2 className="font-display text-2xl sm:text-4xl font-bold text-[#172033] leading-tight">
-            को–को सिक्न सक्छन्?
+            {t('audience.heading')}
           </h2>
           <p className="text-sm sm:text-lg text-[#64748B] leading-relaxed">
-            शिक्षक, विद्यार्थी, उद्यमी र पेशाकर्मी — कुनै पनि क्षेत्रका व्यक्तिले आफ्नो दैनिक
-            आवश्यकताअनुसार AI सिक्न र प्रयोग गर्न सक्छन्।
+            {t('audience.subtitle')}
           </p>
         </ScrollReveal>
 
@@ -82,6 +85,7 @@ export function AudienceSection({ onSelectLevel }: AudienceSectionProps) {
             const Icon = AUDIENCE_ICONS[group.id];
             const isSelected = activeGroup.id === group.id;
             const isSavedProfileGroup = profile?.learnerGroup === group.id;
+            const enGroup = AUDIENCE_EN_COPY[group.id];
 
             return (
               <button
@@ -111,18 +115,17 @@ export function AudienceSection({ onSelectLevel }: AudienceSectionProps) {
                     {isSavedProfileGroup && (
                       <span className="text-xs text-[#15803D] font-semibold inline-flex items-center gap-1">
                         <Check className="w-3.5 h-3.5" aria-hidden="true" />
-                        छानिएको
+                        {t('common.selected')}
                       </span>
                     )}
                   </div>
-                  <div>
-                    <h3 className="font-display text-base font-semibold text-[#172033] leading-snug">
-                      {group.nepaliName}
-                    </h3>
-                    <p className="text-xs text-[#64748B] mt-0.5">{group.englishName}</p>
-                  </div>
+                  <h3 className="font-display text-base font-semibold text-[#172033] leading-snug">
+                    {pick(group.nepaliName, enGroup.name)}
+                  </h3>
                 </div>
-                <p className="text-sm text-[#475569] leading-relaxed">{group.summary}</p>
+                <p className="text-sm text-[#475569] leading-relaxed">
+                  {pick(group.summary, enGroup.summary)}
+                </p>
               </button>
             );
           })}
@@ -134,10 +137,10 @@ export function AudienceSection({ onSelectLevel }: AudienceSectionProps) {
         <div className="mt-4 sm:mt-6 p-5 sm:p-7 rounded-2xl bg-white/90 backdrop-blur-xs border border-[#C7DFE3] shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4 sm:gap-6">
           <div className="space-y-2 max-w-3xl">
             <p className="text-xs font-semibold text-[#2563EB]">
-              {activeGroup.nepaliName} ({activeGroup.englishName}) का लागि व्यावहारिक उदाहरण
+              {t('audience.exampleLabel', { group: activeGroupName })}
             </p>
             <p className="text-base sm:text-lg text-[#172033] font-medium leading-relaxed">
-              {activeGroup.practicalExample}
+              {pick(activeGroup.practicalExample, AUDIENCE_EN_COPY[activeGroup.id].practicalExample)}
             </p>
             {savedFeedback && (
               <p role="status" className="text-sm font-medium text-[#15803D]">
@@ -159,7 +162,7 @@ export function AudienceSection({ onSelectLevel }: AudienceSectionProps) {
                 disabled={savingGroup}
                 className="px-4 py-2.5 min-h-[44px] text-sm font-medium text-[#172033] bg-white hover:bg-[#F1F5FB] border border-[#E5EAF2] rounded-xl transition-colors sm:whitespace-nowrap cursor-pointer disabled:opacity-60 leading-snug"
               >
-                {savingGroup ? 'सुरक्षित हुँदैछ...' : 'मेरो समूह बनाउनुहोस्'}
+                {savingGroup ? t('common.saving') : t('audience.makeMyGroup')}
               </button>
             )}
             <button
@@ -167,7 +170,7 @@ export function AudienceSection({ onSelectLevel }: AudienceSectionProps) {
               onClick={() => onSelectLevel(activeGroup.recommendedLevel)}
               className="px-5 py-2.5 min-h-[44px] text-sm font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] rounded-xl transition-colors sm:whitespace-nowrap cursor-pointer leading-snug shadow-xs"
             >
-              सुझाव गरिएको तह हेर्नुहोस्
+              {t('audience.viewRecommended')}
             </button>
           </div>
         </div>

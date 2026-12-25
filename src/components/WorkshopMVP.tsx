@@ -34,6 +34,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
+import { useLanguage } from '../contexts/LanguageContext';
 import { useCertificateTemplateConfig } from '../lib/exam/certificateConfig';
 import { COURSE_LEVELS, LevelId } from '../data/platformContent';
 import { MasterExamQuestion } from '../data/masterExamData';
@@ -170,6 +171,7 @@ export function WorkshopMVP({
   onOpenAdminCms,
 }: WorkshopMVPProps) {
   const { user, profile, enrollments, signInWithGoogle, signOutUser, authBusy } = useAuth();
+  const { t, isEnglish } = useLanguage();
   const isVerifiedUser = Boolean(user && user.emailVerified);
   const certTemplate = useCertificateTemplateConfig();
 
@@ -1088,6 +1090,14 @@ export function WorkshopMVP({
   return (
     <div className="min-h-dvh-safe bg-[#F7F9FC] py-4 sm:py-8 px-3.5 sm:px-6 lg:px-8 text-[#172033]">
       <div className="max-w-5xl mx-auto space-y-5 sm:space-y-8">
+        {isEnglish && (
+          <div
+            role="note"
+            className="rounded-xl bg-[#EFF6FF] border border-[#BFDBFE] px-4 py-2 text-xs sm:text-sm text-[#1E3A8A] print:hidden"
+          >
+            {t('common.contentInNepaliNote')}
+          </div>
+        )}
         {/* Top bar */}
         <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-4 bg-white rounded-2xl border border-[#E5EAF2] p-3.5 sm:p-6 shadow-xs print:hidden">
           <button
@@ -1096,13 +1106,12 @@ export function WorkshopMVP({
             className="inline-flex items-center gap-1.5 sm:gap-2 min-h-[44px] px-3 sm:px-3.5 py-2 text-xs sm:text-sm font-semibold text-[#172033] bg-white hover:bg-[#F1F5FB] border border-[#E5EAF2] rounded-xl transition-colors cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4 text-[#2563EB]" aria-hidden="true" />
-            <span className="sm:hidden">Home</span>
-            <span className="hidden sm:inline">मुख्य गृहपृष्ठ (Home)</span>
+            <span>{t('nav.home')}</span>
           </button>
 
           <div className="hidden sm:flex items-center gap-2 text-[#2563EB] text-sm font-bold">
             <GraduationCap className="w-5 h-5" aria-hidden="true" />
-            <span>प्रमाणपत्र र अनलाइन रिभिजन पोर्टल</span>
+            <span>{t('workshop.title')}</span>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -1112,7 +1121,7 @@ export function WorkshopMVP({
               className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 text-xs sm:text-sm font-semibold text-[#172033] bg-[#F8FAFC] hover:bg-[#E5EAF2] border border-[#CBD5E1] rounded-xl transition-colors cursor-pointer"
             >
               <ShieldCheck className="w-4 h-4 text-[#2563EB]" aria-hidden="true" />
-              <span>प्रमाणपत्र जाँच (Verify)</span>
+              <span>{t('footer.verifyCert')}</span>
             </button>
 
             {isAdmin && (
@@ -1508,16 +1517,20 @@ export function WorkshopMVP({
             <div className="bg-gradient-to-br from-[#0D1B3E] to-[#0F223B] rounded-3xl p-7 sm:p-8 text-white shadow-lg space-y-3 print:hidden">
               <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-semibold bg-[#F4A62A]/20 text-[#F4A62A] border border-[#F4A62A]/30">
                 <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Sarbodaya Tech – Ai Sikau · प्रमाणपत्र र मूल्याङ्कन</span>
+                <span>Sarbodaya Tech – Ai Sikau · {t('workshop.title')}</span>
               </span>
               <h1 className="font-display text-2xl sm:text-3xl font-bold">
-                प्रमाणपत्र — तीन-तह मूल्याङ्कन र अनलाइन रिभिजन पोर्टल
+                {t('workshop.title')}
               </h1>
               <p className="text-sm sm:text-base text-slate-100 max-w-3xl leading-relaxed font-medium">
-                आफ्नो सिकाइको तहअनुसार Quiz तथा परीक्षा पूरा गरी पास भएपछि सम्बन्धित तहको प्रमाणपत्र प्राप्त गर्नुहोस्। यदि परीक्षा पास गर्न सक्नुभएन भने अनलाइन कोर्स पुनः अध्ययन गरी फेरि परीक्षा दिन सक्नुहुन्छ।
+                {isEnglish
+                  ? 'Complete your level assessment to earn a QR verifiable official certificate. If you need another attempt, review the online lessons anytime and retry.'
+                  : 'आफ्नो सिकाइको तहअनुसार Quiz तथा परीक्षा पूरा गरी पास भएपछि सम्बन्धित तहको प्रमाणपत्र प्राप्त गर्नुहोस्। यदि परीक्षा पास गर्न सक्नुभएन भने अनलाइन कोर्स पुनः अध्ययन गरी फेरि परीक्षा दिन सक्नुहुन्छ।'}
               </p>
               <p className="text-xs sm:text-sm text-slate-300 max-w-3xl leading-relaxed">
-                Google खाताबाट लगइन गरी प्रमाणपत्रका लागि पूरा नाम र निजी नेपाली मोबाइल नम्बर पुष्टि गर्नुहोस्। Basic (१० प्रश्न), Intermediate (२० प्रश्न) र Advanced / Master (२६ प्रश्न) मध्ये चाहेको तह छानी मूल्याङ्कन दिन सक्नुहुन्छ।
+                {isEnglish
+                  ? 'Sign in with Google to confirm your full name and private mobile number. Choose Basic (10 Q), Intermediate (20 Q), or Advanced / Master (26 Q).'
+                  : 'Google खाताबाट लगइन गरी प्रमाणपत्रका लागि पूरा नाम र निजी नेपाली मोबाइल नम्बर पुष्टि गर्नुहोस्। Basic (10 प्रश्न), Intermediate (20 प्रश्न) र Advanced / Master (26 प्रश्न) मध्ये चाहेको तह छानी मूल्याङ्कन दिन सक्नुहुन्छ।'}
               </p>
             </div>
 
@@ -2153,7 +2166,7 @@ export function WorkshopMVP({
                           }}
                           className="inline-flex items-center gap-2 px-5 py-2.5 text-xs sm:text-sm font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] rounded-xl cursor-pointer"
                         >
-                          <span>अर्को प्रश्न</span>
+                          <span>{t('quiz.nextQuestion')}</span>
                           <ArrowRight className="w-4 h-4" aria-hidden="true" />
                         </button>
                       ) : null}
@@ -2163,7 +2176,7 @@ export function WorkshopMVP({
                         onClick={handleRequestSubmitConfirmation}
                         className="px-5 py-2.5 text-xs sm:text-sm font-semibold text-white bg-[#0284C7] hover:bg-[#0369A1] rounded-xl shadow-xs cursor-pointer"
                       >
-                        मूल्याङ्कन बुझाउनुहोस् ({answeredCount}/{activeQuestions.length})
+                        {t('workshop.submitAssessment')} ({answeredCount}/{activeQuestions.length})
                       </button>
                     </div>
                   </div>
@@ -2175,22 +2188,24 @@ export function WorkshopMVP({
                   <div className="p-6 rounded-2xl bg-[#F8FAFC] border border-[#E5EAF2] flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 print:hidden">
                     <div className="space-y-1.5">
                       <span className="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#2563EB]/10 text-[#172033]">
-                        आधिकारिक प्रमाणपत्र मूल्याङ्कन (Official Assessment)
+                        {isEnglish ? 'Official Certificate Assessment' : 'आधिकारिक प्रमाणपत्र मूल्याङ्कन'}
                       </span>
                       <h3 className="font-bold text-[#172033] text-base sm:text-lg">
-                        {selectedLevelMeta.assessmentTitleNepali}
+                        {isEnglish ? selectedLevelMeta.englishLabel : selectedLevelMeta.assessmentTitleNepali}
                       </h3>
                       <p className="text-xs sm:text-sm text-[#475569]">
                         {recordsLoading
-                          ? 'तपाईँका परीक्षा अभिलेख जाँच हुँदैछन्...'
+                          ? t('common.loading')
                           : selectedLevelBestAttempt
-                            ? `सर्वोत्कृष्ट नतिजा: ${selectedLevelBestAttempt.scorePercent}% (${selectedLevelBestAttempt.totalCorrect}/${selectedLevelBestAttempt.totalQuestions}) · कुल प्रयास: ${selectedLevelAttempts.length} · ${selectedLevelBestAttempt.passed ? 'उत्तीर्ण' : 'अझै ६०% आवश्यक'}`
+                            ? `सर्वोत्कृष्ट नतिजा: ${selectedLevelBestAttempt.scorePercent}% (${selectedLevelBestAttempt.totalCorrect}/${selectedLevelBestAttempt.totalQuestions}) · कुल प्रयास: ${selectedLevelAttempts.length} · ${selectedLevelBestAttempt.passed ? t('quiz.passed') : 'अझै 60% आवश्यक'}`
                             : typeof selectedLevelCarriedPreview.basic === 'number' &&
                                 typeof selectedLevelCarriedPreview.intermediate === 'number'
                               ? `Basic (${selectedLevelCarriedPreview.basic}/10) र Intermediate (${selectedLevelCarriedPreview.intermediate}/10) अघिल्लो परीक्षाबाट स्वतः मान्य हुनेछन्। तपाईँले केवल प्रश्न 21–30 मात्र दिनुहुनेछ।`
                               : typeof selectedLevelCarriedPreview.basic === 'number'
                                 ? `Basic खण्ड (${selectedLevelCarriedPreview.basic}/10) पहिले नै उत्तीर्ण भएकाले स्वतः मान्य हुनेछ। बाँकी प्रश्नहरू मात्र दिएर बुझाउन सक्नुहुन्छ।`
-                                : `उत्तीर्ण हुन न्यूनतम ${MASTER_EXAM_PASS_PERCENT}% आवश्यक पर्छ। पूर्व-सर्त बिना सुरु गर्न वा पहिले कोर्स दोहोर्‍याउन सक्नुहुन्छ।`}
+                                : isEnglish
+                                  ? `Score at least ${MASTER_EXAM_PASS_PERCENT}% to pass. Start anytime or review lessons first.`
+                                  : `उत्तीर्ण हुन न्यूनतम ${MASTER_EXAM_PASS_PERCENT}% आवश्यक पर्छ। पूर्व-सर्त बिना सुरु गर्न वा पहिले कोर्स दोहोर्‍याउन सक्नुहुन्छ।`}
                       </p>
                     </div>
 
@@ -2201,7 +2216,7 @@ export function WorkshopMVP({
                         className="inline-flex items-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#172033] bg-white hover:bg-[#F1F5FB] border border-[#CBD5E1] rounded-xl cursor-pointer whitespace-nowrap"
                       >
                         <BookOpen className="w-4 h-4 text-[#2563EB]" aria-hidden="true" />
-                        <span>कोर्स अध्ययन</span>
+                        <span>{t('nav.courses')}</span>
                       </button>
 
                       <button
@@ -2210,7 +2225,7 @@ export function WorkshopMVP({
                         className="inline-flex items-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#2563EB] bg-white hover:bg-[#EFF6FF] border border-[#2563EB]/35 rounded-xl cursor-pointer whitespace-nowrap"
                       >
                         <HelpCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
-                        <span>प्रश्नोत्तर समीक्षा</span>
+                        <span>{isEnglish ? 'Review Questions' : 'प्रश्नोत्तर समीक्षा'}</span>
                       </button>
 
                       <button
@@ -2221,10 +2236,10 @@ export function WorkshopMVP({
                         {selectedLevelAttempts.length > 0 ? (
                           <>
                             <RefreshCw className="w-4 h-4" aria-hidden="true" />
-                            <span>पुनः परीक्षा दिनुहोस् (Retake)</span>
+                            <span>{t('quiz.retake')}</span>
                           </>
                         ) : (
-                          <span>मूल्याङ्कन सुरु गर्नुहोस्</span>
+                          <span>{t('workshop.startAssessment')}</span>
                         )}
                       </button>
                     </div>

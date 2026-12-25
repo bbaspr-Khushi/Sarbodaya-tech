@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { CmsContentProvider, useCmsContent } from './contexts/CmsContentContext';
+import { useLanguage } from './contexts/LanguageContext';
+import type { TranslationKey } from './i18n/translations';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { HomeSectionTarget, Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
@@ -148,6 +150,7 @@ function isUnavailableRouteOnBoot(): boolean {
 function HomePageContent() {
   const { authReady, user } = useAuth();
   const { siteSettings, isAdmin } = useCmsContent();
+  const { locale, t } = useLanguage();
   const onlineState = useOnlineStatus();
   const pwaState = usePwaLifecycle();
   const [viewMode, setViewMode] = useState<
@@ -235,10 +238,27 @@ function HomePageContent() {
   );
   const isVerifiedUser = Boolean(user && user.emailVerified);
 
-  // Sync document title, description, robots directive, and canonical metadata per view
+  // Sync document title, description, robots directive, and canonical metadata per view & locale
   useEffect(() => {
     syncDocumentSeo(viewMode);
-  }, [viewMode]);
+    const titleKeyMap: Record<typeof viewMode, TranslationKey> = {
+      home: 'seo.homeTitle',
+      course: 'seo.courseTitle',
+      practice: 'seo.practiceTitle',
+      quiz: 'seo.quizTitle',
+      dashboard: 'seo.dashboardTitle',
+      workshop: 'seo.workshopTitle',
+      verify: 'seo.verifyTitle',
+      ai_planner: 'seo.plannerTitle',
+      reviewer_preview: 'seo.reviewerTitle',
+      admin: 'seo.adminTitle',
+      unavailable: 'seo.unavailableTitle',
+    };
+    const localizedTitle = t(titleKeyMap[viewMode]);
+    if (locale === 'en' || viewMode !== 'home') {
+      document.title = localizedTitle;
+    }
+  }, [viewMode, locale, t]);
 
   // Open dashboard automatically when a user completes Google Sign-In from home view
   useEffect(() => {
@@ -590,24 +610,24 @@ function HomePageContent() {
       <main className="flex-1">
         {viewMode === 'unavailable' ? (
           <section
-            aria-label="अनुपलब्ध वा अफलाइन मार्ग"
+            aria-label={t('unavailable.title')}
             className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24"
           >
             <div className="rounded-2xl bg-white border border-[#E5EAF2] shadow-sm p-8 sm:p-10 space-y-5 text-center">
               <p className="text-sm font-semibold text-[#D97706]">
                 {onlineState.isOnline
-                  ? 'अमान्य वा अनुपलब्ध मार्ग'
-                  : 'Offline content unavailable – This lesson or feature needs an internet connection.'}
+                  ? t('unavailable.badgeOnline')
+                  : t('unavailable.badgeOffline')}
               </p>
               <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#172033]">
                 {onlineState.isOnline
-                  ? 'अनुरोध गरिएको पृष्ठ उपलब्ध छैन'
-                  : 'यो मार्ग हाल अफलाइनमा उपलब्ध छैन'}
+                  ? t('unavailable.title')
+                  : t('unavailable.titleOffline')}
               </h1>
               <p className="text-sm sm:text-base text-[#475569] max-w-lg mx-auto leading-relaxed">
                 {onlineState.isOnline
-                  ? 'तपाईँको खोजिएको मार्ग भेटिएन। तलका उपलब्ध सिकाइ पृष्ठहरूमध्ये एउटा रोज्नुहोस्।'
-                  : 'तपाईँ हाल अफलाइन हुनुहुन्छ। स्थानीय रूपमा उपलब्ध गृहपृष्ठ, Course Player वा Practice Lab बाट सिकाइ जारी राख्न सक्नुहुन्छ।'}
+                  ? t('unavailable.desc')
+                  : t('unavailable.descOffline')}
               </p>
               <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
                 <button
@@ -615,7 +635,7 @@ function HomePageContent() {
                   onClick={() => navigateToHome('home')}
                   className="px-5 py-2.5 min-h-[44px] rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-sm font-semibold transition-colors cursor-pointer"
                 >
-                  गृहपृष्ठ खोल्नुहोस्
+                  {t('unavailable.homeBtn')}
                 </button>
                 <button
                   type="button"
@@ -636,7 +656,7 @@ function HomePageContent() {
                   onClick={navigateToDashboard}
                   className="px-4 py-2.5 min-h-[44px] rounded-xl bg-white hover:bg-[#F7F9FC] border border-[#E5EAF2] text-[#172033] text-sm font-medium transition-colors cursor-pointer"
                 >
-                  ड्यासबोर्ड
+                  {t('nav.dashboard')}
                 </button>
               </div>
             </div>
