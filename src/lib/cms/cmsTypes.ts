@@ -28,6 +28,8 @@ export interface CmsSiteSettings {
   footerTagline: string;
   aiPlannerEnabled: boolean;
   certificatePortalEnabled: boolean;
+  certificatePrintDownloadEnabled: boolean;
+  regularCertificateEnabled?: boolean;
   updatedBy?: string;
   updatedAt?: Timestamp;
 }
@@ -123,6 +125,8 @@ export const DEFAULT_CMS_SITE_SETTINGS: CmsSiteSettings = {
     'Learn AI. Understand AI. Apply AI. — सबैका लागि सरल, जिम्मेवार र व्यावहारिक नेपाली AI शिक्षा प्लेटफर्म।',
   aiPlannerEnabled: true,
   certificatePortalEnabled: true,
+  certificatePrintDownloadEnabled: false,
+  regularCertificateEnabled: true,
 };
 
 export const CMS_HTTPS_URL_REGEX =
@@ -190,6 +194,14 @@ export function mergeSiteSettingsWithCms(
   return {
     ...DEFAULT_CMS_SITE_SETTINGS,
     ...override,
+    certificatePrintDownloadEnabled:
+      typeof override.certificatePrintDownloadEnabled === 'boolean'
+        ? override.certificatePrintDownloadEnabled
+        : DEFAULT_CMS_SITE_SETTINGS.certificatePrintDownloadEnabled,
+    regularCertificateEnabled:
+      typeof override.regularCertificateEnabled === 'boolean'
+        ? override.regularCertificateEnabled
+        : DEFAULT_CMS_SITE_SETTINGS.regularCertificateEnabled,
     heroImageUrl: sanitizeOptionalHttpsUrl(override.heroImageUrl),
   };
 }

@@ -276,6 +276,11 @@
           "description": "Certificate level earned (basic, intermediate, or advanced).",
           "enum": ["basic", "intermediate", "advanced"]
         },
+        "certificateType": {
+          "type": "string",
+          "description": "Optional certificate type discriminator (canonical AISIKAU_LMS for new regular certificates, legacy lms_regular supported for existing records, defaults to ward_official for legacy missing-type records).",
+          "enum": ["ward_official", "lms_regular", "AISIKAU_LMS"]
+        },
         "status": {
           "type": "string",
           "description": "Verification status of the certificate.",
@@ -320,6 +325,11 @@
           "type": "string",
           "description": "Certificate level earned (basic, intermediate, or advanced).",
           "enum": ["basic", "intermediate", "advanced"]
+        },
+        "certificateType": {
+          "type": "string",
+          "description": "Optional certificate type discriminator (canonical AISIKAU_LMS for new regular certificates, legacy lms_regular supported for existing records, defaults to ward_official for legacy missing-type records).",
+          "enum": ["ward_official", "lms_regular", "AISIKAU_LMS"]
         },
         "status": {
           "type": "string",
@@ -443,6 +453,14 @@
         "certificatePortalEnabled": {
           "type": "boolean",
           "description": "Feature flag for the Certificate Portal visibility."
+        },
+        "certificatePrintDownloadEnabled": {
+          "type": "boolean",
+          "description": "Feature flag controlling whether final official certificates can be printed or downloaded after the Offline Workshop starts (defaults to false for sample-only preview)."
+        },
+        "regularCertificateEnabled": {
+          "type": "boolean",
+          "description": "Independent feature flag controlling whether Ai Sikau Regular LMS Certificates can be issued, downloaded, or printed (defaults to true)."
         },
         "updatedBy": {
           "type": "string",
@@ -782,6 +800,72 @@
         "updatedBy",
         "updatedAt"
       ]
+    },
+    "RegularCertificateSignatureConfig": {
+      "title": "RegularCertificateSignatureConfig",
+      "description": "Metadata for the Ai Sikau Regular LMS Certificate authorized signatory. Never stores base64 image data.",
+      "type": "object",
+      "properties": {
+        "configId": {
+          "type": "string",
+          "enum": ["signature"]
+        },
+        "signatureImageUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "signatureStoragePath": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "signatureContentType": {
+          "type": "string",
+          "enum": ["image/png", "image/jpeg"]
+        },
+        "signatureFileSizeBytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2097152
+        },
+        "signatureFileName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "signerName": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "signerDesignation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "organizationLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "authorizedConfirmed": {
+          "type": "boolean"
+        },
+        "updatedBy": {
+          "type": "string"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "configId",
+        "signatureImageUrl",
+        "signerName",
+        "signerDesignation",
+        "organizationLabel",
+        "authorizedConfirmed",
+        "updatedBy",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -828,6 +912,10 @@
     "/cmsLessons/{lessonId}": {
       "schema": { "$ref": "#/entities/CmsLesson" },
       "description": "Publicly readable (when published), admin-managed lesson content, videos, notes, and apply tasks."
+    },
+    "/regularCertificateConfig/{configId}": {
+      "schema": { "$ref": "#/entities/RegularCertificateSignatureConfig" },
+      "description": "Admin-managed Regular LMS Certificate signature metadata (fixed doc 'signature'; no base64 images allowed)."
     }
   }
 }

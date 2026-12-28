@@ -205,6 +205,14 @@ export function CertificateVerificationView({
                   </dd>
                 </div>
                 <div className="sm:col-span-2">
+                  <dt className="text-xs text-[#64748B]">{t('verify.typeLabel')}</dt>
+                  <dd className="mt-0.5 font-bold text-[#0D1B3E]">
+                    {result.certificate.certificateType === 'AISIKAU_LMS'
+                      ? t('verify.typeRegularLms')
+                      : t('verify.typeWardOfficial')}
+                  </dd>
+                </div>
+                <div className="sm:col-span-2">
                   <dt className="text-xs text-[#64748B]">{t('verify.statusLabel')}</dt>
                   <dd className="font-semibold text-[#172033] mt-0.5">
                     {result.certificate.status === 'valid'

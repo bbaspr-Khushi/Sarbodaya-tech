@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Megaphone, RotateCcw, Save, Sliders } from 'lucide-react';
+import { AlertTriangle, Megaphone, RefreshCw, RotateCcw, Save, Sliders } from 'lucide-react';
 import { useCmsContent } from '../../contexts/CmsContentContext';
 import {
   CmsSiteSettings,
@@ -13,23 +13,48 @@ interface AdminSiteSettingsTabProps {
 }
 
 export function AdminSiteSettingsTab({ uid }: AdminSiteSettingsTabProps) {
-  const { snapshot, refreshCms } = useCmsContent();
+  const { snapshot, siteSettingsStatus, refreshCms } = useCmsContent();
   const [form, setForm] = useState<CmsSiteSettings>(() =>
     mergeSiteSettingsWithCms(snapshot.siteSettings)
   );
   const [saving, setSaving] = useState(false);
+  const [retrying, setRetrying] = useState(false);
   const [status, setStatus] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+
+  const isLoadBlocked =
+    siteSettingsStatus === 'unavailable' || siteSettingsStatus === 'loading';
 
   useEffect(() => {
     setForm(mergeSiteSettingsWithCms(snapshot.siteSettings));
   }, [snapshot.siteSettings]);
 
+  const handleRetryLoad = async () => {
+    setRetrying(true);
+    setStatus(null);
+    try {
+      await refreshCms();
+    } finally {
+      setRetrying(false);
+    }
+  };
+
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isLoadBlocked) {
+      setStatus({
+        type: 'err',
+        text: 'लाइभ सेटिङ लोड नभएसम्म सुरक्षित गर्न रोकिएको छ ताकि पुराना सेटिङहरू नबिग्रिऊन्। कृपया पहिले पुनः प्रयास (Retry) गर्नुहोस्।',
+      });
+      return;
+    }
     setSaving(true);
     setStatus(null);
     try {
-      await saveCmsSiteSettings(uid, form);
+      const mergedToSave: CmsSiteSettings = {
+        ...mergeSiteSettingsWithCms(snapshot.siteSettings),
+        ...form,
+      };
+      await saveCmsSiteSettings(uid, mergedToSave);
       await refreshCms();
       setStatus({ type: 'ok', text: 'वेबसाइट सेटिङ र सूचना ब्यानर सुरक्षित गरियो।' });
     } catch (err) {
@@ -43,6 +68,13 @@ export function AdminSiteSettingsTab({ uid }: AdminSiteSettingsTabProps) {
   };
 
   const handleReset = async () => {
+    if (isLoadBlocked) {
+      setStatus({
+        type: 'err',
+        text: 'लाइभ सेटिङ लोड नभएसम्म रिसेट गर्न मिल्दैन। कृपया पहिले पुनः प्रयास गर्नुहोस्।',
+      });
+      return;
+    }
     if (!snapshot.siteSettings) {
       setForm(DEFAULT_CMS_SITE_SETTINGS);
       return;
@@ -65,6 +97,35 @@ export function AdminSiteSettingsTab({ uid }: AdminSiteSettingsTabProps) {
 
   return (
     <form onSubmit={(e) => void handleSave(e)} className="space-y-6">
+      {siteSettingsStatus === 'unavailable' && (
+        <div
+          role="alert"
+          data-testid="site-settings-unavailable-warning"
+          className="rounded-2xl bg-[#FEF2F2] border border-[#FECACA] p-4 sm:p-5 flex flex-wrap items-start justify-between gap-3"
+        >
+          <div className="flex items-start gap-2.5 text-xs sm:text-sm text-[#991B1B]">
+            <AlertTriangle className="w-5 h-5 shrink-0 text-[#DC2626] mt-0.5" aria-hidden="true" />
+            <div className="space-y-1">
+              <p className="font-bold">
+                लाइभ साइट सेटिङ लोड गर्न सकिएन (Settings Unavailable — Save Disabled)
+              </p>
+              <p className="leading-relaxed">
+                असफल लोडको अवस्थामा पूर्वनिर्धारित (DEFAULT) सेटिङले वास्तविक लाइभ सेटिङ नओभरराइट गरोस् भनी सुरक्षित र रिसेट बटनहरू रोकिएका छन्। कृपया पुनः प्रयास गर्नुहोस्।
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            disabled={retrying}
+            onClick={() => void handleRetryLoad()}
+            className="inline-flex items-center gap-1.5 min-h-[40px] px-4 py-2 text-xs font-semibold text-white bg-[#DC2626] hover:bg-[#B91C1C] rounded-xl cursor-pointer whitespace-nowrap disabled:opacity-60"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${retrying ? 'animate-spin' : ''}`} aria-hidden="true" />
+            <span>{retrying ? 'लोड हुँदैछ...' : 'पुनः प्रयास (Retry)'}</span>
+          </button>
+        </div>
+      )}
+
       {/* Announcement Banner + Feature Controls */}
       <div className="rounded-2xl bg-white border border-[#E5EAF2] p-5 sm:p-6 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5EAF2] pb-4">
@@ -81,8 +142,8 @@ export function AdminSiteSettingsTab({ uid }: AdminSiteSettingsTabProps) {
             <button
               type="button"
               onClick={() => void handleReset()}
-              disabled={saving}
-              className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] text-xs font-semibold text-[#64748B] hover:text-[#DC2626] bg-white border border-[#E5EAF2] rounded-xl cursor-pointer whitespace-nowrap"
+              disabled={saving || isLoadBlocked}
+              className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] text-xs font-semibold text-[#64748B] hover:text-[#DC2626] bg-white border border-[#E5EAF2] rounded-xl cursor-pointer whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Default फर्काउनुहोस्</span>
@@ -129,6 +190,45 @@ export function AdminSiteSettingsTab({ uid }: AdminSiteSettingsTabProps) {
             <span className="text-xs sm:text-sm font-semibold text-[#172033]">
               AI Lesson Planner सक्रिय
             </span>
+          </label>
+        </div>
+
+        <div className="pt-1 space-y-3">
+          <label className="flex items-start gap-3 p-3.5 rounded-xl bg-[#F7F9FC] border border-[#E5EAF2] cursor-pointer">
+            <input
+              type="checkbox"
+              checked={form.regularCertificateEnabled !== false}
+              onChange={(e) =>
+                setForm((p) => ({ ...p, regularCertificateEnabled: e.target.checked }))
+              }
+              className="w-4 h-4 accent-[#0D1B3E] mt-0.5"
+            />
+            <div className="space-y-0.5">
+              <span className="text-xs sm:text-sm font-semibold text-[#172033] block">
+                Ai Sikau नियमित LMS प्रमाणपत्र सक्रिय (Regular LMS Certificate Enabled)
+              </span>
+              <span className="text-[11px] text-[#64748B] block leading-relaxed">
+                LMS परीक्षा उत्तीर्ण शिक्षार्थीका लागि नियमित Ai Sikau प्रमाणपत्र जारी, PDF/PNG डाउनलोड र प्रिन्ट अन/अफ गर्नुहोस्। यो अफलाइन कार्यशाला वा वडा आधिकारिक प्रमाणपत्रबाट पूर्ण रूपमा स्वतन्त्र छ।
+              </span>
+            </div>
+          </label>
+          <label className="flex items-start gap-3 p-3.5 rounded-xl bg-[#F7F9FC] border border-[#E5EAF2] cursor-pointer">
+            <input
+              type="checkbox"
+              checked={form.certificatePrintDownloadEnabled}
+              onChange={(e) =>
+                setForm((p) => ({ ...p, certificatePrintDownloadEnabled: e.target.checked }))
+              }
+              className="w-4 h-4 accent-[#2563EB] mt-0.5"
+            />
+            <div className="space-y-0.5">
+              <span className="text-xs sm:text-sm font-semibold text-[#172033] block">
+                फाइनल प्रमाणपत्र प्रिन्ट र डाउनलोड सक्रिय (Final Certificate Print & Download Enabled)
+              </span>
+              <span className="text-[11px] text-[#64748B] block leading-relaxed">
+                अफलाइन कार्यशाला सुरु नभईसकेको वा सम्पन्न नभएको अवस्थामा फाइनल सर्टिफिकेट प्रिन्ट/डाउनलोड बन्द गरी 'स्याम्पल प्रमाणपत्र' मात्र देखाउन अन/अफ गर्नुहोस्।
+              </span>
+            </div>
           </label>
         </div>
 
@@ -328,11 +428,17 @@ export function AdminSiteSettingsTab({ uid }: AdminSiteSettingsTabProps) {
           </div>
           <button
             type="submit"
-            disabled={saving}
-            className="inline-flex items-center gap-2 px-5 py-2.5 min-h-[44px] text-sm font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] rounded-xl cursor-pointer whitespace-nowrap disabled:opacity-60"
+            disabled={saving || isLoadBlocked}
+            className="inline-flex items-center gap-2 px-5 py-2.5 min-h-[44px] text-sm font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] rounded-xl cursor-pointer whitespace-nowrap disabled:opacity-60 disabled:cursor-not-allowed"
           >
             <Save className="w-4 h-4" aria-hidden="true" />
-            <span>{saving ? 'सुरक्षित हुँदैछ...' : 'सबै साइट सेटिङ सुरक्षित गर्नुहोस्'}</span>
+            <span>
+              {saving
+                ? 'सुरक्षित हुँदैछ...'
+                : isLoadBlocked
+                  ? 'सेटिङ लोड हुन बाँकी (Save Disabled)'
+                  : 'सबै साइट सेटिङ सुरक्षित गर्नुहोस्'}
+            </span>
           </button>
         </div>
       </div>

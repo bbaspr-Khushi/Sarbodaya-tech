@@ -19,6 +19,15 @@ import {
   MasterExamGradeResult,
   normalizeAndValidateNepalPhone,
 } from './masterExamEngine';
+import {
+  CertificateType,
+  normalizeCertificateType,
+} from './regularCertificateEligibility';
+import {
+  buildPiiFreeIssuanceDiagnostic,
+  mapRegularIssuanceError,
+  RegularCertificateIssuanceError,
+} from './regularIssuanceErrors';
 
 export interface MasterExamAttemptRecord {
   attemptId: string;
@@ -48,6 +57,9 @@ export interface WorkshopCertificateRecord {
   learnerName: string;
   phoneNumber: string;
   certificateLevel: LevelId;
+  certificateType?: CertificateType;
+  /** Read-only raw stored value preserved for Admin audit badges (never written to Firestore). */
+  rawCertificateType?: string;
   status: CertificateVerificationStatus;
   issuedAt?: Timestamp;
 }
@@ -60,6 +72,7 @@ export interface PublicCertificateSummary {
   certificateId: string;
   learnerName: string;
   certificateLevel: LevelId;
+  certificateType: CertificateType;
   status: CertificateVerificationStatus;
   issuedDateLabel: string;
 }
@@ -216,6 +229,7 @@ export async function loadLearnerExamRecords(uid: string): Promise<{
         const raw = d.data() as Partial<MasterExamAttemptRecord>;
         return {
           ...(raw as MasterExamAttemptRecord),
+          attemptId: raw.attemptId || d.id,
           assessmentLevel: normalizeLevelId(raw.assessmentLevel),
         };
       })
@@ -227,6 +241,7 @@ export async function loadLearnerExamRecords(uid: string): Promise<{
         return {
           ...(raw as WorkshopCertificateRecord),
           certificateLevel: normalizeLevelId(raw.certificateLevel),
+          certificateType: normalizeCertificateType(raw.certificateType),
           phoneNumber: typeof raw.phoneNumber === 'string' ? raw.phoneNumber : '',
         };
       })
@@ -317,6 +332,7 @@ export async function syncLocalCertificateToFirestore(params: {
     learnerName: rawName,
     phoneNumber: phoneCheck.normalized,
     certificateLevel: localCert.certificateLevel,
+    certificateType: 'ward_official' as const,
     status: 'valid' as const,
     issuedAt: sharedIssuedAt,
   };
@@ -325,6 +341,7 @@ export async function syncLocalCertificateToFirestore(params: {
     certificateId: certId,
     learnerName: rawName,
     certificateLevel: localCert.certificateLevel,
+    certificateType: 'ward_official' as const,
     status: 'valid' as const,
     issuedAt: sharedIssuedAt,
   };
@@ -346,6 +363,7 @@ export async function syncLocalCertificateToFirestore(params: {
     learnerName: rawName,
     phoneNumber: phoneCheck.normalized,
     certificateLevel: localCert.certificateLevel,
+    certificateType: 'ward_official',
     status: 'valid',
     issuedAt: Timestamp.now(),
   };
@@ -464,13 +482,16 @@ export async function saveMasterExamAttemptAndCertificate(params: {
       const existingCertSnap = await getDocs(
         query(collection(db, 'certificates'), where('userId', '==', uid), limit(20))
       );
-      const loadedCerts = existingCertSnap.docs.map((d) => {
-        const raw = d.data() as Partial<WorkshopCertificateRecord>;
-        return {
-          ...(raw as WorkshopCertificateRecord),
-          certificateLevel: normalizeLevelId(raw.certificateLevel),
-        };
-      });
+      const loadedCerts = existingCertSnap.docs
+        .map((d) => {
+          const raw = d.data() as Partial<WorkshopCertificateRecord>;
+          return {
+            ...(raw as WorkshopCertificateRecord),
+            certificateLevel: normalizeLevelId(raw.certificateLevel),
+            certificateType: normalizeCertificateType(raw.certificateType),
+          };
+        })
+        .filter((c) => c.certificateType !== 'AISIKAU_LMS');
       const candidate = findValidCertificateForLevel(loadedCerts, assessmentLevel);
       if (candidate && BLUEPRINT_LIMITS.VALID_ID_PATTERN.test(candidate.certificateId)) {
         const verifySnap = await getDoc(
@@ -514,6 +535,7 @@ export async function saveMasterExamAttemptAndCertificate(params: {
     learnerName: trimmedName,
     phoneNumber: phoneCheck.normalized,
     certificateLevel: assessmentLevel,
+    certificateType: 'ward_official' as const,
     status: 'valid' as const,
     issuedAt: sharedIssuedAt,
   };
@@ -522,6 +544,7 @@ export async function saveMasterExamAttemptAndCertificate(params: {
     certificateId,
     learnerName: trimmedName,
     certificateLevel: assessmentLevel,
+    certificateType: 'ward_official' as const,
     status: 'valid' as const,
     issuedAt: sharedIssuedAt,
   };
@@ -543,6 +566,7 @@ export async function saveMasterExamAttemptAndCertificate(params: {
     learnerName: trimmedName,
     phoneNumber: phoneCheck.normalized,
     certificateLevel: assessmentLevel,
+    certificateType: 'ward_official',
     status: 'valid',
     issuedAt: Timestamp.now(),
   };
@@ -584,6 +608,7 @@ export async function lookupPublicCertificate(
         certificateId: raw.certificateId || certificateId,
         learnerName: raw.learnerName,
         certificateLevel: normalizeLevelId(raw.certificateLevel),
+        certificateType: normalizeCertificateType(raw.certificateType),
         status: raw.status,
         issuedDateLabel: formatTimestampNepali(raw.issuedAt),
       },
@@ -622,9 +647,12 @@ export async function loadAdminWorkshopOverview(): Promise<{
     const certificates = certsSnap.docs
       .map((d) => {
         const raw = d.data() as Partial<WorkshopCertificateRecord>;
+        const rawType = typeof raw.certificateType === 'string' ? raw.certificateType : undefined;
         return {
           ...(raw as WorkshopCertificateRecord),
           certificateLevel: normalizeLevelId(raw.certificateLevel),
+          certificateType: normalizeCertificateType(raw.certificateType),
+          ...(rawType ? { rawCertificateType: rawType } : {}),
           phoneNumber: typeof raw.phoneNumber === 'string' ? raw.phoneNumber : '',
         };
       })
@@ -652,4 +680,163 @@ export async function adminSetCertificateStatus(
     throw error;
   }
 }
+
+export function makeRegularCertificateId(level: LevelId, uid: string): string {
+  const prefix = level === 'basic' ? 'ALRB' : level === 'intermediate' ? 'ALRI' : 'ALRA';
+  return makeValidDocId(prefix, uid);
+}
+
+/**
+ * Issues an independent Ai Sikau Regular LMS Certificate ('AISIKAU_LMS') from an
+ * existing verified passing MasterExamAttempt record in Firestore.
+ * Does NOT touch, modify, or depend on Ward Official Certificate records or Workshop dates.
+ */
+export async function issueRegularLmsCertificate(params: {
+  uid: string;
+  attempt: Pick<MasterExamAttemptRecord, 'attemptId' | 'assessmentLevel' | 'passed' | 'learnerName'>;
+  learnerName: string;
+  phoneNumber: string;
+  existingRegularCertificates?: WorkshopCertificateRecord[];
+}): Promise<{ certificate: WorkshopCertificateRecord; issuedNew: boolean }> {
+  const { uid, attempt, learnerName, phoneNumber, existingRegularCertificates = [] } = params;
+
+  if (!BLUEPRINT_LIMITS.VALID_ID_PATTERN.test(uid)) {
+    throw new RegularCertificateIssuanceError('AUTH_REQUIRED', 'Invalid user identity for issuance.');
+  }
+  if (!attempt.passed || !BLUEPRINT_LIMITS.VALID_ID_PATTERN.test(attempt.attemptId)) {
+    throw new RegularCertificateIssuanceError('INCOMPLETE_EXAM', 'Passing attempt record required.');
+  }
+
+  const trimmedName = (learnerName || attempt.learnerName || '')
+    .trim()
+    .slice(0, BLUEPRINT_LIMITS.DISPLAY_NAME_MAX);
+  if (trimmedName.length < 2) {
+    throw new RegularCertificateIssuanceError('INVALID_INPUT', 'Learner name too short.');
+  }
+
+  const phoneCheck = normalizeAndValidateNepalPhone(phoneNumber);
+  if (!phoneCheck.valid) {
+    throw new RegularCertificateIssuanceError('INVALID_INPUT', 'Invalid phone format.');
+  }
+
+  // Reuse an already-issued valid Regular LMS certificate for this level
+  const existingForLevel = existingRegularCertificates.find(
+    (c) =>
+      c.status === 'valid' &&
+      normalizeCertificateType(c.certificateType) === 'AISIKAU_LMS' &&
+      c.certificateLevel === attempt.assessmentLevel
+  );
+  if (existingForLevel) {
+    return { certificate: existingForLevel, issuedNew: false };
+  }
+
+  // Pre-verify the authoritative passing attempt record in Firestore so any mismatch surfaces clearly
+  let attemptSnap;
+  try {
+    attemptSnap = await getDoc(doc(db, 'masterExamAttempts', attempt.attemptId));
+  } catch (error) {
+    const mapped = mapRegularIssuanceError(error);
+    console.error(
+      'Regular certificate attempt lookup failed:',
+      buildPiiFreeIssuanceDiagnostic({
+        code: mapped.code,
+        certificateId: 'pending',
+        attemptId: attempt.attemptId,
+        certificateLevel: attempt.assessmentLevel,
+        nameBytes: new TextEncoder().encode(trimmedName).length,
+        errorCode:
+          typeof error === 'object' && error !== null && 'code' in error
+            ? String((error as { code?: unknown }).code ?? '')
+            : undefined,
+      })
+    );
+    throw new RegularCertificateIssuanceError(mapped.code, mapped.messageEn);
+  }
+  if (!attemptSnap.exists()) {
+    throw new RegularCertificateIssuanceError(
+      'MISSING_ATTEMPT',
+      'Authoritative masterExamAttempts document not found.'
+    );
+  }
+  const attemptData = attemptSnap.data() as Partial<MasterExamAttemptRecord>;
+  if (
+    attemptData.userId !== uid ||
+    attemptData.passed !== true ||
+    attemptData.assessmentLevel !== attempt.assessmentLevel
+  ) {
+    throw new RegularCertificateIssuanceError(
+      'INCOMPLETE_EXAM',
+      'Attempt record does not satisfy Regular LMS passing requirements.'
+    );
+  }
+
+  // Enforce UTF-8 byte length <= 80 to match Firestore Rules string.size()
+  let safeName = trimmedName;
+  while (new TextEncoder().encode(safeName).length > BLUEPRINT_LIMITS.DISPLAY_NAME_MAX && safeName.length > 2) {
+    safeName = safeName.slice(0, -1).trim();
+  }
+
+  const certificateId = makeRegularCertificateId(attempt.assessmentLevel, uid);
+  const sharedIssuedAt = serverTimestamp();
+
+  const privateCertPayload = {
+    certificateId,
+    userId: uid,
+    attemptId: attempt.attemptId,
+    learnerName: safeName,
+    phoneNumber: phoneCheck.normalized,
+    certificateLevel: attempt.assessmentLevel,
+    certificateType: 'AISIKAU_LMS' as const,
+    status: 'valid' as const,
+    issuedAt: sharedIssuedAt,
+  };
+
+  const publicVerificationPayload = {
+    certificateId,
+    learnerName: safeName,
+    certificateLevel: attempt.assessmentLevel,
+    certificateType: 'AISIKAU_LMS' as const,
+    status: 'valid' as const,
+    issuedAt: sharedIssuedAt,
+  };
+
+  try {
+    const batch = writeBatch(db);
+    batch.set(doc(db, 'certificates', certificateId), privateCertPayload);
+    batch.set(doc(db, 'certificateVerifications', certificateId), publicVerificationPayload);
+    await batch.commit();
+  } catch (error) {
+    const mapped = mapRegularIssuanceError(error);
+    console.error(
+      'Regular certificate issuance failed:',
+      buildPiiFreeIssuanceDiagnostic({
+        code: mapped.code,
+        certificateId,
+        attemptId: attempt.attemptId,
+        certificateLevel: attempt.assessmentLevel,
+        nameBytes: new TextEncoder().encode(safeName).length,
+        errorCode:
+          typeof error === 'object' && error !== null && 'code' in error
+            ? String((error as { code?: unknown }).code ?? '')
+            : undefined,
+      })
+    );
+    throw new RegularCertificateIssuanceError(mapped.code, mapped.messageEn);
+  }
+
+  const savedCert: WorkshopCertificateRecord = {
+    certificateId,
+    userId: uid,
+    attemptId: attempt.attemptId,
+    learnerName: trimmedName,
+    phoneNumber: phoneCheck.normalized,
+    certificateLevel: attempt.assessmentLevel,
+    certificateType: 'AISIKAU_LMS',
+    status: 'valid',
+    issuedAt: Timestamp.now(),
+  };
+
+  return { certificate: savedCert, issuedNew: true };
+}
+
 

@@ -6,6 +6,10 @@ import {
   CertificateTemplateConfig,
   getCertificateTemplateConfig,
 } from './certificateConfig';
+import {
+  CertificateEligibilityResult,
+  isSampleCertificateId,
+} from './certificateEligibility';
 
 export const CERTIFICATE_CANVAS_WIDTH = 1400;
 export const CERTIFICATE_CANVAS_HEIGHT = 990;
@@ -191,8 +195,15 @@ function drawCalendarIcon(
 export async function renderCertificateCanvas(
   certificate: CertificateDisplayData,
   customVerificationUrl?: string,
-  customConfig?: CertificateTemplateConfig
+  customConfig?: CertificateTemplateConfig,
+  eligibility?: CertificateEligibilityResult
 ): Promise<HTMLCanvasElement | null> {
+  if (!eligibility || eligibility.allowed !== true) {
+    return null;
+  }
+  if (!certificate || isSampleCertificateId(certificate.certificateId)) {
+    return null;
+  }
   if (typeof document === 'undefined') return null;
 
   await ensureCertificateFontsLoaded();
@@ -229,7 +240,7 @@ export async function renderCertificateCanvas(
         const qrDataUrl = await QRCode.toDataURL(verifyUrl, {
           width: 360,
           margin: 1,
-          errorCorrectionLevel: 'M',
+          errorCorrectionLevel: 'H',
           color: {
             dark: '#0D1B3E',
             light: '#FFFFFF',
@@ -637,10 +648,24 @@ export async function renderCertificateCanvas(
 export async function exportCertificateAsPng(
   certificate: CertificateDisplayData,
   customVerificationUrl?: string,
-  customConfig?: CertificateTemplateConfig
+  customConfig?: CertificateTemplateConfig,
+  eligibility?: CertificateEligibilityResult
 ): Promise<boolean> {
+  if (!eligibility || eligibility.allowed !== true) {
+    return false;
+  }
+  if (!certificate || isSampleCertificateId(certificate.certificateId)) {
+    return false;
+  }
+  if (typeof document === 'undefined') return false;
+
   try {
-    const canvas = await renderCertificateCanvas(certificate, customVerificationUrl, customConfig);
+    const canvas = await renderCertificateCanvas(
+      certificate,
+      customVerificationUrl,
+      customConfig,
+      eligibility
+    );
     if (!canvas) return false;
 
     const dataUrl = canvas.toDataURL('image/png');
@@ -670,10 +695,24 @@ export async function exportCertificateAsPng(
 export async function exportCertificateAsPdf(
   certificate: CertificateDisplayData,
   customVerificationUrl?: string,
-  customConfig?: CertificateTemplateConfig
+  customConfig?: CertificateTemplateConfig,
+  eligibility?: CertificateEligibilityResult
 ): Promise<boolean> {
+  if (!eligibility || eligibility.allowed !== true) {
+    return false;
+  }
+  if (!certificate || isSampleCertificateId(certificate.certificateId)) {
+    return false;
+  }
+  if (typeof document === 'undefined') return false;
+
   try {
-    const canvas = await renderCertificateCanvas(certificate, customVerificationUrl, customConfig);
+    const canvas = await renderCertificateCanvas(
+      certificate,
+      customVerificationUrl,
+      customConfig,
+      eligibility
+    );
     if (!canvas) return false;
 
     const dataUrl = canvas.toDataURL('image/png');
@@ -701,9 +740,23 @@ export async function exportCertificateAsPdf(
 
 /**
  * Executes a safe, iframe-resilient print trigger.
+ * Fail-closed: refuses to call window.print() unless explicitly eligible.
  * If window.print() is blocked by sandbox, informs the caller to invoke download fallback.
  */
-export function safePrintCertificate(): { success: boolean; fallbackNeeded: boolean } {
+export function safePrintCertificate(
+  eligibility?: CertificateEligibilityResult
+): { success: boolean; fallbackNeeded: boolean; blocked?: boolean; reason?: string } {
+  if (!eligibility || eligibility.allowed !== true) {
+    return {
+      success: false,
+      fallbackNeeded: false,
+      blocked: true,
+      reason:
+        eligibility?.reasonNe ||
+        'अफलाइन कार्यशाला सुरु नभईसकेको कारणले प्रमाणपत्र प्रिन्ट गर्न सकिँदैन।',
+    };
+  }
+
   if (typeof window === 'undefined') {
     return { success: false, fallbackNeeded: false };
   }

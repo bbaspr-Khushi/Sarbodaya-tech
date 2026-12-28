@@ -19,6 +19,7 @@ interface MunicipalCertificateCardProps {
   template: CertificateTemplateConfig;
   verificationUrl?: string;
   className?: string;
+  isSamplePreview?: boolean;
 }
 
 /**
@@ -37,6 +38,7 @@ export function MunicipalCertificateCard({
   template,
   verificationUrl,
   className = '',
+  isSamplePreview = true,
 }: MunicipalCertificateCardProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
@@ -84,12 +86,15 @@ export function MunicipalCertificateCard({
     <div
       id={id}
       ref={containerRef}
-      className={`certificate-print-shell relative w-full overflow-hidden rounded-xl shadow-2xl bg-white ${className}`}
+      className={`certificate-print-shell relative w-full overflow-hidden rounded-xl shadow-2xl bg-white ${
+        isSamplePreview ? 'certificate-sample-only' : ''
+      } ${className}`}
       style={{
         height: scaledHeight > 0 ? `${scaledHeight}px` : undefined,
       }}
       data-certificate-level={certificate.certificateLevel}
       data-certificate-id={certificate.certificateId}
+      data-certificate-mode={isSamplePreview ? 'sample' : 'official'}
     >
       {/* Fixed 1400 x 990 A4 Landscape Artboard scaled responsively */}
       <div
@@ -339,14 +344,23 @@ export function MunicipalCertificateCard({
               />
             </div>
             <div className="flex h-[120px] w-[120px] shrink-0 items-center justify-center bg-white p-[5px] border border-[#CBD5E1]">
-              <CertificateQrCode value={qrValue} size={110} />
+              {isSamplePreview ? (
+                <div
+                  data-testid="ward-certificate-sample-no-qr"
+                  className="flex h-full w-full flex-col items-center justify-center bg-[#F8FAFC] px-2 text-center text-[11px] font-bold leading-tight text-[#64748B]"
+                >
+                  <span>SAMPLE — NO QR</span>
+                </div>
+              ) : (
+                <CertificateQrCode value={qrValue} size={110} />
+              )}
             </div>
           </div>
           <p className="mt-[14px] font-mono text-[16.5px] font-bold leading-[1.2] text-[#1E3A8A] tabular-nums">
             Certificate ID: {certificate.certificateId}
           </p>
           <p className="mt-[6px] text-[14.5px] font-medium leading-[1.25] text-[#334155]">
-            Verify at: {displayVerifyText}
+            {isSamplePreview ? 'SAMPLE PREVIEW — NOT VERIFIABLE' : `Verify at: ${displayVerifyText}`}
           </p>
         </div>
 
@@ -395,6 +409,30 @@ export function MunicipalCertificateCard({
         >
           — Smart Learning... Brighter Future... —
         </div>
+
+        {/* Diagonal Sample Watermark Overlay when certificate is preview-only */}
+        {isSamplePreview && (
+          <div
+            aria-hidden="true"
+            data-testid="certificate-sample-watermark"
+            className="pointer-events-none absolute inset-0 z-40 flex flex-col items-center justify-center overflow-hidden"
+          >
+            <div className="flex flex-col items-center justify-center gap-24 -rotate-[22deg] select-none">
+              {[0, 1, 2].map((row) => (
+                <div key={row} className="flex items-center justify-center gap-20 whitespace-nowrap">
+                  {[0, 1].map((col) => (
+                    <span
+                      key={col}
+                      className="text-[48px] font-black tracking-[0.14em] text-[#B91C1C]/20 uppercase border-4 border-[#B91C1C]/20 px-8 py-2 rounded-xl"
+                    >
+                      SAMPLE · नमुना · NOT OFFICIAL
+                    </span>
+                  ))}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

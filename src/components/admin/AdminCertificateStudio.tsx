@@ -23,12 +23,25 @@ import {
   resetCertificateTemplateConfig,
 } from '../../lib/exam/certificateConfig';
 import { CertificateDisplayData } from '../../lib/exam/certificateExporter';
+import { RegularCertificateDisplayData } from '../../lib/exam/regularCertificateExporter';
+import {
+  DEFAULT_REGULAR_LMS_SIGNATURE_SETTINGS,
+  RegularLmsSignatureSettings,
+} from '../../lib/exam/regularSignatureConfig';
 import { MunicipalCertificateCard } from '../exam/MunicipalCertificateCard';
+import { RegularLmsCertificateCard } from '../exam/RegularLmsCertificateCard';
+import { AdminRegularSignatureSection } from './AdminRegularSignatureSection';
 
 const PREVIEW_SAMPLE_IDS: Record<LevelId, string> = {
   basic: 'ASB-SAMPLE-2026',
   intermediate: 'ASI-SAMPLE-2026',
   advanced: 'ASW-SAMPLE-2026',
+};
+
+const REGULAR_PREVIEW_SAMPLE_IDS: Record<LevelId, string> = {
+  basic: 'ALRB-SAMPLE-PREVIEW',
+  intermediate: 'ALRI-SAMPLE-PREVIEW',
+  advanced: 'ALRA-SAMPLE-PREVIEW',
 };
 
 const PREVIEW_LEVEL_OPTIONS: Array<{ id: LevelId; label: string }> = [
@@ -37,15 +50,27 @@ const PREVIEW_LEVEL_OPTIONS: Array<{ id: LevelId; label: string }> = [
   { id: 'advanced', label: 'Advanced (उच्च)' },
 ];
 
-export function AdminCertificateStudio() {
+interface AdminCertificateStudioProps {
+  isAdmin?: boolean;
+  adminUid?: string | null;
+}
+
+export function AdminCertificateStudio({
+  isAdmin = true,
+  adminUid = null,
+}: AdminCertificateStudioProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [config, setConfig] = useState<CertificateTemplateConfig>(() =>
     getCertificateTemplateConfig()
+  );
+  const [regularSigSettings, setRegularSigSettings] = useState<RegularLmsSignatureSettings>(
+    DEFAULT_REGULAR_LMS_SIGNATURE_SETTINGS
   );
   const [saveSuccess, setSaveSuccess] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [confirmResetOpen, setConfirmResetOpen] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(false);
+  const [previewTemplate, setPreviewTemplate] = useState<'regular' | 'ward'>('regular');
   const [previewLevel, setPreviewLevel] = useState<LevelId>('basic');
 
   const previewCertificate = useMemo<CertificateDisplayData>(
@@ -53,6 +78,17 @@ export function AdminCertificateStudio() {
       certificateId: PREVIEW_SAMPLE_IDS[previewLevel],
       learnerName: 'नमुना सहभागीको नाम',
       certificateLevel: previewLevel,
+      issuedAt: Timestamp.now(),
+    }),
+    [previewLevel]
+  );
+
+  const regularPreviewCertificate = useMemo<RegularCertificateDisplayData>(
+    () => ({
+      certificateId: REGULAR_PREVIEW_SAMPLE_IDS[previewLevel],
+      learnerName: 'Sample Learner Name',
+      certificateLevel: previewLevel,
+      certificateType: 'AISIKAU_LMS',
       issuedAt: Timestamp.now(),
     }),
     [previewLevel]
@@ -178,7 +214,14 @@ export function AdminCertificateStudio() {
         </div>
       )}
 
-      {/* Collapsible Studio Body */}
+      {/* Dedicated Regular LMS Signature Management (strictly separate from Ward Official) */}
+      <AdminRegularSignatureSection
+        isAdmin={isAdmin}
+        adminUid={adminUid}
+        onSettingsChange={setRegularSigSettings}
+      />
+
+      {/* Collapsible Ward Official Studio Body */}
       {isOpen && (
         <div className="pt-4 border-t border-[#E5EAF2] space-y-6">
           {/* Section 1: Signatures and Stamp */}
@@ -578,7 +621,7 @@ export function AdminCertificateStudio() {
         </div>
       )}
 
-      {/* Live Preview Modal using the exact shared MunicipalCertificateCard */}
+      {/* Live Preview Modal supporting BOTH Regular LMS and Ward Official templates */}
       {previewOpen && (
         <div
           className="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-3 sm:p-6 bg-black/60 backdrop-blur-xs overflow-y-auto"
@@ -594,10 +637,43 @@ export function AdminCertificateStudio() {
                   <span>प्रमाणपत्र प्रत्यक्ष पूर्वावलोकन (Certificate Live Preview)</span>
                 </h3>
                 <p className="text-xs text-[#64748B] mt-0.5">
-                  यो पूर्वावलोकन वास्तविक शिक्षार्थी प्रमाणपत्र, प्रिन्ट, PNG र PDF डाउनलोडसँग एउटै साझा टेम्पलेट प्रयोग गर्छ (नमुना डेटा मात्र)।
+                  दुवै प्रणालीका नमुना पूर्वावलोकनहरू (SAMPLE — NO QR, वास्तविक ID वा अभिलेख सिर्जना हुँदैन)। शिक्षार्थी टगल OFF भए पनि प्रशासकले दुवै हेर्न सक्छन्।
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
+                <div
+                  className="inline-flex rounded-xl bg-[#E2E8F0] p-1 gap-1"
+                  role="tablist"
+                  aria-label="Select certificate template"
+                >
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={previewTemplate === 'regular'}
+                    onClick={() => setPreviewTemplate('regular')}
+                    className={`px-3 py-1.5 text-xs font-semibold rounded-lg cursor-pointer transition-colors ${
+                      previewTemplate === 'regular'
+                        ? 'bg-[#0D1B3E] text-[#FDE68A] shadow-xs'
+                        : 'text-[#334155] hover:bg-white'
+                    }`}
+                  >
+                    Regular LMS (AISIKAU_LMS)
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={previewTemplate === 'ward'}
+                    onClick={() => setPreviewTemplate('ward')}
+                    className={`px-3 py-1.5 text-xs font-semibold rounded-lg cursor-pointer transition-colors ${
+                      previewTemplate === 'ward'
+                        ? 'bg-[#1E3A8A] text-white shadow-xs'
+                        : 'text-[#334155] hover:bg-white'
+                    }`}
+                  >
+                    Ward Official (ward_official)
+                  </button>
+                </div>
+
                 <div
                   className="inline-flex rounded-xl bg-[#F1F5F9] p-1 gap-1"
                   role="group"
@@ -629,11 +705,21 @@ export function AdminCertificateStudio() {
             </div>
 
             <div className="rounded-2xl bg-[#F8FAFC] border border-[#E5EAF2] p-2 sm:p-4">
-              <MunicipalCertificateCard
-                certificate={previewCertificate}
-                template={config}
-                verificationUrl={`https://www.sarbodaya.com.np/#verify/${previewCertificate.certificateId}`}
-              />
+              {previewTemplate === 'regular' ? (
+                <RegularLmsCertificateCard
+                  id="admin-studio-regular-preview"
+                  certificate={regularPreviewCertificate}
+                  signatureConfig={regularSigSettings}
+                  isSamplePreview={true}
+                />
+              ) : (
+                <MunicipalCertificateCard
+                  id="admin-studio-ward-preview"
+                  certificate={previewCertificate}
+                  template={config}
+                  isSamplePreview={true}
+                />
+              )}
             </div>
           </div>
         </div>

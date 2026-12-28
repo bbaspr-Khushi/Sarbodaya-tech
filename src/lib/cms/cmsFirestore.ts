@@ -26,6 +26,12 @@ import {
   sanitizeModuleResources,
   sanitizeOptionalHttpsUrl,
 } from './cmsTypes';
+import { SiteSettingsAvailabilityStatus } from '../exam/certificateEligibility';
+
+export interface DetailedCmsSnapshotResult {
+  snapshot: CmsSnapshot;
+  siteSettingsStatus: SiteSettingsAvailabilityStatus;
+}
 
 export const EMPTY_CMS_SNAPSHOT: CmsSnapshot = {
   siteSettings: null,
@@ -48,7 +54,9 @@ function isPermissionDeniedError(error: unknown): boolean {
  * Loads live CMS overrides once on startup or refresh.
  * Silently preserves static defaults when offline or if collections have no overrides yet.
  */
-export async function loadCmsSnapshot(includeUnpublished: boolean): Promise<CmsSnapshot> {
+export async function loadCmsSnapshotDetailed(
+  includeUnpublished: boolean
+): Promise<DetailedCmsSnapshotResult> {
   const siteRef = doc(db, 'cmsSiteSettings', 'main');
   const levelsQuery = includeUnpublished
     ? query(collection(db, 'cmsCourseLevels'), limit(10))
@@ -68,8 +76,16 @@ export async function loadCmsSnapshot(includeUnpublished: boolean): Promise<CmsS
   ]);
 
   let siteSettings: CmsSiteSettings | null = null;
-  if (siteResult.status === 'fulfilled' && siteResult.value.exists()) {
-    siteSettings = siteResult.value.data() as CmsSiteSettings;
+  let siteSettingsStatus: SiteSettingsAvailabilityStatus = 'unavailable';
+  if (siteResult.status === 'fulfilled') {
+    if (siteResult.value.exists()) {
+      siteSettings = siteResult.value.data() as CmsSiteSettings;
+      siteSettingsStatus = 'loaded';
+    } else {
+      siteSettingsStatus = 'missing';
+    }
+  } else {
+    siteSettingsStatus = 'unavailable';
   }
 
   const levelOverrides: Partial<Record<LevelId, CmsCourseLevelOverride>> = {};
@@ -114,11 +130,19 @@ export async function loadCmsSnapshot(includeUnpublished: boolean): Promise<CmsS
   }
 
   return {
-    siteSettings,
-    levelOverrides,
-    moduleOverrides,
-    lessonOverrides,
+    snapshot: {
+      siteSettings,
+      levelOverrides,
+      moduleOverrides,
+      lessonOverrides,
+    },
+    siteSettingsStatus,
   };
+}
+
+export async function loadCmsSnapshot(includeUnpublished: boolean): Promise<CmsSnapshot> {
+  const { snapshot } = await loadCmsSnapshotDetailed(includeUnpublished);
+  return snapshot;
 }
 
 function assertValidAdminUid(uid: string): void {
@@ -187,6 +211,11 @@ export async function saveCmsSiteSettings(
     footerTagline,
     aiPlannerEnabled: Boolean(input.aiPlannerEnabled),
     certificatePortalEnabled: Boolean(input.certificatePortalEnabled),
+    certificatePrintDownloadEnabled: Boolean(input.certificatePrintDownloadEnabled),
+    regularCertificateEnabled:
+      typeof input.regularCertificateEnabled === 'boolean'
+        ? input.regularCertificateEnabled
+        : true,
     updatedBy: uid,
     updatedAt: serverTimestamp(),
   };

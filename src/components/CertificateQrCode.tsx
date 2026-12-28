@@ -14,7 +14,7 @@ export function CertificateQrCode({ value, size = 112 }: CertificateQrCodeProps)
     QRCode.toDataURL(value, {
       width: size * 2,
       margin: 1,
-      errorCorrectionLevel: 'M',
+      errorCorrectionLevel: 'H',
       color: {
         dark: '#142B4A',
         light: '#FFFFFF',

@@ -35,6 +35,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useLanguage } from '../contexts/LanguageContext';
+import { useCmsContent } from '../contexts/CmsContentContext';
 import { useCertificateTemplateConfig } from '../lib/exam/certificateConfig';
 import { COURSE_LEVELS, LevelId } from '../data/platformContent';
 import { MasterExamQuestion } from '../data/masterExamData';
@@ -79,11 +80,24 @@ import {
   safePrintCertificate,
 } from '../lib/exam/certificateExporter';
 import {
+  CertificateEligibilityResult,
+  evaluateCertificateEligibility,
+} from '../lib/exam/certificateEligibility';
+import { isWardCertificateVisibleToLearners } from '../lib/exam/regularCertificateEligibility';
+import {
   getLocalCertificates,
   reconcileLocalCertificatesWithRemote,
   saveLocalCertificate,
 } from '../lib/exam/localCertificateStore';
 import { MunicipalCertificateCard } from './exam/MunicipalCertificateCard';
+import { RegularLmsCertificateSection } from './exam/RegularLmsCertificateSection';
+import {
+  AdminCertificateTypeFilter,
+  buildAdminAttemptsCsv,
+  computeCertificateMetricsByType,
+  filterAdminCertificates,
+  getAdminCertificateTypeMeta,
+} from '../lib/exam/adminCertificateUtils';
 import { AiBrandMark } from './AiBrandMark';
 import { LessonShareModal } from './course/LessonShareModal';
 import {
@@ -172,6 +186,7 @@ export function WorkshopMVP({
 }: WorkshopMVPProps) {
   const { user, profile, enrollments, signInWithGoogle, signOutUser, authBusy } = useAuth();
   const { t, isEnglish } = useLanguage();
+  const { siteSettings, siteSettingsStatus } = useCmsContent();
   const isVerifiedUser = Boolean(user && user.emailVerified);
   const certTemplate = useCertificateTemplateConfig();
 
@@ -493,6 +508,8 @@ export function WorkshopMVP({
   const [adminLoading, setAdminLoading] = useState(false);
   const [adminError, setAdminError] = useState<string | null>(null);
   const [adminSearch, setAdminSearch] = useState('');
+  const [adminCertTypeFilter, setAdminCertTypeFilter] =
+    useState<AdminCertificateTypeFilter>('all');
 
   const loadAdminData = useCallback(async () => {
     if (!isAdmin) return;
@@ -521,14 +538,24 @@ export function WorkshopMVP({
     }
   }, [activeTab, isAdmin, loadAdminData]);
 
-  // Earned valid certificates per level (kept accessible at all times)
+  const wardCertificates = useMemo(
+    () => myCertificates.filter((c) => c.certificateType !== 'AISIKAU_LMS'),
+    [myCertificates]
+  );
+
+  const regularCertificates = useMemo(
+    () => myCertificates.filter((c) => c.certificateType === 'AISIKAU_LMS'),
+    [myCertificates]
+  );
+
+  // Earned valid Ward certificates per level (kept accessible at all times, untouched)
   const validCertificatesByLevel = useMemo(() => {
     return {
-      basic: findValidCertificateForLevel(myCertificates, 'basic'),
-      intermediate: findValidCertificateForLevel(myCertificates, 'intermediate'),
-      advanced: findValidCertificateForLevel(myCertificates, 'advanced'),
+      basic: findValidCertificateForLevel(wardCertificates, 'basic'),
+      intermediate: findValidCertificateForLevel(wardCertificates, 'intermediate'),
+      advanced: findValidCertificateForLevel(wardCertificates, 'advanced'),
     };
-  }, [myCertificates]);
+  }, [wardCertificates]);
 
   const anyValidCertificate = useMemo(
     () =>
@@ -547,6 +574,81 @@ export function WorkshopMVP({
   }, [selectedCertLevel, validCertificatesByLevel, anyValidCertificate]);
 
   const displayedCertificate = validCertificatesByLevel[selectedCertLevel] ?? anyValidCertificate;
+
+  const getEligibilityForCertificate = useCallback(
+    (cert?: WorkshopCertificateRecord | null): CertificateEligibilityResult => {
+      const isIssued = Boolean(cert && cloudSyncedCertificateIds.has(cert.certificateId));
+      const hasPassingAttempt = Boolean(
+        cert &&
+          (myAttempts.some((a) => a.passed && a.attemptId === cert.attemptId) ||
+            (isIssued && cert.status === 'valid'))
+      );
+
+      return evaluateCertificateEligibility({
+        siteSettings: siteSettingsStatus === 'loaded' ? siteSettings : null,
+        availabilityStatus: siteSettingsStatus,
+        isVerifiedUser,
+        learnerEligible: Boolean(isVerifiedUser && hasPassingAttempt),
+        isIssued,
+        certificate: cert ?? null,
+      });
+    },
+    [siteSettings, siteSettingsStatus, isVerifiedUser, myAttempts, cloudSyncedCertificateIds]
+  );
+
+  const activeCertEligibility = useMemo(
+    () => getEligibilityForCertificate(displayedCertificate),
+    [getEligibilityForCertificate, displayedCertificate]
+  );
+
+  const isWardCertificateVisible = isWardCertificateVisibleToLearners(
+    siteSettingsStatus === 'loaded' ? siteSettings : null,
+    siteSettingsStatus
+  );
+
+  const isRegularCertificateVisible =
+    siteSettingsStatus === 'loaded'
+      ? siteSettings.regularCertificateEnabled !== false
+      : siteSettingsStatus === 'missing';
+
+  // Guard browser Ctrl+P / Cmd+P print shortcut via stylesheet attribute (Ward Official rules untouched)
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    const wardPrintAllowed = Boolean(
+      isWardCertificateVisible && displayedCertificate && activeCertEligibility.allowed
+    );
+    if (wardPrintAllowed) {
+      document.body.dataset.certPrintTarget = 'ward';
+      document.body.dataset.certPrintAllowed = 'true';
+    } else {
+      const regularAllowed =
+        siteSettingsStatus !== 'unavailable' &&
+        siteSettingsStatus !== 'loading' &&
+        (siteSettingsStatus === 'missing' || siteSettings.regularCertificateEnabled !== false) &&
+        regularCertificates.some(
+          (c) => c.status === 'valid' && cloudSyncedCertificateIds.has(c.certificateId)
+        );
+      if (regularAllowed) {
+        document.body.dataset.certPrintTarget = 'regular';
+        document.body.dataset.certPrintAllowed = 'true';
+      } else {
+        document.body.dataset.certPrintTarget = 'none';
+        document.body.dataset.certPrintAllowed = 'false';
+      }
+    }
+    return () => {
+      document.body.dataset.certPrintAllowed = 'false';
+      document.body.dataset.certPrintTarget = 'none';
+    };
+  }, [
+    isWardCertificateVisible,
+    displayedCertificate,
+    activeCertEligibility.allowed,
+    siteSettingsStatus,
+    siteSettings.regularCertificateEnabled,
+    regularCertificates,
+    cloudSyncedCertificateIds,
+  ]);
 
   // Questions for the currently active assessment session
   const activeQuestions = useMemo(
@@ -872,11 +974,11 @@ export function WorkshopMVP({
     } catch (err) {
       if (isPermissionDeniedFirestoreError(err)) {
         setSaveAttemptWarning(
-          'तपाईँको प्रमाणपत्र स्थानीय रूपमा सुरक्षित भई तल तयार छ र डाउनलोड गर्न सकिन्छ। (क्लाउड सिङ्कका लागि Firestore Security Rules आवश्यक छ।)'
+          'तपाईँको परीक्षा प्रयास सुरक्षित हुन सकेन (Firestore अनुमति आवश्यक छ)। आधिकारिक प्रमाणपत्र जारी भएपछि मात्र डाउनलोड वा प्रिन्ट उपलब्ध हुनेछ।'
         );
       } else {
         setSaveAttemptWarning(
-          'तपाईँको प्रमाणपत्र तल सुरक्षित भई तयार छ। इन्टरनेट वा सर्भर समस्या भए पनि तपाईँले अहिले नै प्रमाणपत्र हेर्न, डाउनलोड गर्न वा प्रिन्ट गर्न सक्नुहुन्छ।'
+          'इन्टरनेट वा सर्भर समस्याका कारण प्रमाणपत्र अनलाइन दर्ता हुन सकेन। आधिकारिक रूपमा जारी र कार्यशाला सक्रिय भएपछि मात्र डाउनलोड वा प्रिन्ट गर्न सकिनेछ।'
         );
       }
     } finally {
@@ -895,9 +997,18 @@ export function WorkshopMVP({
   };
 
   const handleOpenCertificateSection = (level: LevelId) => {
-    setSelectedCertLevel(level);
-    if (typeof document !== 'undefined') {
-      const el = document.getElementById('my-certificates-section');
+    if (isWardCertificateVisible) {
+      setSelectedCertLevel(level);
+      if (typeof document !== 'undefined') {
+        const el = document.getElementById('my-certificates-section');
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth' });
+        }
+      }
+      return;
+    }
+    if (isRegularCertificateVisible && typeof document !== 'undefined') {
+      const el = document.getElementById('regular-lms-certificate-section');
       if (el) {
         el.scrollIntoView({ behavior: 'smooth' });
       }
@@ -916,10 +1027,18 @@ export function WorkshopMVP({
   };
 
   const handleDownloadCertificate = async (cert: WorkshopCertificateRecord) => {
+    const eligibility = getEligibilityForCertificate(cert);
+    if (!eligibility.allowed) {
+      setDownloadNotice({
+        type: 'error',
+        text: isEnglish ? eligibility.reasonEn : eligibility.reasonNe,
+      });
+      return;
+    }
     setDownloadingFormat('png');
     setDownloadNotice(null);
     try {
-      const ok = await exportCertificateAsPng(cert, undefined, certTemplate);
+      const ok = await exportCertificateAsPng(cert, undefined, certTemplate, eligibility);
       if (ok) {
         setDownloadNotice({
           type: 'success',
@@ -943,10 +1062,18 @@ export function WorkshopMVP({
   };
 
   const handleDownloadCertificatePdf = async (cert: WorkshopCertificateRecord) => {
+    const eligibility = getEligibilityForCertificate(cert);
+    if (!eligibility.allowed) {
+      setDownloadNotice({
+        type: 'error',
+        text: isEnglish ? eligibility.reasonEn : eligibility.reasonNe,
+      });
+      return;
+    }
     setDownloadingFormat('pdf');
     setDownloadNotice(null);
     try {
-      const ok = await exportCertificateAsPdf(cert, undefined, certTemplate);
+      const ok = await exportCertificateAsPdf(cert, undefined, certTemplate, eligibility);
       if (ok) {
         setDownloadNotice({
           type: 'success',
@@ -970,7 +1097,26 @@ export function WorkshopMVP({
   };
 
   const handleSafePrint = (cert: WorkshopCertificateRecord) => {
-    const res = safePrintCertificate();
+    const eligibility = getEligibilityForCertificate(cert);
+    if (!eligibility.allowed) {
+      setDownloadNotice({
+        type: 'error',
+        text: isEnglish ? eligibility.reasonEn : eligibility.reasonNe,
+      });
+      return;
+    }
+    if (typeof document !== 'undefined') {
+      document.body.dataset.certPrintTarget = 'ward';
+      document.body.dataset.certPrintAllowed = 'true';
+    }
+    const res = safePrintCertificate(eligibility);
+    if (res.blocked) {
+      setDownloadNotice({
+        type: 'error',
+        text: res.reason || (isEnglish ? eligibility.reasonEn : eligibility.reasonNe),
+      });
+      return;
+    }
     if (res.fallbackNeeded) {
       void handleDownloadCertificate(cert);
     }
@@ -991,6 +1137,17 @@ export function WorkshopMVP({
     targetLevel: LevelId,
     cert?: WorkshopCertificateRecord | null
   ) => {
+    if (!isWardCertificateVisible) {
+      return;
+    }
+    const eligibility = getEligibilityForCertificate(cert);
+    if (!eligibility.allowed) {
+      setDownloadNotice({
+        type: 'error',
+        text: isEnglish ? eligibility.reasonEn : eligibility.reasonNe,
+      });
+      return;
+    }
     const certMeta = getCertificateLevelDisplayInfo(targetLevel);
     const certId = cert?.certificateId;
     setCertSharePayload(
@@ -1032,38 +1189,33 @@ export function WorkshopMVP({
 
   const handleExportAdminCsv = () => {
     if (!isAdmin) return;
-    const header =
-      'LearnerName,PhoneNumber,AssessmentLevel,TotalCorrect,TotalQuestions,ScorePercent,BasicOutOf10,IntermediateOutOf10,AdvancedOutOf10,Passed,AttemptID,CertificateID,CertificateStatus\n';
-    const rows = adminAttempts
-      .map((a) => {
-        const cert = adminCertificates.find(
-          (c) => c.attemptId === a.attemptId || (c.userId === a.userId && c.certificateLevel === a.assessmentLevel)
-        );
-        return [
-          `"${a.learnerName.replace(/"/g, '""')}"`,
-          `"${(cert?.phoneNumber ?? '').replace(/"/g, '""')}"`,
-          a.assessmentLevel,
-          a.totalCorrect,
-          a.totalQuestions,
-          a.scorePercent,
-          a.basicScore,
-          a.intermediateScore,
-          a.advancedScore,
-          a.passed ? 'Yes' : 'No',
-          a.attemptId,
-          cert?.certificateId ?? '',
-          cert?.status ?? '',
-        ].join(',');
-      })
-      .join('\n');
-    const blob = new Blob([header + rows], { type: 'text/csv;charset=utf-8;' });
+    const csvContent = buildAdminAttemptsCsv(
+      adminAttempts,
+      filteredAdminCertificates,
+      adminCertTypeFilter
+    );
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'aisikau-workshop-assessments.csv';
+    link.download = `aisikau-workshop-assessments-${adminCertTypeFilter}.csv`;
     link.click();
     URL.revokeObjectURL(url);
   };
+
+  const adminCertMetrics = useMemo(
+    () => computeCertificateMetricsByType(adminCertificates),
+    [adminCertificates]
+  );
+
+  const filteredAdminCertificates = useMemo(
+    () =>
+      filterAdminCertificates(adminCertificates, {
+        search: adminSearch,
+        typeFilter: adminCertTypeFilter,
+      }),
+    [adminCertificates, adminSearch, adminCertTypeFilter]
+  );
 
   const filteredAdminAttempts = useMemo(() => {
     const q = adminSearch.trim().toLowerCase();
@@ -1226,44 +1378,89 @@ export function WorkshopMVP({
                   </p>
                 )}
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                   <div className="bg-[#EFF6FF] border border-[#BFDBFE] p-5 rounded-2xl">
                     <div className="text-[#1E3A8A] text-xs font-semibold">कुल मूल्याङ्कन प्रयास</div>
                     <div className="text-3xl font-bold text-[#172033] mt-1">
                       {adminAttempts.length}
                     </div>
+                    <p className="text-[11px] text-[#15803D] font-semibold mt-1">
+                      उत्तीर्ण (≥६०%): {adminAttempts.filter((a) => a.passed).length}
+                    </p>
+                  </div>
+                  <div className="bg-[#0D1B3E]/5 border border-[#0D1B3E]/20 p-5 rounded-2xl">
+                    <div className="text-[#0D1B3E] text-xs font-semibold">
+                      Regular LMS (AISIKAU_LMS)
+                    </div>
+                    <div className="text-3xl font-bold text-[#0D1B3E] mt-1 tabular-nums">
+                      {adminCertMetrics.regular.total}
+                    </div>
+                    <p className="text-[11px] text-[#334155] mt-1 tabular-nums">
+                      मान्य: <strong className="text-[#15803D]">{adminCertMetrics.regular.valid}</strong> · रद्द:{' '}
+                      <strong className="text-[#B91C1C]">{adminCertMetrics.regular.revoked}</strong>
+                    </p>
+                  </div>
+                  <div className="bg-[#EFF6FF] border border-[#BFDBFE] p-5 rounded-2xl">
+                    <div className="text-[#1E3A8A] text-xs font-semibold">
+                      Ward Official (ward_official)
+                    </div>
+                    <div className="text-3xl font-bold text-[#1E3A8A] mt-1 tabular-nums">
+                      {adminCertMetrics.ward.total}
+                    </div>
+                    <p className="text-[11px] text-[#334155] mt-1 tabular-nums">
+                      मान्य: <strong className="text-[#15803D]">{adminCertMetrics.ward.valid}</strong> · रद्द:{' '}
+                      <strong className="text-[#B91C1C]">{adminCertMetrics.ward.revoked}</strong>
+                    </p>
                   </div>
                   <div className="bg-[#F0FDF4] border border-[#BBF7D0] p-5 rounded-2xl">
-                    <div className="text-[#15803D] text-xs font-semibold">उत्तीर्ण प्रयास (≥६०%)</div>
-                    <div className="text-3xl font-bold text-[#172033] mt-1">
-                      {adminAttempts.filter((a) => a.passed).length}
+                    <div className="text-[#15803D] text-xs font-semibold">कुल प्रमाणपत्र (All)</div>
+                    <div className="text-3xl font-bold text-[#172033] mt-1 tabular-nums">
+                      {adminCertMetrics.total}
                     </div>
-                  </div>
-                  <div className="bg-[#EFF6FF] border border-[#99F6E4] p-5 rounded-2xl">
-                    <div className="text-[#2563EB] text-xs font-semibold">वैध प्रमाणपत्रहरू</div>
-                    <div className="text-3xl font-bold text-[#172033] mt-1">
-                      {adminCertificates.filter((c) => c.status === 'valid').length}
-                    </div>
+                    <p className="text-[11px] text-[#334155] mt-1 tabular-nums">
+                      मान्य: <strong className="text-[#15803D]">{adminCertMetrics.valid}</strong> · रद्द:{' '}
+                      <strong className="text-[#B91C1C]">{adminCertMetrics.revoked}</strong>
+                    </p>
                   </div>
                 </div>
 
-                {/* Admin Certificates Directory (with Private Nepal Phone Numbers) */}
+                {/* Admin Certificates Directory (with Private Nepal Phone Numbers & Type Separation) */}
                 <div className="space-y-3">
-                  <h3 className="text-base font-bold text-[#172033]">
-                    जारी प्रमाणपत्र र सहभागी सम्पर्क सूची ({adminCertificates.length})
-                  </h3>
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <h3 className="text-base font-bold text-[#172033]">
+                      जारी प्रमाणपत्र र सहभागी सम्पर्क सूची ({filteredAdminCertificates.length})
+                    </h3>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <select
+                        aria-label="Filter admin certificates by type"
+                        value={adminCertTypeFilter}
+                        onChange={(e) =>
+                          setAdminCertTypeFilter(e.target.value as AdminCertificateTypeFilter)
+                        }
+                        className="min-h-[40px] px-3 py-1.5 text-xs font-semibold rounded-xl border border-[#CBD5E1] bg-white text-[#172033]"
+                      >
+                        <option value="all">सबै प्रकार (All Types)</option>
+                        <option value="AISIKAU_LMS">Regular LMS (AISIKAU_LMS)</option>
+                        <option value="ward_official">Ward Official (ward_official)</option>
+                      </select>
+                    </div>
+                  </div>
                   {adminLoading ? (
                     <div className="p-6 text-center text-sm text-[#475569]">अभिलेख लोड हुँदैछ...</div>
-                  ) : adminCertificates.length === 0 ? (
+                  ) : filteredAdminCertificates.length === 0 ? (
                     <div className="p-6 text-center rounded-2xl border border-dashed border-[#CBD5E1] text-sm text-[#475569]">
-                      अहिलेसम्म कुनै प्रमाणपत्र जारी भएको छैन।
+                      चयन गरिएको फिल्टर अनुसार कुनै प्रमाणपत्र अभिलेख भेटिएन।
                     </div>
                   ) : (
                     <>
                       {/* Mobile card view */}
                       <div className="md:hidden space-y-3">
-                        {adminCertificates.map((cert) => {
+                        {filteredAdminCertificates.map((cert) => {
                           const lvlInfo = getCertificateLevelDisplayInfo(cert.certificateLevel);
+                          const typeMeta = getAdminCertificateTypeMeta(
+                            cert.certificateType,
+                            cert.rawCertificateType
+                          );
                           return (
                             <div
                               key={cert.certificateId}
@@ -1288,9 +1485,25 @@ export function WorkshopMVP({
                                   {cert.status === 'valid' ? 'मान्य' : 'रद्द'}
                                 </span>
                               </div>
-                              <p className="text-xs font-semibold text-[#2563EB]">
-                                {lvlInfo.badgeText}
-                              </p>
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span
+                                  className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
+                                    typeMeta.normalizedType === 'AISIKAU_LMS'
+                                      ? 'bg-[#0D1B3E] text-[#FDE68A]'
+                                      : 'bg-[#DBEAFE] text-[#1E3A8A]'
+                                  }`}
+                                >
+                                  {typeMeta.normalizedType}
+                                </span>
+                                {typeMeta.isLegacyAlias && (
+                                  <span className="text-[10px] font-mono text-[#64748B]">
+                                    (legacy: lms_regular)
+                                  </span>
+                                )}
+                                <span className="text-xs font-semibold text-[#2563EB]">
+                                  {lvlInfo.badgeText}
+                                </span>
+                              </div>
                               <button
                                 type="button"
                                 onClick={() => onOpenVerify(cert.certificateId)}
@@ -1321,14 +1534,19 @@ export function WorkshopMVP({
                             <tr className="bg-[#F8FAFC] border-b border-[#E5EAF2] text-[#475569] font-semibold">
                               <th className="p-3">सहभागीको नाम</th>
                               <th className="p-3">मोबाइल नं (निजी)</th>
+                              <th className="p-3">प्रमाणपत्र प्रकार (Type)</th>
                               <th className="p-3">प्रमाणपत्र तह</th>
                               <th className="p-3">Certificate ID</th>
                               <th className="p-3">स्थिति / कार्य</th>
                             </tr>
                           </thead>
                           <tbody className="divide-y divide-[#E5EAF2]">
-                            {adminCertificates.map((cert) => {
+                            {filteredAdminCertificates.map((cert) => {
                               const lvlInfo = getCertificateLevelDisplayInfo(cert.certificateLevel);
+                              const typeMeta = getAdminCertificateTypeMeta(
+                                cert.certificateType,
+                                cert.rawCertificateType
+                              );
                               return (
                                 <tr key={cert.certificateId}>
                                   <td className="p-3 font-semibold text-[#172033]">
@@ -1336,6 +1554,22 @@ export function WorkshopMVP({
                                   </td>
                                   <td className="p-3 font-mono text-xs text-[#172033]">
                                     {cert.phoneNumber || '—'}
+                                  </td>
+                                  <td className="p-3">
+                                    <span
+                                      className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold whitespace-nowrap ${
+                                        typeMeta.normalizedType === 'AISIKAU_LMS'
+                                          ? 'bg-[#0D1B3E] text-[#FDE68A]'
+                                          : 'bg-[#DBEAFE] text-[#1E3A8A]'
+                                      }`}
+                                    >
+                                      {typeMeta.normalizedType}
+                                    </span>
+                                    {typeMeta.isLegacyAlias && (
+                                      <span className="block text-[10px] font-mono text-[#64748B] mt-0.5">
+                                        legacy: lms_regular
+                                      </span>
+                                    )}
                                   </td>
                                   <td className="p-3 text-xs font-semibold text-[#2563EB]">
                                     {lvlInfo.badgeText}
@@ -1784,7 +2018,7 @@ export function WorkshopMVP({
                             <span className="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#2563EB] text-white">
                               {meta.badgeText}
                             </span>
-                            {validCert && (
+                            {isWardCertificateVisible && validCert && (
                               <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#DCFCE7] text-[#15803D]">
                                 <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
                                 प्रमाणपत्र प्राप्त
@@ -1852,7 +2086,7 @@ export function WorkshopMVP({
                             {isSelected ? 'छानिएको तह' : 'यो तह छान्नुहोस्'}
                           </button>
 
-                          {validCert && (
+                          {isWardCertificateVisible && validCert && (
                             <button
                               type="button"
                               onClick={() => handleOpenCertificateSection(lvlId)}
@@ -2313,7 +2547,7 @@ export function WorkshopMVP({
                               : 'निराश नहुनुहोस्! ६०% उत्तीर्ण मापदण्ड पूरा गर्न अझै केही अभ्यास आवश्यक देखियो। तलका विकल्पबाट पाठ दोहोर्‍याउन, अभ्यास क्विज खेल्न वा तुरुन्त पुनः प्रयास गर्न सक्नुहुन्छ। उत्तीर्ण भएपछि मात्र प्रमाणपत्र जारी हुन्छ।'}
                           </p>
 
-                          {latestResult.reusedExistingCertificate && (
+                          {isWardCertificateVisible && latestResult.reusedExistingCertificate && (
                             <p className="text-xs font-semibold text-[#2563EB] bg-white/90 border border-[#2563EB]/25 px-3 py-2 rounded-xl inline-block">
                               तपाईँको यस तहको वैध प्रमाणपत्र पहिले नै सुरक्षित छ (डुप्लिकेट प्रमाणपत्र बनाइएको छैन) — नयाँ प्रयास र सर्वोत्कृष्ट नतिजा भने इतिहासमा सुरक्षित गरिएको छ।
                             </p>
@@ -2346,39 +2580,53 @@ export function WorkshopMVP({
 
                           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3.5">
                             {/* 1. GET CERTIFICATE */}
-                            <div className="p-4 rounded-xl bg-white border border-[#86EFAC] flex flex-col justify-between space-y-3">
-                              <div className="space-y-1">
-                                <span className="text-[11px] font-bold text-[#15803D]">
-                                  १. प्रमाणपत्र (Get Certificate)
-                                </span>
-                                <p className="text-xs text-[#475569]">
-                                  तपाईँले उत्तीर्ण गर्नुभएको {resultMeta.englishLabel} को अङ्क-रहित QR प्रमाणपत्र हेर्नुहोस्, डाउनलोड गर्नुहोस् वा प्रिन्ट गर्नुहोस्।
-                                </p>
+                            {(isWardCertificateVisible || isRegularCertificateVisible) && (
+                              <div className="p-4 rounded-xl bg-white border border-[#86EFAC] flex flex-col justify-between space-y-3">
+                                <div className="space-y-1">
+                                  <span className="text-[11px] font-bold text-[#15803D]">
+                                    १. प्रमाणपत्र (Get Certificate)
+                                  </span>
+                                  <p className="text-xs text-[#475569]">
+                                    तपाईँले उत्तीर्ण गर्नुभएको {resultMeta.englishLabel} को अङ्क-रहित QR प्रमाणपत्र हेर्नुहोस्, डाउनलोड गर्नुहोस् वा प्रिन्ट गर्नुहोस्।
+                                  </p>
+                                </div>
+                                <div className="space-y-2">
+                                  <button
+                                    type="button"
+                                    onClick={() => handleOpenCertificateSection(latestResult.level)}
+                                    className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white bg-[#15803D] hover:bg-[#166534] rounded-xl cursor-pointer"
+                                  >
+                                    <Award className="w-4 h-4" aria-hidden="true" />
+                                    <span>प्रमाणपत्र प्राप्त गर्नुहोस्</span>
+                                  </button>
+                                  {isWardCertificateVisible && (
+                                    <button
+                                      type="button"
+                                      disabled={
+                                        !getEligibilityForCertificate(
+                                          validCertificatesByLevel[latestResult.level]
+                                        ).allowed
+                                      }
+                                      aria-disabled={
+                                        !getEligibilityForCertificate(
+                                          validCertificatesByLevel[latestResult.level]
+                                        ).allowed
+                                      }
+                                      onClick={() =>
+                                        handleOpenCertificateShare(
+                                          latestResult.level,
+                                          validCertificatesByLevel[latestResult.level]
+                                        )
+                                      }
+                                      className="w-full inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-semibold text-[#15803D] bg-[#F0FDF4] hover:bg-[#DCFCE7] border border-[#15803D]/35 rounded-xl cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-[#F0FDF4]"
+                                    >
+                                      <Share2 className="w-3.5 h-3.5" aria-hidden="true" />
+                                      <span>सफलता सेयर गर्नुहोस् (Share)</span>
+                                    </button>
+                                  )}
+                                </div>
                               </div>
-                              <div className="space-y-2">
-                                <button
-                                  type="button"
-                                  onClick={() => handleOpenCertificateSection(latestResult.level)}
-                                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white bg-[#15803D] hover:bg-[#166534] rounded-xl cursor-pointer"
-                                >
-                                  <Award className="w-4 h-4" aria-hidden="true" />
-                                  <span>प्रमाणपत्र प्राप्त गर्नुहोस्</span>
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    handleOpenCertificateShare(
-                                      latestResult.level,
-                                      validCertificatesByLevel[latestResult.level]
-                                    )
-                                  }
-                                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-semibold text-[#15803D] bg-[#F0FDF4] hover:bg-[#DCFCE7] border border-[#15803D]/35 rounded-xl cursor-pointer"
-                                >
-                                  <Share2 className="w-3.5 h-3.5" aria-hidden="true" />
-                                  <span>सफलता सेयर गर्नुहोस् (Share)</span>
-                                </button>
-                              </div>
-                            </div>
+                            )}
 
                             {/* 2. RETAKE THE EXAM */}
                             <div className="p-4 rounded-xl bg-white border border-[#CBD5E1] flex flex-col justify-between space-y-3">
@@ -2441,7 +2689,7 @@ export function WorkshopMVP({
                                   <span>{resultMeta.nextLevelButtonLabel}</span>
                                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
                                 </button>
-                              ) : (
+                              ) : isWardCertificateVisible || isRegularCertificateVisible ? (
                                 <button
                                   type="button"
                                   onClick={() => handleOpenCertificateSection('advanced')}
@@ -2450,7 +2698,7 @@ export function WorkshopMVP({
                                   <Trophy className="w-4 h-4" aria-hidden="true" />
                                   <span>Master प्रमाणपत्र हेर्नुहोस्</span>
                                 </button>
-                              )}
+                              ) : null}
                             </div>
                           </div>
                         </div>
@@ -2635,8 +2883,37 @@ export function WorkshopMVP({
               )}
             </div>
 
-            {/* 3. My Certificates — Earned Certificates Only (Always Accessible, Zero Marks, Zero Phone on Card/QR) */}
-            {isVerifiedUser && (
+            {/* 2B. Regular Ai Sikau LMS Certificate (Independent of Offline Workshop & Ward Official Certificate) */}
+            {isVerifiedUser && user && (
+              <RegularLmsCertificateSection
+                userUid={user.uid}
+                isVerifiedUser={isVerifiedUser}
+                confirmedName={confirmedName}
+                phoneInput={phoneInput}
+                fallbackLearnerName={profile?.displayName || user.displayName || undefined}
+                attempts={myAttempts}
+                regularCertificates={regularCertificates}
+                cloudSyncedCertificateIds={cloudSyncedCertificateIds}
+                siteSettings={siteSettings}
+                siteSettingsStatus={siteSettingsStatus}
+                isWardCertificateVisible={isWardCertificateVisible}
+                onCertificateIssued={(newCert) => {
+                  setCloudSyncedCertificateIds((prev) => {
+                    const next = new Set(prev);
+                    next.add(newCert.certificateId);
+                    return next;
+                  });
+                  setMyCertificates((prev) => [
+                    newCert,
+                    ...prev.filter((c) => c.certificateId !== newCert.certificateId),
+                  ]);
+                }}
+                onOpenVerify={onOpenVerify}
+              />
+            )}
+
+            {/* 3. Ward Official Certificates — Completely hidden from learners when Ward toggle is OFF */}
+            {isVerifiedUser && isWardCertificateVisible && (
               <div
                 id="my-certificates-section"
                 className="bg-white rounded-2xl border border-[#E5EAF2] p-6 sm:p-8 shadow-xs space-y-6"
@@ -2667,7 +2944,7 @@ export function WorkshopMVP({
                   </div>
                 )}
 
-                {myCertificates.length === 0 ? (
+                {wardCertificates.length === 0 ? (
                   <div className="p-5 rounded-xl bg-[#F8FAFC] border border-dashed border-[#CBD5E1] text-xs sm:text-sm text-[#475569] print:hidden">
                     तपाईँको खातामा हालसम्म कुनै प्रमाणपत्र जारी भएको छैन। माथिको कुनै पनि तहको मूल्याङ्कन (≥६०%) पास गरेपछि तपाईँको प्रमाणपत्र यहाँ सुरक्षित रूपमा देखिनेछ।
                   </div>
@@ -2675,7 +2952,7 @@ export function WorkshopMVP({
                   <>
                     {/* Summary List of Signed-in Learner's Actual Certificates */}
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4 print:hidden">
-                      {myCertificates.map((cert) => {
+                      {wardCertificates.map((cert) => {
                         const meta = getCertificateLevelDisplayInfo(cert.certificateLevel);
                         const isValid = cert.status === 'valid';
                         const isCloudVerified = cloudSyncedCertificateIds.has(cert.certificateId);
@@ -2776,10 +3053,12 @@ export function WorkshopMVP({
                               {isValid && (
                                 <button
                                   type="button"
+                                  disabled={!getEligibilityForCertificate(cert).allowed}
+                                  aria-disabled={!getEligibilityForCertificate(cert).allowed}
                                   onClick={() =>
                                     handleOpenCertificateShare(cert.certificateLevel, cert)
                                   }
-                                  className="min-h-[44px] inline-flex items-center justify-center gap-1 px-3 py-2 text-xs font-semibold text-[#15803D] bg-[#F0FDF4] hover:bg-[#DCFCE7] border border-[#15803D]/35 rounded-xl cursor-pointer"
+                                  className="min-h-[44px] inline-flex items-center justify-center gap-1 px-3 py-2 text-xs font-semibold text-[#15803D] bg-[#F0FDF4] hover:bg-[#DCFCE7] border border-[#15803D]/35 rounded-xl cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-[#F0FDF4]"
                                 >
                                   <Share2 className="w-3.5 h-3.5" aria-hidden="true" />
                                   <span>सेयर (Share)</span>
@@ -2800,13 +3079,42 @@ export function WorkshopMVP({
                         );
                         return (
                           <div className="space-y-5">
-                            <div className="p-5 rounded-2xl bg-[#F0FDF4] border border-[#15803D]/30 flex flex-wrap items-center justify-between gap-4 print:hidden">
+                            {!activeCertEligibility.allowed && (
+                              <div className="p-4 rounded-xl bg-[#FEF3C7] border border-[#FDE68A] text-[#92400E] text-xs sm:text-sm font-medium flex items-start gap-2.5 print:hidden">
+                                <AlertTriangle className="w-5 h-5 shrink-0 text-[#D97706]" aria-hidden="true" />
+                                <div>
+                                  <strong>स्याम्पल प्रमाणपत्र प्रिभ्यू (Sample Certificate Preview)</strong>
+                                  <p className="mt-0.5 text-[#B45309]">
+                                    {isEnglish
+                                      ? activeCertEligibility.reasonEn
+                                      : activeCertEligibility.reasonNe}
+                                  </p>
+                                </div>
+                              </div>
+                            )}
+                            <div
+                              className={`p-5 rounded-2xl border flex flex-wrap items-center justify-between gap-4 print:hidden ${
+                                activeCertEligibility.allowed
+                                  ? 'bg-[#F0FDF4] border-[#15803D]/30'
+                                  : 'bg-[#F8FAFC] border-[#CBD5E1]'
+                              }`}
+                            >
                               <div>
-                                <span className="inline-block bg-[#DCFCE7] text-[#15803D] text-xs font-bold px-3 py-1 rounded-full">
-                                  {certMeta.badgeText} · {displayedCertificate.certificateId} · स्थिति: मान्य (Valid)
+                                <span
+                                  className={`inline-block text-xs font-bold px-3 py-1 rounded-full ${
+                                    activeCertEligibility.allowed
+                                      ? 'bg-[#DCFCE7] text-[#15803D]'
+                                      : 'bg-[#FEF3C7] text-[#92400E]'
+                                  }`}
+                                >
+                                  {activeCertEligibility.allowed
+                                    ? `${certMeta.badgeText} · ${displayedCertificate.certificateId} · स्थिति: मान्य (Valid)`
+                                    : `${certMeta.badgeText} · ${displayedCertificate.certificateId} · स्याम्पल प्रिभ्यू मात्र (Sample Preview Only)`}
                                 </span>
                                 <h3 className="font-bold text-[#172033] text-base sm:text-lg mt-1">
-                                  {certMeta.printButtonLabel} तयार छ
+                                  {activeCertEligibility.allowed
+                                    ? `${certMeta.printButtonLabel} तयार छ`
+                                    : 'डाउनलोड र प्रिन्ट हाल बन्द छ (Sample Only)'}
                                 </h3>
                               </div>
 
@@ -2836,8 +3144,9 @@ export function WorkshopMVP({
                                 <button
                                   type="button"
                                   onClick={() => void handleDownloadCertificatePdf(displayedCertificate)}
-                                  disabled={isDownloadingCert}
-                                  className="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 text-xs sm:text-sm font-semibold text-white bg-[#1E3A8A] hover:bg-[#172554] rounded-xl shadow-xs cursor-pointer disabled:opacity-50"
+                                  disabled={isDownloadingCert || !activeCertEligibility.allowed}
+                                  aria-disabled={isDownloadingCert || !activeCertEligibility.allowed}
+                                  className="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 text-xs sm:text-sm font-semibold text-white bg-[#1E3A8A] hover:bg-[#172554] rounded-xl shadow-xs cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-[#1E3A8A]"
                                 >
                                   {downloadingFormat === 'pdf' ? (
                                     <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
@@ -2854,8 +3163,9 @@ export function WorkshopMVP({
                                 <button
                                   type="button"
                                   onClick={() => void handleDownloadCertificate(displayedCertificate)}
-                                  disabled={isDownloadingCert}
-                                  className="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 text-xs sm:text-sm font-semibold text-white bg-[#15803D] hover:bg-[#166534] rounded-xl shadow-xs cursor-pointer disabled:opacity-50"
+                                  disabled={isDownloadingCert || !activeCertEligibility.allowed}
+                                  aria-disabled={isDownloadingCert || !activeCertEligibility.allowed}
+                                  className="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 text-xs sm:text-sm font-semibold text-white bg-[#15803D] hover:bg-[#166534] rounded-xl shadow-xs cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-[#15803D]"
                                 >
                                   {downloadingFormat === 'png' ? (
                                     <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
@@ -2871,13 +3181,15 @@ export function WorkshopMVP({
 
                                 <button
                                   type="button"
+                                  disabled={!activeCertEligibility.allowed}
+                                  aria-disabled={!activeCertEligibility.allowed}
                                   onClick={() =>
                                     handleOpenCertificateShare(
                                       displayedCertificate.certificateLevel,
                                       displayedCertificate
                                     )
                                   }
-                                  className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#15803D] bg-white hover:bg-[#DCFCE7]/50 border border-[#15803D]/40 rounded-xl shadow-xs cursor-pointer"
+                                  className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#15803D] bg-white hover:bg-[#DCFCE7]/50 border border-[#15803D]/40 rounded-xl shadow-xs cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-white"
                                 >
                                   <Share2 className="w-4 h-4" aria-hidden="true" />
                                   <span>सेयर (Share)</span>
@@ -2885,8 +3197,10 @@ export function WorkshopMVP({
 
                                 <button
                                   type="button"
+                                  disabled={!activeCertEligibility.allowed}
+                                  aria-disabled={!activeCertEligibility.allowed}
                                   onClick={() => handleSafePrint(displayedCertificate)}
-                                  className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#172033] bg-white hover:bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl shadow-xs cursor-pointer"
+                                  className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#172033] bg-white hover:bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl shadow-xs cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-white"
                                 >
                                   <Printer className="w-4 h-4" aria-hidden="true" />
                                   <span>प्रिन्ट गर्नुहोस् (Print)</span>
@@ -2907,11 +3221,19 @@ export function WorkshopMVP({
                               </div>
                             </div>
 
+                            {!activeCertEligibility.allowed && (
+                              <div className="hidden print:block certificate-print-blocked-notice">
+                                <strong>प्रिन्ट उपलब्ध छैन (Printing Unavailable)</strong>
+                                <p>{activeCertEligibility.reasonNe}</p>
+                              </div>
+                            )}
+
                             {/* Shared Printable Mark-Free & Phone-Free A4 Landscape Certificate Card */}
                             <MunicipalCertificateCard
                               id="printable-certificate"
                               certificate={displayedCertificate}
                               template={certTemplate}
+                              isSamplePreview={!activeCertEligibility.allowed}
                               verificationUrl={buildCertificateVerificationUrl(
                                 displayedCertificate.certificateId
                               )}

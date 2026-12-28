@@ -18,7 +18,8 @@ import {
   mergeEnrichedLessonsWithCms,
   mergeSiteSettingsWithCms,
 } from '../lib/cms/cmsTypes';
-import { EMPTY_CMS_SNAPSHOT, loadCmsSnapshot } from '../lib/cms/cmsFirestore';
+import { EMPTY_CMS_SNAPSHOT, loadCmsSnapshotDetailed } from '../lib/cms/cmsFirestore';
+import { SiteSettingsAvailabilityStatus } from '../lib/exam/certificateEligibility';
 import {
   checkUserAdminStatus,
   isBootstrappedAdminEmail,
@@ -30,6 +31,7 @@ interface CmsContentContextValue {
   adminChecking: boolean;
   snapshot: CmsSnapshot;
   siteSettings: CmsSiteSettings;
+  siteSettingsStatus: SiteSettingsAvailabilityStatus;
   levels: CourseLevel[];
   enrichedLessons: Record<string, MergedEnrichedLesson>;
   refreshCms: () => Promise<void>;
@@ -43,6 +45,8 @@ export function CmsContentProvider({ children }: { children: ReactNode }) {
   const [adminChecking, setAdminChecking] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
   const [snapshot, setSnapshot] = useState<CmsSnapshot>(EMPTY_CMS_SNAPSHOT);
+  const [siteSettingsStatus, setSiteSettingsStatus] =
+    useState<SiteSettingsAvailabilityStatus>('loading');
 
   useEffect(() => {
     let active = true;
@@ -81,10 +85,13 @@ export function CmsContentProvider({ children }: { children: ReactNode }) {
   const refreshCms = useCallback(async () => {
     setCmsLoading(true);
     try {
-      const next = await loadCmsSnapshot(isAdmin);
-      setSnapshot(next);
+      const next = await loadCmsSnapshotDetailed(isAdmin);
+      setSnapshot(next.snapshot);
+      setSiteSettingsStatus(next.siteSettingsStatus);
     } catch {
-      // Keep bundled defaults cleanly if offline or network is unavailable
+      // Keep bundled defaults cleanly if offline or network is unavailable,
+      // while marking site settings unavailable so gated features fail closed.
+      setSiteSettingsStatus('unavailable');
     } finally {
       setCmsLoading(false);
     }
@@ -118,6 +125,7 @@ export function CmsContentProvider({ children }: { children: ReactNode }) {
         adminChecking,
         snapshot,
         siteSettings,
+        siteSettingsStatus,
         levels,
         enrichedLessons,
         refreshCms,
@@ -137,6 +145,7 @@ export function useCmsContent(): CmsContentContextValue {
       adminChecking: false,
       snapshot: EMPTY_CMS_SNAPSHOT,
       siteSettings: DEFAULT_CMS_SITE_SETTINGS,
+      siteSettingsStatus: 'unavailable',
       levels: COURSE_LEVELS,
       enrichedLessons: mergeEnrichedLessonsWithCms({}, COURSE_LEVELS, false),
       refreshCms: async () => {},

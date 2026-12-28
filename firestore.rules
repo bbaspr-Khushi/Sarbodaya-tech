@@ -223,6 +223,18 @@ service cloud.firestore {
         && data.submittedAt is timestamp;
     }
 
+    function isValidCertificateType(val) {
+      return val is string && val in ['ward_official', 'lms_regular', 'AISIKAU_LMS'];
+    }
+
+    function isValidNewCertificateType(val) {
+      return val is string && val in ['ward_official', 'AISIKAU_LMS'];
+    }
+
+    function certificateTypeOrDefault(data) {
+      return ('certificateType' in data) ? data.certificateType : 'ward_official';
+    }
+
     function isValidPrivateCertificate(data, certificateId) {
       return data.keys().hasAll([
           'certificateId',
@@ -241,6 +253,7 @@ service cloud.firestore {
           'learnerName',
           'phoneNumber',
           'certificateLevel',
+          'certificateType',
           'status',
           'issuedAt'
         ])
@@ -251,6 +264,7 @@ service cloud.firestore {
         && isNonBlankString(data.learnerName, 2, 80)
         && isValidNepalPhone(data.phoneNumber)
         && isValidLevelId(data.certificateLevel)
+        && (!('certificateType' in data) || isValidCertificateType(data.certificateType))
         && isValidCertificateStatus(data.status)
         && data.issuedAt is timestamp;
     }
@@ -267,6 +281,7 @@ service cloud.firestore {
           'certificateId',
           'learnerName',
           'certificateLevel',
+          'certificateType',
           'status',
           'issuedAt'
         ])
@@ -274,6 +289,7 @@ service cloud.firestore {
         && data.certificateId == certificateId
         && isNonBlankString(data.learnerName, 2, 80)
         && isValidLevelId(data.certificateLevel)
+        && (!('certificateType' in data) || isValidCertificateType(data.certificateType))
         && isValidCertificateStatus(data.status)
         && data.issuedAt is timestamp;
     }
@@ -345,6 +361,8 @@ service cloud.firestore {
           'footerTagline',
           'aiPlannerEnabled',
           'certificatePortalEnabled',
+          'certificatePrintDownloadEnabled',
+          'regularCertificateEnabled',
           'updatedBy',
           'updatedAt'
         ])
@@ -367,6 +385,52 @@ service cloud.firestore {
         && isNonBlankString(data.footerTagline, 1, 240)
         && data.aiPlannerEnabled is bool
         && data.certificatePortalEnabled is bool
+        && (!('certificatePrintDownloadEnabled' in data) || data.certificatePrintDownloadEnabled is bool)
+        && (!('regularCertificateEnabled' in data) || data.regularCertificateEnabled is bool)
+        && isValidId(data.updatedBy)
+        && data.updatedBy == request.auth.uid
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidRegularSignatureConfig(data, configId) {
+      return configId == 'signature'
+        && data.keys().hasAll([
+          'configId',
+          'signatureImageUrl',
+          'signerName',
+          'signerDesignation',
+          'organizationLabel',
+          'authorizedConfirmed',
+          'updatedBy',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'configId',
+          'signatureImageUrl',
+          'signatureStoragePath',
+          'signatureContentType',
+          'signatureFileSizeBytes',
+          'signatureFileName',
+          'signerName',
+          'signerDesignation',
+          'organizationLabel',
+          'authorizedConfirmed',
+          'updatedBy',
+          'updatedAt'
+        ])
+        && data.configId == 'signature'
+        && data.signatureImageUrl is string
+        && isOptionalHttpsUrl(data.signatureImageUrl)
+        && !data.signatureImageUrl.matches('^data:.*')
+        && (!('signatureStoragePath' in data) || (data.signatureStoragePath is string && data.signatureStoragePath.size() <= 200))
+        && (!('signatureContentType' in data) || (data.signatureContentType is string && data.signatureContentType in ['image/png', 'image/jpeg']))
+        && (!('signatureFileSizeBytes' in data) || (data.signatureFileSizeBytes is int && data.signatureFileSizeBytes > 0 && data.signatureFileSizeBytes <= 2097152))
+        && (!('signatureFileName' in data) || (data.signatureFileName is string && data.signatureFileName.size() <= 120))
+        && data.signerName is string
+        && data.signerName.size() <= 80
+        && isNonBlankString(data.signerDesignation, 1, 80)
+        && isNonBlankString(data.organizationLabel, 1, 100)
+        && data.authorizedConfirmed is bool
         && isValidId(data.updatedBy)
         && data.updatedBy == request.auth.uid
         && data.updatedAt is timestamp;
@@ -632,6 +696,7 @@ service cloud.firestore {
       allow create: if isValidId(certificateId)
         && isVerifiedUser()
         && isValidPrivateCertificate(incoming(), certificateId)
+        && (!('certificateType' in incoming()) || isValidNewCertificateType(incoming().certificateType))
         && incoming().userId == request.auth.uid
         && incoming().status == 'valid'
         && incoming().issuedAt == request.time
@@ -643,6 +708,7 @@ service cloud.firestore {
         && getAfter(/databases/$(database)/documents/certificateVerifications/$(certificateId)).data.certificateId == incoming().certificateId
         && getAfter(/databases/$(database)/documents/certificateVerifications/$(certificateId)).data.learnerName == incoming().learnerName
         && getAfter(/databases/$(database)/documents/certificateVerifications/$(certificateId)).data.certificateLevel == incoming().certificateLevel
+        && certificateTypeOrDefault(getAfter(/databases/$(database)/documents/certificateVerifications/$(certificateId)).data) == certificateTypeOrDefault(incoming())
         && getAfter(/databases/$(database)/documents/certificateVerifications/$(certificateId)).data.status == incoming().status
         && getAfter(/databases/$(database)/documents/certificateVerifications/$(certificateId)).data.issuedAt == incoming().issuedAt;
 
@@ -656,6 +722,7 @@ service cloud.firestore {
         && incoming().learnerName == existing().learnerName
         && incoming().phoneNumber == existing().phoneNumber
         && incoming().certificateLevel == existing().certificateLevel
+        && certificateTypeOrDefault(incoming()) == certificateTypeOrDefault(existing())
         && incoming().issuedAt == existing().issuedAt
         && incoming().diff(existing()).affectedKeys().hasOnly(['status'])
         && existsAfter(/databases/$(database)/documents/certificateVerifications/$(certificateId))
@@ -672,12 +739,14 @@ service cloud.firestore {
       allow create: if isValidId(certificateId)
         && isVerifiedUser()
         && isValidPublicCertificateVerification(incoming(), certificateId)
+        && (!('certificateType' in incoming()) || isValidNewCertificateType(incoming().certificateType))
         && incoming().status == 'valid'
         && incoming().issuedAt == request.time
         && existsAfter(/databases/$(database)/documents/certificates/$(certificateId))
         && getAfter(/databases/$(database)/documents/certificates/$(certificateId)).data.userId == request.auth.uid
         && getAfter(/databases/$(database)/documents/certificates/$(certificateId)).data.learnerName == incoming().learnerName
         && getAfter(/databases/$(database)/documents/certificates/$(certificateId)).data.certificateLevel == incoming().certificateLevel
+        && certificateTypeOrDefault(getAfter(/databases/$(database)/documents/certificates/$(certificateId)).data) == certificateTypeOrDefault(incoming())
         && getAfter(/databases/$(database)/documents/certificates/$(certificateId)).data.status == incoming().status
         && getAfter(/databases/$(database)/documents/certificates/$(certificateId)).data.issuedAt == incoming().issuedAt;
 
@@ -688,6 +757,7 @@ service cloud.firestore {
         && incoming().certificateId == existing().certificateId
         && incoming().learnerName == existing().learnerName
         && incoming().certificateLevel == existing().certificateLevel
+        && certificateTypeOrDefault(incoming()) == certificateTypeOrDefault(existing())
         && incoming().issuedAt == existing().issuedAt
         && incoming().diff(existing()).affectedKeys().hasOnly(['status'])
         && existsAfter(/databases/$(database)/documents/certificates/$(certificateId))
@@ -748,6 +818,20 @@ service cloud.firestore {
         && incoming().updatedAt == request.time;
 
       allow delete: if isValidId(lessonId) && isAdmin();
+    }
+
+    // Regular LMS Certificate Signature Metadata (single doc 'signature'; no base64 allowed)
+    match /regularCertificateConfig/{configId} {
+      allow get: if isValidId(configId) && configId == 'signature';
+      allow list: if false;
+
+      allow create, update: if isValidId(configId)
+        && configId == 'signature'
+        && isAdmin()
+        && isValidRegularSignatureConfig(incoming(), configId)
+        && incoming().updatedAt == request.time;
+
+      allow delete: if isValidId(configId) && configId == 'signature' && isAdmin();
     }
   }
 }
