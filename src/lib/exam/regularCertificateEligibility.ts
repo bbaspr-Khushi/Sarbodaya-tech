@@ -7,6 +7,8 @@ export type StoredCertificateType = CertificateType | typeof LEGACY_REGULAR_CERT
 
 export interface RegularCertificateSettingsConfig {
   regularCertificateEnabled?: boolean;
+  requireAllLessonsCompleted?: boolean;
+  requireQuizOrExamPass?: boolean;
 }
 
 export interface RegularCertificateCandidate {
@@ -180,6 +182,209 @@ export function evaluateRegularCertificateEligibility(
       'SAMPLE_CERTIFICATE',
       'यो केवल नमुना (Sample) प्रमाणपत्र हो; डाउनलोड वा प्रिन्ट गर्न सकिँदैन।',
       'This is a sample preview certificate and cannot be downloaded or printed.'
+    );
+  }
+
+  if (isIssued !== true) {
+    return denyRegular(
+      'CERTIFICATE_NOT_ISSUED',
+      'यो प्रमाणपत्र अनलाइन प्रमाणीकरण प्रणालीमा दर्ता हुन बाँकी छ।',
+      'This certificate is not yet registered in the online verification system.'
+    );
+  }
+
+  if (certificate.status === 'revoked') {
+    return denyRegular(
+      'CERTIFICATE_REVOKED',
+      'यो प्रमाणपत्र रद्द (Revoked) गरिएको छ; डाउनलोड वा प्रिन्ट गर्न सकिँदैन।',
+      'This certificate has been revoked and cannot be downloaded or printed.'
+    );
+  }
+
+  if (certificate.status !== 'valid') {
+    return denyRegular(
+      'CERTIFICATE_NOT_ISSUED',
+      'प्रमाणपत्रको स्थिति मान्य नभएकाले डाउनलोड वा प्रिन्ट गर्न सकिँदैन।',
+      'This certificate does not have a valid status.'
+    );
+  }
+
+  return {
+    allowed: true,
+    mode: 'official',
+    certificateType: REGULAR_CERTIFICATE_TYPE,
+    reasonCode: 'ELIGIBLE',
+    reasonNe: 'तपाईँको Ai Sikau नियमित LMS प्रमाणपत्र डाउनलोड, PDF, PNG र प्रिन्टका लागि तयार छ।',
+    reasonEn: 'Your Ai Sikau Regular LMS Certificate is ready for download, PDF, PNG, and printing.',
+  };
+}
+
+/**
+ * Evaluates whether a learner is eligible to ISSUE a new Regular LMS Certificate.
+ * Strictly enforces the Admin `regularCertificateEnabled` ON/OFF toggle and blocks
+ * duplicate issuance if a valid Regular certificate for the level already exists.
+ */
+export function evaluateRegularCertificateIssuance(input: {
+  siteSettings: RegularCertificateSettingsConfig | null | undefined;
+  availabilityStatus?: SiteSettingsAvailabilityStatus;
+  isVerifiedUser?: boolean;
+  learnerEligible?: boolean;
+  hasExistingValidForLevel?: boolean;
+  allLessonsCompleted?: boolean;
+  passedQuizOrExam?: boolean;
+}): RegularCertificateEligibilityResult {
+  const {
+    siteSettings,
+    availabilityStatus,
+    isVerifiedUser,
+    learnerEligible,
+    hasExistingValidForLevel,
+    allLessonsCompleted,
+    passedQuizOrExam,
+  } = input;
+
+  if (availabilityStatus === 'unavailable') {
+    return denyRegular(
+      'SETTINGS_UNAVAILABLE',
+      'प्रणाली सेटिङ हाल उपलब्ध नभएकाले नयाँ नियमित LMS प्रमाणपत्र जारी गर्न अस्थायी रूपमा रोकिएको छ।',
+      'Platform settings are currently unavailable. New Regular LMS certificate issuance is temporarily paused.'
+    );
+  }
+
+  if (availabilityStatus === 'loading') {
+    return denyRegular(
+      'SETTINGS_UNAVAILABLE',
+      'प्रमाणपत्र सेटिङ लोड हुँदैछ। कृपया एकछिन प्रतीक्षा गर्नुहोस्।',
+      'Certificate settings are loading. Please wait a moment.'
+    );
+  }
+
+  if (availabilityStatus === 'loaded') {
+    if (!siteSettings) {
+      return denyRegular(
+        'SETTINGS_INVALID',
+        'प्रमाणपत्र सेटिङ अमान्य छ। नयाँ नियमित LMS प्रमाणपत्र जारी हाल बन्द छ।',
+        'Certificate settings are invalid. New Regular LMS certificate issuance is disabled.'
+      );
+    }
+    if (
+      siteSettings.regularCertificateEnabled !== undefined &&
+      typeof siteSettings.regularCertificateEnabled !== 'boolean'
+    ) {
+      return denyRegular(
+        'SETTINGS_INVALID',
+        'नियमित प्रमाणपत्र सेटिङ अमान्य ढाँचामा छ।',
+        'Regular certificate setting has an invalid value.'
+      );
+    }
+    if (siteSettings.regularCertificateEnabled === false) {
+      return denyRegular(
+        'REGULAR_CERT_DISABLED',
+        'प्रशासकद्वारा नयाँ नियमित LMS प्रमाणपत्र जारी हाल बन्द (OFF) गरिएको छ। पहिले जारी भएका प्रमाणपत्रहरू यथावत डाउनलोड र प्रमाणीकरण गर्न सकिन्छ।',
+        'New Regular LMS certificate issuance is currently turned OFF by the administrator. Previously issued certificates remain downloadable and verifiable.'
+      );
+    }
+  } else if (siteSettings && siteSettings.regularCertificateEnabled === false) {
+    return denyRegular(
+      'REGULAR_CERT_DISABLED',
+      'प्रशासकद्वारा नयाँ नियमित LMS प्रमाणपत्र जारी हाल बन्द (OFF) गरिएको छ। पहिले जारी भएका प्रमाणपत्रहरू यथावत डाउनलोड र प्रमाणीकरण गर्न सकिन्छ।',
+      'New Regular LMS certificate issuance is currently turned OFF by the administrator. Previously issued certificates remain downloadable and verifiable.'
+    );
+  }
+
+  if (isVerifiedUser !== true || learnerEligible !== true) {
+    return denyRegular(
+      'LEARNER_INELIGIBLE',
+      'नियमित LMS प्रमाणपत्रका लागि कृपया प्रमाणित खाताबाट सम्बन्धित तहको मूल्याङ्कन (≥६०%) उत्तीर्ण गर्नुहोस्।',
+      'Complete and pass the required LMS assessment (≥60%) with a verified account to issue this certificate.'
+    );
+  }
+
+  const requireLessons = siteSettings?.requireAllLessonsCompleted !== false;
+  const requireQuiz = siteSettings?.requireQuizOrExamPass !== false;
+
+  if (requireLessons && allLessonsCompleted === false) {
+    return denyRegular(
+      'LEARNER_INELIGIBLE',
+      'नियमित LMS प्रमाणपत्र जारी गर्न यस तहका सबै पाठहरू (Lessons) पूरा भएको हुनुपर्छ।',
+      'You must complete all lessons for this level before issuing your Regular LMS Certificate.'
+    );
+  }
+
+  if (requireQuiz && passedQuizOrExam === false) {
+    return denyRegular(
+      'LEARNER_INELIGIBLE',
+      'नियमित LMS प्रमाणपत्र जारी गर्न यस तहको क्विज वा मास्टर परीक्षा कम्तीमा ६०% अङ्कले उत्तीर्ण भएको हुनुपर्छ।',
+      'You must pass the quiz or master exam (≥60%) for this level before issuing your Regular LMS Certificate.'
+    );
+  }
+
+  if (hasExistingValidForLevel) {
+    return {
+      allowed: false,
+      mode: 'official',
+      certificateType: REGULAR_CERTIFICATE_TYPE,
+      reasonCode: 'ELIGIBLE',
+      reasonNe: 'यस तहको नियमित LMS प्रमाणपत्र पहिले नै जारी भइसकेको छ।',
+      reasonEn: 'A valid Regular LMS Certificate has already been issued for this level.',
+    };
+  }
+
+  return {
+    allowed: true,
+    mode: 'official',
+    certificateType: REGULAR_CERTIFICATE_TYPE,
+    reasonCode: 'ELIGIBLE',
+    reasonNe: 'तपाईँ नियमित LMS प्रमाणपत्र जारी गर्न योग्य हुनुहुन्छ।',
+    reasonEn: 'You are eligible to issue your Regular LMS Certificate.',
+  };
+}
+
+/**
+ * Evaluates whether an already-issued Regular LMS Certificate (canonical 'AISIKAU_LMS'
+ * or legacy 'lms_regular') may be downloaded (PDF/PNG) or printed.
+ *
+ * Intentionally preserves access to previously issued valid certificates even when
+ * `regularCertificateEnabled` is OFF (which stops NEW issuance only).
+ * Still strictly blocks unverified users, sample IDs, unissued records, wrong types,
+ * and revoked certificates.
+ */
+export function evaluateRegularCertificateDownload(input: {
+  isVerifiedUser?: boolean;
+  isIssued?: boolean;
+  certificate?: RegularCertificateCandidate | null;
+}): RegularCertificateEligibilityResult {
+  const { isVerifiedUser, isIssued, certificate } = input;
+
+  if (isVerifiedUser !== true) {
+    return denyRegular(
+      'LEARNER_INELIGIBLE',
+      'प्रमाणपत्र डाउनलोड वा प्रिन्ट गर्न कृपया प्रमाणित खाताबाट लगइन गर्नुहोस्।',
+      'Please sign in with your verified account to download or print this certificate.'
+    );
+  }
+
+  if (!certificate || !certificate.certificateId || !certificate.certificateId.trim()) {
+    return denyRegular(
+      'CERTIFICATE_NOT_ISSUED',
+      'तपाईँको नियमित LMS प्रमाणपत्र अझै जारी भएको छैन।',
+      'Your Regular LMS Certificate has not been issued yet.'
+    );
+  }
+
+  if (normalizeCertificateType(certificate.certificateType) !== REGULAR_CERTIFICATE_TYPE) {
+    return denyRegular(
+      'WRONG_CERTIFICATE_TYPE',
+      'यो प्रमाणपत्र नियमित LMS प्रमाणपत्र होइन।',
+      'This certificate record is not a Regular LMS Certificate.'
+    );
+  }
+
+  if (isSampleCertificateId(certificate.certificateId)) {
+    return denyRegular(
+      'SAMPLE_CERTIFICATE',
+      'यो केवल नमुना (Sample) प्रमाणपत्र हो; आधिकारिक रूपमा डाउनलोड वा प्रिन्ट गर्न सकिँदैन।',
+      'This is a sample preview certificate and cannot be exported as an official certificate.'
     );
   }
 

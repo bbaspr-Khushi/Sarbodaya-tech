@@ -24,7 +24,7 @@ export function WhyAiSikauSection({ onOpenCertificate, onOpenVerify }: WhyAiSika
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10 sm:space-y-14">
         <div>
           <ScrollReveal className="max-w-2xl space-y-2 mb-7 sm:mb-12">
-            <p className="text-sm font-semibold text-[#2563EB]">{t('why.kicker')}</p>
+            <p className="font-label-nepali text-sm sm:text-[15px] font-semibold text-[#2563EB]">{t('why.kicker')}</p>
             <h2 className="font-display text-2xl sm:text-4xl font-bold text-[#172033] leading-tight">
               {t('why.heading')}
             </h2>
@@ -66,7 +66,7 @@ export function WhyAiSikauSection({ onOpenCertificate, onOpenVerify }: WhyAiSika
         <div className="rounded-2xl border border-[#C6D6EC] bg-gradient-to-br from-[#E2ECFB]/95 via-white/95 to-[#E6E3FA]/95 backdrop-blur-xs p-5 sm:p-10 shadow-sm">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-center">
             <div className="lg:col-span-7 space-y-3">
-              <p className="text-sm font-semibold text-[#8B5CF6] inline-flex items-center gap-2">
+              <p className="font-label-nepali text-sm sm:text-[15px] font-semibold text-[#8B5CF6] inline-flex items-center gap-2">
                 <Award className="w-4 h-4" aria-hidden="true" />
                 {t('why.certKicker')}
               </p>

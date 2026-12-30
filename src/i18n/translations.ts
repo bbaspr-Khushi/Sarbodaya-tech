@@ -64,6 +64,11 @@ const NE_DICT = {
   'nav.adminPanel': 'प्रशासक प्यानल',
   'nav.practice': 'अभ्यास',
   'nav.profile': 'प्रोफाइल',
+  'nav.myProfile': 'मेरो प्रोफाइल',
+  'nav.openProfileMenuAria': '{name} — प्रोफाइल मेनु खोल्नुहोस्',
+  'nav.workspaceAccessTitle': 'कार्यक्षेत्र पहुँच (Workspace Access)',
+  'nav.workspaceAccessDesc': 'आफ्नो सिकाइ ड्यासबोर्ड वा प्रशासकीय प्यानल यहाँबाट खोल्नुहोस्।',
+  'nav.openDashboardOverview': 'ड्यासबोर्ड खोल्नुहोस् (Dashboard)',
   'nav.login': 'लगइन',
   'nav.loginWithGoogle': 'Google बाट लगइन गर्नुहोस्',
   'nav.logout': 'लगआउट',
@@ -80,7 +85,7 @@ const NE_DICT = {
 
   // Hero
   'hero.tagline': 'Sarbodaya Tech · Ai Sikau सिकाइ प्लेटफर्म',
-  'hero.headline': 'AI सिकौँ। AI बुझौँ। AI प्रयोग गरौँ।',
+  'hero.headline': 'AI सिकौँ, बुझौँ र प्रयोग गरौँ।',
   'hero.subheadline': 'AI सीप विकास गरौँ। सिकाइ रूपान्तरण गरौँ। भविष्य निर्माण गरौँ।',
   'hero.lead':
     'कृत्रिम बुद्धिमत्तालाई सरल नेपालीमा बुझौँ, दैनिक जीवन, अध्ययन र शिक्षणमा व्यावहारिक प्रयोग गरौँ।',
@@ -523,6 +528,11 @@ const EN_DICT: Record<TranslationKey, string> = {
   'nav.adminPanel': 'Admin CMS',
   'nav.practice': 'Practice',
   'nav.profile': 'Profile',
+  'nav.myProfile': 'My Profile',
+  'nav.openProfileMenuAria': '{name} — Open profile menu',
+  'nav.workspaceAccessTitle': 'Workspace Access',
+  'nav.workspaceAccessDesc': 'Open your learning dashboard or authorized admin controls from your profile.',
+  'nav.openDashboardOverview': 'Open Dashboard',
   'nav.login': 'Sign In',
   'nav.loginWithGoogle': 'Sign in with Google',
   'nav.logout': 'Sign Out',

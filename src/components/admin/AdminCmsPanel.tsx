@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import {
   ArrowLeft,
   Award,
+  Building2,
   Layers,
   Lock,
   LogIn,
@@ -19,7 +20,26 @@ import { AdminSiteSettingsTab } from './AdminSiteSettingsTab';
 import { AdminInquiriesTab } from './AdminInquiriesTab';
 import { AdminExamCertificatesTab } from './AdminExamCertificatesTab';
 
-export type AdminSectionTab = 'courses' | 'videos' | 'site' | 'inquiries' | 'exams';
+const AdminRegularCertificateTab = lazy(() =>
+  import('./AdminRegularCertificateTab').then((m) => ({
+    default: m.AdminRegularCertificateTab,
+  }))
+);
+
+const AdminInstitutionalCertificatesTab = lazy(() =>
+  import('./AdminInstitutionalCertificatesTab').then((m) => ({
+    default: m.AdminInstitutionalCertificatesTab,
+  }))
+);
+
+export type AdminSectionTab =
+  | 'courses'
+  | 'videos'
+  | 'site'
+  | 'inquiries'
+  | 'regular_cert'
+  | 'institutional_cert'
+  | 'exams';
 
 interface AdminCmsPanelProps {
   onBackToHome: () => void;
@@ -35,7 +55,9 @@ const ADMIN_TABS: Array<{
   { id: 'videos', label: 'भिडियो र पाठ', icon: Video },
   { id: 'site', label: 'साइट र सेटिङ', icon: Sliders },
   { id: 'inquiries', label: 'सम्पर्क अनुरोध', icon: Mail },
-  { id: 'exams', label: 'परीक्षा र प्रमाणपत्र', icon: Award },
+  { id: 'regular_cert', label: 'Regular LMS Certificate', icon: Award },
+  { id: 'institutional_cert', label: 'Institutional Certificates', icon: Building2 },
+  { id: 'exams', label: 'परीक्षा र प्रमाणपत्र', icon: ShieldCheck },
 ];
 
 export function AdminCmsPanel({ onBackToHome, onOpenVerify }: AdminCmsPanelProps) {
@@ -203,6 +225,28 @@ export function AdminCmsPanel({ onBackToHome, onOpenVerify }: AdminCmsPanelProps
       {activeTab === 'videos' && user && <AdminVideosLessonsTab uid={user.uid} />}
       {activeTab === 'site' && user && <AdminSiteSettingsTab uid={user.uid} />}
       {activeTab === 'inquiries' && <AdminInquiriesTab />}
+      {activeTab === 'regular_cert' && user && (
+        <Suspense
+          fallback={
+            <div className="rounded-2xl bg-white border border-[#E5EAF2] p-8 text-center text-sm text-[#475569]">
+              Loading Regular LMS Certificate panel...
+            </div>
+          }
+        >
+          <AdminRegularCertificateTab uid={user.uid} />
+        </Suspense>
+      )}
+      {activeTab === 'institutional_cert' && user && (
+        <Suspense
+          fallback={
+            <div className="rounded-2xl bg-white border border-[#E5EAF2] p-8 text-center text-sm text-[#475569]">
+              Loading Institutional Certificates panel...
+            </div>
+          }
+        >
+          <AdminInstitutionalCertificatesTab uid={user.uid} />
+        </Suspense>
+      )}
       {activeTab === 'exams' && user && (
         <AdminExamCertificatesTab
           adminEmail={user.email}

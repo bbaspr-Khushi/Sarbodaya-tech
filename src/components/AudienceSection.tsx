@@ -70,7 +70,7 @@ export function AudienceSection({ onSelectLevel }: AudienceSectionProps) {
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <ScrollReveal className="max-w-2xl space-y-2 mb-6 sm:mb-10">
-          <p className="text-sm font-semibold text-[#2563EB]">{t('audience.kicker')}</p>
+          <p className="font-label-nepali text-sm sm:text-[15px] font-semibold text-[#2563EB]">{t('audience.kicker')}</p>
           <h2 className="font-display text-2xl sm:text-4xl font-bold text-[#172033] leading-tight">
             {t('audience.heading')}
           </h2>

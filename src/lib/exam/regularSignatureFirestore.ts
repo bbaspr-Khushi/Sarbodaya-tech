@@ -7,22 +7,43 @@ import {
   RegularSignatureError,
   sanitizeRegularSignatureSettings,
 } from './regularSignatureConfig';
+import { getRegularStaticAssetConfig } from './staticCertificateAssets';
 
 const CONFIG_COLLECTION = 'regularCertificateConfig';
 const SIGNATURE_DOC_ID = 'signature';
 
 export async function loadRegularSignatureConfig(): Promise<RegularLmsSignatureSettings> {
+  let base: RegularLmsSignatureSettings = { ...DEFAULT_REGULAR_LMS_SIGNATURE_SETTINGS };
   try {
     const snap = await getDoc(doc(db, CONFIG_COLLECTION, SIGNATURE_DOC_ID));
-    if (!snap.exists()) {
-      return { ...DEFAULT_REGULAR_LMS_SIGNATURE_SETTINGS };
+    if (snap.exists()) {
+      const raw = snap.data() as Partial<RegularLmsSignatureSettings>;
+      base = sanitizeRegularSignatureSettings(raw, DEFAULT_APPROVED_SIGNATURE_ORIGINS);
     }
-    const raw = snap.data() as Partial<RegularLmsSignatureSettings>;
-    return sanitizeRegularSignatureSettings(raw, DEFAULT_APPROVED_SIGNATURE_ORIGINS);
   } catch {
     // Fail softly to neutral placeholder defaults (never invent a signature or identity)
-    return { ...DEFAULT_REGULAR_LMS_SIGNATURE_SETTINGS };
+    base = { ...DEFAULT_REGULAR_LMS_SIGNATURE_SETTINGS };
   }
+
+  // Spark-Free MVP: overlay validated Base64-free static asset path config if set locally
+  const localStatic = getRegularStaticAssetConfig();
+  if (localStatic) {
+    return sanitizeRegularSignatureSettings(
+      {
+        ...base,
+        signatureImageUrl: localStatic.signatureImageUrl,
+        signerName: localStatic.signerName,
+        signerDesignation: localStatic.signerDesignation,
+        organizationLabel: localStatic.organizationLabel,
+        authorizedConfirmed: localStatic.authorizedConfirmed,
+        updatedBy: localStatic.updatedBy ?? base.updatedBy,
+        updatedAt: localStatic.updatedAt ?? base.updatedAt,
+      },
+      DEFAULT_APPROVED_SIGNATURE_ORIGINS
+    );
+  }
+
+  return base;
 }
 
 export async function saveRegularSignatureMetadata(params: {

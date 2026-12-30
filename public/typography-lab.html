@@ -1,0 +1,1701 @@
+<!doctype html>
+<html lang="ne">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ai Sikau – Typography Laboratory</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+
+    <!-- Real Google Fonts Stylesheet (strictly verified Devanagari & English weights) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      id="google-fonts-css"
+      href="https://fonts.googleapis.com/css2?family=Khand:wght@300;400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Quantico:wght@400&family=Sarpanch:wght@400;500;600;700;800;900&family=Tillana:wght@500&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      :root {
+        --navy-950: #050a18;
+        --navy-900: #080e1c;
+        --navy-800: #0d1b3e;
+        --navy-700: #172554;
+        --electric-blue: #2563eb;
+        --electric-blue-soft: #38bdf8;
+        --violet: #7c3aed;
+        --violet-soft: #8b5cf6;
+        --surface-page: #f4f7fc;
+        --surface-card: #ffffff;
+        --surface-muted: #f8fafc;
+        --ink-strong: #0f172a;
+        --ink-body: #334155;
+        --ink-muted: #64748b;
+        --border-subtle: #dbe4f0;
+        --ok-bg: #ecfdf5;
+        --ok-ink: #15803d;
+        --ok-border: #bbf7d0;
+        --warn-bg: #fffbeb;
+        --warn-ink: #b45309;
+        --warn-border: #fde68a;
+        --err-bg: #fef2f2;
+        --err-ink: #b91c1c;
+        --err-border: #fecaca;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        background: var(--surface-page);
+        color: var(--ink-strong);
+        font-family: 'Manrope', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
+        line-height: 1.65;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      /* Strict Isolated Specimen Declarations (NO generic fallback fonts on specimen lines) */
+      .specimen-tillana {
+        font-family: 'Tillana';
+      }
+      .specimen-sarpanch {
+        font-family: 'Sarpanch';
+      }
+      .specimen-khand {
+        font-family: 'Khand';
+      }
+      .specimen-noto {
+        font-family: 'Noto Sans Devanagari';
+      }
+      .specimen-quantico {
+        font-family: 'Quantico';
+      }
+      .specimen-manrope {
+        font-family: 'Manrope';
+      }
+
+      /* Top Lab Header */
+      .lab-hero {
+        background:
+          radial-gradient(circle at 85% 15%, rgba(124, 58, 237, 0.34), transparent 42%),
+          radial-gradient(circle at 12% 85%, rgba(37, 99, 235, 0.32), transparent 44%),
+          linear-gradient(155deg, var(--navy-950) 0%, var(--navy-900) 48%, var(--navy-800) 100%);
+        color: #ffffff;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+      }
+
+      .container {
+        max-width: 1240px;
+        margin: 0 auto;
+        padding: 0 20px;
+      }
+
+      .lab-header-inner {
+        padding: 28px 0 30px;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+
+      .lab-top-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .lab-brand {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .lab-kicker {
+        font-family: 'Quantico';
+        font-weight: 400;
+        font-size: 13px;
+        letter-spacing: 0.08em;
+        color: #93c5fd;
+        text-transform: uppercase;
+      }
+
+      .lab-title {
+        margin: 0;
+        font-family: 'Manrope', sans-serif;
+        font-weight: 800;
+        font-size: clamp(1.6rem, 3vw, 2.3rem);
+        letter-spacing: -0.02em;
+        line-height: 1.2;
+      }
+
+      .lab-sub {
+        margin: 0;
+        font-size: 14px;
+        color: #cbd5e1;
+        max-width: 72ch;
+      }
+
+      .lab-nav-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .lab-nav-links a {
+        text-decoration: none;
+        color: #e2e8f0;
+        font-size: 13px;
+        font-weight: 600;
+        padding: 8px 13px;
+        border-radius: 10px;
+        border: 1px solid rgba(148, 163, 184, 0.25);
+        background: rgba(15, 23, 42, 0.55);
+        transition: background 150ms ease, border-color 150ms ease;
+      }
+
+      .lab-nav-links a:hover {
+        background: rgba(37, 99, 235, 0.28);
+        border-color: rgba(56, 189, 248, 0.6);
+      }
+
+      /* Toolbar Controls */
+      .lab-controls-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        padding: 14px 18px;
+        border-radius: 16px;
+        background: rgba(15, 23, 42, 0.72);
+        border: 1px solid rgba(148, 163, 184, 0.2);
+      }
+
+      .control-group {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .control-label {
+        font-size: 12px;
+        font-weight: 700;
+        color: #93c5fd;
+        letter-spacing: 0.03em;
+      }
+
+      .seg-buttons {
+        display: inline-flex;
+        padding: 3px;
+        border-radius: 10px;
+        background: rgba(5, 10, 24, 0.7);
+        border: 1px solid rgba(148, 163, 184, 0.2);
+        gap: 3px;
+      }
+
+      .seg-btn {
+        font-family: 'Manrope', sans-serif;
+        font-size: 12px;
+        font-weight: 600;
+        color: #cbd5e1;
+        background: transparent;
+        border: none;
+        padding: 7px 12px;
+        border-radius: 8px;
+        cursor: pointer;
+        min-height: 36px;
+        white-space: nowrap;
+      }
+
+      .seg-btn.active {
+        background: linear-gradient(135deg, var(--electric-blue), var(--violet));
+        color: #ffffff;
+      }
+
+      .size-slider {
+        accent-color: var(--electric-blue-soft);
+        cursor: pointer;
+      }
+
+      /* Live Browser Font Verification Matrix */
+      .main-content {
+        padding: 28px 0 64px;
+      }
+
+      .preview-viewport {
+        transition: max-width 200ms ease;
+        margin: 0 auto;
+      }
+
+      .preview-viewport.mode-tablet {
+        max-width: 768px;
+      }
+
+      .preview-viewport.mode-mobile {
+        max-width: 390px;
+      }
+
+      .card {
+        background: var(--surface-card);
+        border: 1px solid var(--border-subtle);
+        border-radius: 20px;
+        padding: 24px;
+        box-shadow: 0 6px 24px rgba(15, 23, 42, 0.05);
+      }
+
+      .stack-lg {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+      }
+
+      .section-header-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        padding-bottom: 14px;
+        border-bottom: 1px solid var(--border-subtle);
+        margin-bottom: 18px;
+      }
+
+      .section-title {
+        margin: 0;
+        font-size: 1.25rem;
+        font-weight: 800;
+        color: var(--ink-strong);
+      }
+
+      .section-meta {
+        font-size: 13px;
+        color: var(--ink-muted);
+      }
+
+      /* Status Alert Banner */
+      .network-banner {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 14px 18px;
+        border-radius: 14px;
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 18px;
+        border: 1px solid var(--border-subtle);
+        background: var(--surface-muted);
+      }
+
+      .network-banner.ok {
+        background: var(--ok-bg);
+        color: var(--ok-ink);
+        border-color: var(--ok-border);
+      }
+
+      .network-banner.err {
+        background: var(--err-bg);
+        color: var(--err-ink);
+        border-color: var(--err-border);
+      }
+
+      /* Diagnostic Table */
+      .diag-table-wrap {
+        overflow-x: auto;
+      }
+
+      table.diag-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+        text-align: left;
+      }
+
+      table.diag-table th,
+      table.diag-table td {
+        padding: 11px 12px;
+        border-bottom: 1px solid var(--border-subtle);
+        vertical-align: top;
+      }
+
+      table.diag-table th {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--ink-muted);
+        background: var(--surface-muted);
+        white-space: nowrap;
+      }
+
+      .status-text {
+        font-weight: 700;
+        white-space: nowrap;
+      }
+      .status-text.ok {
+        color: var(--ok-ink);
+      }
+      .status-text.warn {
+        color: var(--warn-ink);
+      }
+      .status-text.err {
+        color: var(--err-ink);
+      }
+
+      /* Specimen Card */
+      .specimen-card {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+
+      .specimen-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 14px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid var(--border-subtle);
+      }
+
+      .specimen-title-group {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .specimen-role {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--electric-blue);
+      }
+
+      .specimen-name {
+        margin: 0;
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: var(--navy-800);
+      }
+
+      .specimen-meta-line {
+        font-size: 13px;
+        color: var(--ink-muted);
+      }
+
+      .specimen-status-box {
+        text-align: right;
+        font-size: 12px;
+        padding: 10px 14px;
+        border-radius: 12px;
+        background: var(--surface-muted);
+        border: 1px solid var(--border-subtle);
+        min-width: 220px;
+      }
+
+      .specimen-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 18px;
+      }
+
+      @media (min-width: 900px) {
+        .specimen-grid {
+          grid-template-columns: 1.35fr 1fr;
+        }
+      }
+
+      .preview-viewport.mode-mobile .specimen-grid,
+      .preview-viewport.mode-tablet .specimen-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .sample-box {
+        background: var(--surface-muted);
+        border: 1px solid var(--border-subtle);
+        border-radius: 14px;
+        padding: 18px;
+      }
+
+      .sample-label {
+        font-family: 'Manrope', sans-serif;
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--ink-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: 8px;
+      }
+
+      .sample-large {
+        font-size: var(--lab-large-size, 48px);
+        line-height: 1.28;
+        color: var(--ink-strong);
+        word-break: break-word;
+      }
+
+      .sample-medium {
+        font-size: 26px;
+        line-height: 1.36;
+        color: var(--ink-strong);
+        margin-top: 12px;
+      }
+
+      .sample-small {
+        font-size: 14px;
+        line-height: 1.65;
+        color: var(--ink-body);
+        margin-top: 10px;
+      }
+
+      .sample-paragraph {
+        font-size: 16px;
+        line-height: 1.82;
+        color: var(--ink-body);
+        margin: 8px 0 0;
+      }
+
+      .weight-row {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .weight-item {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 14px;
+        padding: 8px 0;
+        border-bottom: 1px dashed var(--border-subtle);
+      }
+
+      .weight-item:last-child {
+        border-bottom: none;
+      }
+
+      .weight-tag {
+        font-family: 'Manrope', sans-serif;
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--ink-muted);
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .weight-sample {
+        font-size: 20px;
+        line-height: 1.4;
+        color: var(--ink-strong);
+        text-align: right;
+      }
+
+      .unsupported-notice {
+        margin-top: 8px;
+        padding: 12px 14px;
+        border-radius: 12px;
+        background: var(--warn-bg);
+        border: 1px solid var(--warn-border);
+        color: var(--warn-ink);
+        font-family: 'Manrope', 'Noto Sans Devanagari', sans-serif;
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      .conjunct-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 12px;
+        margin-top: 10px;
+      }
+
+      .conjunct-cell {
+        background: #ffffff;
+        border: 1px solid var(--border-subtle);
+        border-radius: 12px;
+        padding: 12px;
+      }
+
+      .conjunct-glyphs {
+        font-size: 21px;
+        line-height: 1.5;
+        color: var(--ink-strong);
+        margin-top: 4px;
+      }
+
+      /* Section 5: Realistic Interface Preview (Comparison A–F Together) */
+      .interface-frame {
+        border-radius: 22px;
+        overflow: hidden;
+        border: 1px solid #1e293b;
+        background: #ffffff;
+        box-shadow: 0 20px 50px rgba(8, 14, 28, 0.16);
+      }
+
+      .mock-hero {
+        background:
+          radial-gradient(circle at 82% 20%, rgba(124, 58, 237, 0.35), transparent 44%),
+          radial-gradient(circle at 15% 88%, rgba(37, 99, 235, 0.3), transparent 44%),
+          linear-gradient(155deg, #060c1d 0%, #0d1b3e 100%);
+        color: #ffffff;
+        padding: 24px 28px 34px;
+      }
+
+      .mock-nav {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        padding-bottom: 18px;
+        margin-bottom: 24px;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+      }
+
+      .mock-brand {
+        font-family: 'Quantico';
+        font-weight: 400;
+        font-size: 16px;
+        letter-spacing: 0.04em;
+        color: #93c5fd;
+      }
+
+      .mock-nav-items {
+        font-family: 'Noto Sans Devanagari';
+        font-weight: 500;
+        font-size: 15px;
+        color: #e2e8f0;
+      }
+
+      .mock-hero-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 24px;
+        align-items: center;
+      }
+
+      @media (min-width: 900px) {
+        .mock-hero-grid {
+          grid-template-columns: 1.2fr 0.9fr;
+        }
+      }
+
+      .preview-viewport.mode-mobile .mock-hero-grid,
+      .preview-viewport.mode-tablet .mock-hero-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .mock-tech-kicker {
+        font-family: 'Quantico';
+        font-weight: 400;
+        font-size: 14px;
+        letter-spacing: 0.08em;
+        color: #38bdf8;
+        margin: 0 0 10px;
+      }
+
+      .mock-hero-title {
+        font-family: 'Tillana';
+        font-weight: 500;
+        font-size: clamp(2.6rem, 5vw, 4rem);
+        line-height: 1.24;
+        color: #ffffff;
+        margin: 0 0 10px;
+      }
+
+      .mock-hero-heading {
+        font-family: 'Sarpanch';
+        font-size: clamp(1.35rem, 2.5vw, 1.85rem);
+        line-height: 1.35;
+        color: #dbeafe;
+        margin: 0 0 10px;
+      }
+
+      .mock-hero-en {
+        font-family: 'Manrope';
+        font-weight: 600;
+        font-size: 17px;
+        color: #bfdbfe;
+        margin: 0 0 12px;
+      }
+
+      .mock-hero-body {
+        font-family: 'Noto Sans Devanagari';
+        font-weight: 400;
+        font-size: 16px;
+        line-height: 1.85;
+        color: #e2e8f0;
+        margin: 0 0 20px;
+        max-width: 58ch;
+      }
+
+      .mock-cta-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+
+      .mock-btn-primary {
+        font-family: 'Noto Sans Devanagari';
+        font-weight: 600;
+        font-size: 15px;
+        color: #ffffff;
+        background: linear-gradient(135deg, var(--electric-blue), var(--violet));
+        border: none;
+        border-radius: 12px;
+        padding: 12px 22px;
+      }
+
+      .mock-btn-secondary {
+        font-family: 'Manrope';
+        font-weight: 600;
+        font-size: 14px;
+        color: #e2e8f0;
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(148, 163, 184, 0.35);
+        border-radius: 12px;
+        padding: 12px 20px;
+      }
+
+      /* Sample Course Card inside Realistic Preview */
+      .mock-course-card {
+        background: #ffffff;
+        color: var(--ink-strong);
+        border-radius: 18px;
+        padding: 22px;
+        border: 1px solid #cbd5e1;
+        box-shadow: 0 14px 32px rgba(5, 10, 24, 0.28);
+      }
+
+      .mock-module-code {
+        font-family: 'Quantico';
+        font-weight: 400;
+        font-size: 12px;
+        letter-spacing: 0.06em;
+        color: var(--electric-blue);
+        margin: 0 0 8px;
+      }
+
+      .mock-secondary-label {
+        font-family: 'Khand';
+        font-size: 17px;
+        color: var(--violet);
+        margin: 0 0 4px;
+      }
+
+      .mock-course-title {
+        font-family: 'Sarpanch';
+        font-size: 22px;
+        line-height: 1.35;
+        color: var(--navy-800);
+        margin: 0 0 10px;
+      }
+
+      .mock-course-desc-ne {
+        font-family: 'Noto Sans Devanagari';
+        font-weight: 400;
+        font-size: 14.5px;
+        line-height: 1.8;
+        color: var(--ink-body);
+        margin: 0 0 10px;
+      }
+
+      .mock-course-desc-en {
+        font-family: 'Manrope';
+        font-weight: 500;
+        font-size: 13.5px;
+        line-height: 1.6;
+        color: var(--ink-muted);
+        margin: 0;
+        padding-top: 10px;
+        border-top: 1px solid var(--border-subtle);
+      }
+
+      .comparison-list {
+        background: var(--surface-muted);
+        padding: 22px 26px;
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 12px;
+        border-top: 1px solid var(--border-subtle);
+      }
+
+      @media (min-width: 820px) {
+        .comparison-list {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      .preview-viewport.mode-mobile .comparison-list,
+      .preview-viewport.mode-tablet .comparison-list {
+        grid-template-columns: 1fr;
+      }
+
+      .compare-row {
+        background: #ffffff;
+        border: 1px solid var(--border-subtle);
+        border-radius: 14px;
+        padding: 14px 16px;
+      }
+
+      .compare-key {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--electric-blue);
+        margin-bottom: 6px;
+      }
+
+      .lab-footer {
+        border-top: 1px solid var(--border-subtle);
+        padding: 22px 0 36px;
+        font-size: 13px;
+        color: var(--ink-muted);
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="lab-hero">
+      <div class="container lab-header-inner">
+        <div class="lab-top-row">
+          <div class="lab-brand">
+            <span class="lab-kicker">SARBODAYA TECH · REAL GOOGLE FONTS SPECIMEN LAB</span>
+            <h1 class="lab-title">Ai Sikau – Typography Laboratory</h1>
+            <p class="lab-sub">
+              Isolated specimen testing page loading real Google Fonts stylesheets. Evaluates weight
+              availability, Devanagari conjuncts/vowel marks, English display pairings, and live
+              browser font rendering without altering production Ai Sikau pages.
+            </p>
+          </div>
+          <nav class="lab-nav-links" aria-label="Laboratory sections">
+            <a href="#verification">Browser Verification</a>
+            <a href="#tillana">Tillana</a>
+            <a href="#sarpanch">Sarpanch</a>
+            <a href="#khand">Khand</a>
+            <a href="#noto">Noto Sans Devanagari</a>
+            <a href="#quantico">Quantico</a>
+            <a href="#manrope">Manrope</a>
+            <a href="#realistic-preview">Interface Preview</a>
+          </nav>
+        </div>
+
+        <div class="lab-controls-bar">
+          <div class="control-group">
+            <span class="control-label">Viewport Width:</span>
+            <div class="seg-buttons" role="group" aria-label="Preview viewport width">
+              <button type="button" class="seg-btn active" data-vp="desktop">Desktop Full</button>
+              <button type="button" class="seg-btn" data-vp="tablet">Tablet 768px</button>
+              <button type="button" class="seg-btn" data-vp="mobile">Mobile 390px</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label class="control-label" for="largeSizeSlider">
+              Large Specimen Size: <span id="largeSizeValue">48px</span>
+            </label>
+            <input
+              id="largeSizeSlider"
+              class="size-slider"
+              type="range"
+              min="28"
+              max="72"
+              step="2"
+              value="48"
+            />
+          </div>
+
+          <div class="control-group">
+            <span class="control-label">Preview Sarpanch / Khand Weight:</span>
+            <div class="seg-buttons" role="group" aria-label="Heading weight">
+              <button type="button" class="seg-btn" data-hw="500">500</button>
+              <button type="button" class="seg-btn active" data-hw="600">600</button>
+              <button type="button" class="seg-btn" data-hw="700">700</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <div class="container">
+        <div id="previewViewport" class="preview-viewport stack-lg">
+          <!-- 1. Technical Font Verification -->
+          <section id="verification" class="card">
+            <div class="section-header-row">
+              <div>
+                <h2 class="section-title">Technical Browser Font Verification</h2>
+                <p class="section-meta">
+                  Live inspection of Google Fonts stylesheet, loaded <code>document.fonts</code> faces,
+                  and Devanagari script coverage (<code>U+0900–U+097F</code>).
+                </p>
+              </div>
+              <span class="section-meta" id="fontSummaryCount">Checking browser fonts...</span>
+            </div>
+
+            <div id="networkBanner" class="network-banner">
+              <span>Inspecting Google Fonts stylesheet &amp; WOFF2 delivery...</span>
+            </div>
+
+            <div class="diag-table-wrap">
+              <table class="diag-table">
+                <thead>
+                  <tr>
+                    <th>Font Family</th>
+                    <th>Role</th>
+                    <th>Loaded Weights</th>
+                    <th>Devanagari Script</th>
+                    <th>Browser Status</th>
+                  </tr>
+                </thead>
+                <tbody id="verificationRows"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- 2. Specimen A: Tillana (Medium 500) -->
+          <article id="tillana" class="card specimen-card">
+            <div class="specimen-head">
+              <div class="specimen-title-group">
+                <span class="specimen-role">Nepali Font 01 · Main Homepage Title Sample Only</span>
+                <h2 class="specimen-name">Tillana</h2>
+                <span class="specimen-meta-line">
+                  CSS: <code>font-family: 'Tillana'</code> · Loaded weight: <strong>500 (Medium)</strong>
+                  (Google Fonts verified Devanagari weights: 400, 500, 600, 700, 800)
+                </span>
+              </div>
+              <div class="specimen-status-box" id="status-tillana">Checking loading status...</div>
+            </div>
+
+            <div class="specimen-grid">
+              <div class="sample-box">
+                <div class="sample-label">Large / Medium / Small Samples (Exact Hero Role)</div>
+                <div class="specimen-tillana sample-large" style="font-weight: 500">एआई सिकौँ</div>
+                <div class="specimen-tillana sample-medium" style="font-weight: 500">
+                  AI सिकौँ। AI बुझौँ। AI प्रयोग गरौँ।
+                </div>
+                <div class="specimen-tillana sample-small" style="font-weight: 500">
+                  नेपाली भाषामा आधुनिक AI सिकाइ — मुख्य शीर्षक नमुना मात्र (Tillana Medium 500)
+                </div>
+              </div>
+
+              <div class="sample-box">
+                <div class="sample-label">Weight &amp; Alphabet / Numerals</div>
+                <div class="weight-row">
+                  <div class="weight-item">
+                    <span class="weight-tag">500 Medium (Loaded)</span>
+                    <span class="specimen-tillana weight-sample" style="font-weight: 500">एआई सिकौँ · Ai Sikau</span>
+                  </div>
+                </div>
+                <p class="specimen-tillana sample-small" style="font-weight: 500">
+                  अ आ इ ई उ ऊ ऋ ए ऐ ओ औ अं अः · क ख ग घ ङ च छ ज झ ञ ट ठ ड ढ ण त थ द ध न प फ ब भ म य र ल व श ष स ह क्ष त्र ज्ञ
+                </p>
+                <p class="specimen-tillana sample-small" style="font-weight: 500">
+                  ABCDEFGHIJKLMNOPQRSTUVWXYZ · abcdefghijklmnopqrstuvwxyz · ०१२३४५६७८९ · 0123456789
+                </p>
+              </div>
+            </div>
+
+            <div class="sample-box">
+              <div class="sample-label">Devanagari Conjuncts, Vowel Marks &amp; Paragraph Check</div>
+              <div class="conjunct-grid">
+                <div class="conjunct-cell">
+                  <div class="sample-label">Matras (स्वर मात्रा)</div>
+                  <div class="specimen-tillana conjunct-glyphs" style="font-weight: 500">
+                    का कि की कु कू कृ के कै को कौ कं कः
+                  </div>
+                </div>
+                <div class="conjunct-cell">
+                  <div class="sample-label">Conjuncts (संयुक्ताक्षर)</div>
+                  <div class="specimen-tillana conjunct-glyphs" style="font-weight: 500">
+                    क्ष त्र ज्ञ श्र द्य क्त प्र ब्र ह्म द्ध ष्ट त्य
+                  </div>
+                </div>
+                <div class="conjunct-cell">
+                  <div class="sample-label">Ai Sikau Keywords</div>
+                  <div class="specimen-tillana conjunct-glyphs" style="font-weight: 500">
+                    कृत्रिम बुद्धिमत्ता शिक्षा र प्रविधि
+                  </div>
+                </div>
+              </div>
+              <p class="specimen-tillana sample-paragraph" style="font-weight: 500">
+                कृत्रिम बुद्धिमत्ता भनेको कम्प्युटर र मेसिनलाई मानिसले जस्तै सिक्न, बुझ्न र समस्या समाधान गर्न सहयोग गर्ने प्रविधि हो।
+              </p>
+            </div>
+          </article>
+
+          <!-- 3. Specimen B: Sarpanch (400–900 Devanagari verified) -->
+          <article id="sarpanch" class="card specimen-card">
+            <div class="specimen-head">
+              <div class="specimen-title-group">
+                <span class="specimen-role">Nepali Font 02 · Section Headings, Course &amp; Module Titles</span>
+                <h2 class="specimen-name">Sarpanch</h2>
+                <span class="specimen-meta-line">
+                  CSS: <code>font-family: 'Sarpanch'</code> · Verified Devanagari weights:
+                  <strong>400, 500, 600, 700, 800, 900</strong>
+                </span>
+              </div>
+              <div class="specimen-status-box" id="status-sarpanch">Checking loading status...</div>
+            </div>
+
+            <div class="specimen-grid">
+              <div class="sample-box">
+                <div class="sample-label">Large / Medium / Small Samples</div>
+                <div class="specimen-sarpanch sample-large" style="font-weight: 600">
+                  आफ्नो AI यात्रा सुरु गर्नुहोस्
+                </div>
+                <div class="specimen-sarpanch sample-medium" style="font-weight: 700">
+                  आधारभूत · मध्यम · उच्च तह — शिक्षण प्रविधि र नवप्रवर्तन
+                </div>
+                <div class="specimen-sarpanch sample-small" style="font-weight: 500">
+                  होम | पाठ्यक्रम | अभ्यास | परीक्षा | प्रमाणपत्र — Modern Geometric Tech Devanagari Heading
+                </div>
+              </div>
+
+              <div class="sample-box">
+                <div class="sample-label">All Verified Devanagari Weight Comparison</div>
+                <div class="weight-row">
+                  <div class="weight-item">
+                    <span class="weight-tag">400 Regular</span>
+                    <span class="specimen-sarpanch weight-sample" style="font-weight: 400">आफ्नो AI यात्रा सुरु गर्नुहोस्</span>
+                  </div>
+                  <div class="weight-item">
+                    <span class="weight-tag">500 Medium</span>
+                    <span class="specimen-sarpanch weight-sample" style="font-weight: 500">आफ्नो AI यात्रा सुरु गर्नुहोस्</span>
+                  </div>
+                  <div class="weight-item">
+                    <span class="weight-tag">600 SemiBold</span>
+                    <span class="specimen-sarpanch weight-sample" style="font-weight: 600">आफ्नो AI यात्रा सुरु गर्नुहोस्</span>
+                  </div>
+                  <div class="weight-item">
+                    <span class="weight-tag">700 Bold</span>
+                    <span class="specimen-sarpanch weight-sample" style="font-weight: 700">आफ्नो AI यात्रा सुरु गर्नुहोस्</span>
+                  </div>
+                  <div class="weight-item">
+                    <span class="weight-tag">800 ExtraBold</span>
+                    <span class="specimen-sarpanch weight-sample" style="font-weight: 800">आफ्नो AI यात्रा सुरु गर्नुहोस्</span>
+                  </div>
+                  <div class="weight-item">
+                    <span class="weight-tag">900 Black</span>
+                    <span class="specimen-sarpanch weight-sample" style="font-weight: 900">आफ्नो AI यात्रा सुरु गर्नुहोस्</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="sample-box">
+              <div class="sample-label">Alphabet, Numerals, Devanagari Conjuncts &amp; Paragraph</div>
+              <p class="specimen-sarpanch sample-small" style="font-weight: 600">
+                ABCDEFGHIJKLMNOPQRSTUVWXYZ · abcdefghijklmnopqrstuvwxyz · ०१२३४५६७८९ · 0123456789
+              </p>
+              <div class="conjunct-grid">
+                <div class="conjunct-cell">
+                  <div class="sample-label">Matras (स्वर मात्रा)</div>
+                  <div class="specimen-sarpanch conjunct-glyphs" style="font-weight: 600">
+                    का कि की कु कू कृ के कै को कौ कं कः
+                  </div>
+                </div>
+                <div class="conjunct-cell">
+                  <div class="sample-label">Conjuncts (संयुक्ताक्षर)</div>
+                  <div class="specimen-sarpanch conjunct-glyphs" style="font-weight: 600">
+                    क्ष त्र ज्ञ श्र द्य क्त प्र ब्र ह्म द्ध ष्ट त्य
+                  </div>
+                </div>
+                <div class="conjunct-cell">
+                  <div class="sample-label">Ai Sikau Keywords</div>
+                  <div class="specimen-sarpanch conjunct-glyphs" style="font-weight: 600">
+                    कृत्रिम बुद्धिमत्ता शिक्षा र प्रविधि
+                  </div>
+                </div>
+              </div>
+              <p class="specimen-sarpanch sample-paragraph" style="font-weight: 400">
+                कृत्रिम बुद्धिमत्ता भनेको कम्प्युटर र मेसिनलाई मानिसले जस्तै सिक्न, बुझ्न र समस्या समाधान गर्न सहयोग गर्ने प्रविधि हो।
+              </p>
+            </div>
+          </article>
+
+          <!-- 4. Specimen C: Khand (300–700 Devanagari verified) -->
+          <article id="khand" class="card specimen-card">
+            <div class="specimen-head">
+              <div class="specimen-title-group">
+                <span class="specimen-role">Nepali Font 03 · Secondary Headings &amp; Compact Labels</span>
+                <h2 class="specimen-name">Khand</h2>
+                <span class="specimen-meta-line">
+                  CSS: <code>font-family: 'Khand'</code> · Verified Devanagari weights:
+                  <strong>300, 400, 500, 600, 700</strong>
+                </span>
+              </div>
+              <div class="specimen-status-box" id="status-khand">Checking loading status...</div>
+            </div>
+
+            <div class="specimen-grid">
+              <div class="sample-box">
+                <div class="sample-label">Large / Medium / Small Samples</div>
+                <div class="specimen-khand sample-large" style="font-weight: 600">आजको पाठ</div>
+                <div class="specimen-khand sample-medium" style="font-weight: 600">
+                  आफ्नो AI यात्रा सुरु गर्नुहोस् · मोड्युल ०१ — आधारभूत तह
+                </div>
+                <div class="specimen-khand sample-small" style="font-weight: 500">
+                  होम | पाठ्यक्रम | अभ्यास | परीक्षा | प्रमाणपत्र — Condensed Secondary Label Display
+                </div>
+              </div>
+
+              <div class="sample-box">
+                <div class="sample-label">All Verified Devanagari Weight Comparison</div>
+                <div class="weight-row">
+                  <div class="weight-item">
+                    <span class="weight-tag">300 Light</span>
+                    <span class="specimen-khand weight-sample" style="font-weight: 300">आजको पाठ · आधारित अभ्यास</span>
+                  </div>
+                  <div class="weight-item">
+                    <span class="weight-tag">400 Regular</span>
+                    <span class="specimen-khand weight-sample" style="font-weight: 400">आजको पाठ · आधारित अभ्यास</span>
+                  </div>
+                  <div class="weight-item">
+                    <span class="weight-tag">500 Medium</span>
+                    <span class="specimen-khand weight-sample" style="font-weight: 500">आजको पाठ · आधारित अभ्यास</span>
+                  </div>
+                  <div class="weight-item">
+                    <span class="weight-tag">600 SemiBold</span>
+                    <span class="specimen-khand weight-sample" style="font-weight: 600">आजको पाठ · आधारित अभ्यास</span>
+                  </div>
+                  <div class="weight-item">
+                    <span class="weight-tag">700 Bold</span>
+                    <span class="specimen-khand weight-sample" style="font-weight: 700">आजको पाठ · आधारित अभ्यास</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="sample-box">
+              <div class="sample-label">Alphabet, Numerals, Devanagari Conjuncts &amp; Paragraph</div>
+              <p class="specimen-khand sample-small" style="font-weight: 500">
+                ABCDEFGHIJKLMNOPQRSTUVWXYZ · abcdefghijklmnopqrstuvwxyz · ०१२३४५६७८९ · 0123456789
+              </p>
+              <div class="conjunct-grid">
+                <div class="conjunct-cell">
+                  <div class="sample-label">Matras (स्वर मात्रा)</div>
+                  <div class="specimen-khand conjunct-glyphs" style="font-weight: 600">
+                    का कि की कु कू कृ के कै को कौ कं कः
+                  </div>
+                </div>
+                <div class="conjunct-cell">
+                  <div class="sample-label">Conjuncts (संयुक्ताक्षर)</div>
+                  <div class="specimen-khand conjunct-glyphs" style="font-weight: 600">
+                    क्ष त्र ज्ञ श्र द्य क्त प्र ब्र ह्म द्ध ष्ट त्य
+                  </div>
+                </div>
+                <div class="conjunct-cell">
+                  <div class="sample-label">Ai Sikau Keywords</div>
+                  <div class="specimen-khand conjunct-glyphs" style="font-weight: 600">
+                    कृत्रिम बुद्धिमत्ता शिक्षा र प्रविधि
+                  </div>
+                </div>
+              </div>
+              <p class="specimen-khand sample-paragraph" style="font-weight: 400">
+                कृत्रिम बुद्धिमत्ता भनेको कम्प्युटर र मेसिनलाई मानिसले जस्तै सिक्न, बुझ्न र समस्या समाधान गर्न सहयोग गर्ने प्रविधि हो।
+              </p>
+            </div>
+          </article>
+
+          <!-- 5. Specimen D: Noto Sans Devanagari -->
+          <article id="noto" class="card specimen-card">
+            <div class="specimen-head">
+              <div class="specimen-title-group">
+                <span class="specimen-role">Nepali Font 04 · Body Text, Lessons, Quizzes, Navigation &amp; UI</span>
+                <h2 class="specimen-name">Noto Sans Devanagari</h2>
+                <span class="specimen-meta-line">
+                  CSS: <code>font-family: 'Noto Sans Devanagari'</code> · Retained weights:
+                  <strong>400, 500, 600, 700</strong> (Google Fonts full range: 100–900)
+                </span>
+              </div>
+              <div class="specimen-status-box" id="status-noto">Checking loading status...</div>
+            </div>
+
+            <div class="specimen-grid">
+              <div class="sample-box">
+                <div class="sample-label">Large / Medium / Small Samples</div>
+                <div class="specimen-noto sample-large" style="font-weight: 700">
+                  आफ्नो AI यात्रा सुरु गर्नुहोस्
+                </div>
+                <div class="specimen-noto sample-medium" style="font-weight: 600">
+                  होम | पाठ्यक्रम | अभ्यास | परीक्षा | प्रमाणपत्र
+                </div>
+                <div class="specimen-noto sample-small" style="font-weight: 400">
+                  प्रश्न १: दैनिक अध्ययन र शिक्षण कार्यमा AI को सुरक्षित र प्रभावकारी उपयोग कसरी गर्ने?
+                </div>
+              </div>
+
+              <div class="sample-box">
+                <div class="sample-label">Weight Comparison (400–700)</div>
+                <div class="weight-row">
+                  <div class="weight-item">
+                    <span class="weight-tag">400 Regular</span>
+                    <span class="specimen-noto weight-sample" style="font-weight: 400">सरल नेपाली पाठ सामग्री र अभ्यास</span>
+                  </div>
+                  <div class="weight-item">
+                    <span class="weight-tag">500 Medium</span>
+                    <span class="specimen-noto weight-sample" style="font-weight: 500">होम | पाठ्यक्रम | अभ्यास | प्रमाणपत्र</span>
+                  </div>
+                  <div class="weight-item">
+                    <span class="weight-tag">600 SemiBold</span>
+                    <span class="specimen-noto weight-sample" style="font-weight: 600">सिकाइ सुरु गर्नुहोस् · आजको पाठ</span>
+                  </div>
+                  <div class="weight-item">
+                    <span class="weight-tag">700 Bold</span>
+                    <span class="specimen-noto weight-sample" style="font-weight: 700">तीन सिकाइ तहहरू · प्रमाणित प्रमाणपत्र</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="sample-box">
+              <div class="sample-label">Alphabet, Numerals, Devanagari Conjuncts &amp; Paragraph</div>
+              <p class="specimen-noto sample-small" style="font-weight: 500">
+                ABCDEFGHIJKLMNOPQRSTUVWXYZ · abcdefghijklmnopqrstuvwxyz · ०१२३४५६७८९ · 0123456789
+              </p>
+              <div class="conjunct-grid">
+                <div class="conjunct-cell">
+                  <div class="sample-label">Matras (स्वर मात्रा)</div>
+                  <div class="specimen-noto conjunct-glyphs" style="font-weight: 400">
+                    का कि की कु कू कृ के कै को कौ कं कः
+                  </div>
+                </div>
+                <div class="conjunct-cell">
+                  <div class="sample-label">Conjuncts (संयुक्ताक्षर)</div>
+                  <div class="specimen-noto conjunct-glyphs" style="font-weight: 400">
+                    क्ष त्र ज्ञ श्र द्य क्त प्र ब्र ह्म द्ध ष्ट त्य
+                  </div>
+                </div>
+                <div class="conjunct-cell">
+                  <div class="sample-label">Ai Sikau Keywords</div>
+                  <div class="specimen-noto conjunct-glyphs" style="font-weight: 400">
+                    कृत्रिम बुद्धिमत्ता शिक्षा र प्रविधि
+                  </div>
+                </div>
+              </div>
+              <p class="specimen-noto sample-paragraph" style="font-weight: 400">
+                कृत्रिम बुद्धिमत्ता भनेको कम्प्युटर र मेसिनलाई मानिसले जस्तै सिक्न, बुझ्न र समस्या समाधान गर्न सहयोग गर्ने प्रविधि हो।
+              </p>
+            </div>
+          </article>
+
+          <!-- 6. Specimen E: Quantico (Regular 400 — Latin only) -->
+          <article id="quantico" class="card specimen-card">
+            <div class="specimen-head">
+              <div class="specimen-title-group">
+                <span class="specimen-role">English Font 01 · Technology Headings, Course Labels &amp; Module Numbers</span>
+                <h2 class="specimen-name">Quantico</h2>
+                <span class="specimen-meta-line">
+                  CSS: <code>font-family: 'Quantico'</code> · Loaded weight: <strong>400 (Regular)</strong>
+                  (Google Fonts available: 400, 700 · Subset: <strong>Latin ONLY</strong>)
+                </span>
+              </div>
+              <div class="specimen-status-box" id="status-quantico">Checking loading status...</div>
+            </div>
+
+            <div class="specimen-grid">
+              <div class="sample-box">
+                <div class="sample-label">Large / Medium / Small English Tech Samples</div>
+                <div class="specimen-quantico sample-large" style="font-weight: 400">
+                  QUANTICO – ARTIFICIAL INTELLIGENCE
+                </div>
+                <div class="specimen-quantico sample-medium" style="font-weight: 400">
+                  AI LEARNING PLATFORM
+                </div>
+                <div class="specimen-quantico sample-small" style="font-weight: 400">
+                  MODULE 01 / LESSON 01 / BASIC LEVEL · SCORE 85% · VERIFIED ID: AIS-2026-001
+                </div>
+              </div>
+
+              <div class="sample-box">
+                <div class="sample-label">Loaded Weight &amp; Supported Latin Characters</div>
+                <div class="weight-row">
+                  <div class="weight-item">
+                    <span class="weight-tag">400 Regular (Loaded)</span>
+                    <span class="specimen-quantico weight-sample" style="font-weight: 400">
+                      MODULE 01 / LESSON 01
+                    </span>
+                  </div>
+                </div>
+                <p class="specimen-quantico sample-small" style="font-weight: 400">
+                  ABCDEFGHIJKLMNOPQRSTUVWXYZ<br />
+                  abcdefghijklmnopqrstuvwxyz<br />
+                  0123456789 · +-=/[]()#%
+                </p>
+                <p class="specimen-quantico sample-paragraph" style="font-weight: 400">
+                  Artificial Intelligence is changing the way we learn, work and create.
+                </p>
+              </div>
+            </div>
+
+            <div class="sample-box">
+              <div class="sample-label">Devanagari / Nepali Rendering Verification</div>
+              <div class="unsupported-notice" id="devcheck-quantico">
+                UNSUPPORTED FOR NEPALI / DEVANAGARI — Quantico only ships the <code>latin</code> subset
+                (<code>U+0000–00FF</code>). Any Devanagari characters below are NOT rendered by Quantico;
+                the browser falls back to the OS default system font.
+              </div>
+              <p class="specimen-quantico sample-medium" style="font-weight: 400; opacity: 0.72">
+                एआई सिकौँ · कृत्रिम बुद्धिमत्ता (OS fallback preview — not Quantico)
+              </p>
+            </div>
+          </article>
+
+          <!-- 7. Specimen F: Manrope (Existing Retained Font — Latin only) -->
+          <article id="manrope" class="card specimen-card">
+            <div class="specimen-head">
+              <div class="specimen-title-group">
+                <span class="specimen-role">English Font 02 · Retained English Headings, Body Paragraphs &amp; UI</span>
+                <h2 class="specimen-name">Manrope</h2>
+                <span class="specimen-meta-line">
+                  CSS: <code>font-family: 'Manrope'</code> · Loaded weights:
+                  <strong>400, 500, 600, 700, 800</strong> · Subsets: Latin, Cyrillic, Greek, Vietnamese (No Devanagari)
+                </span>
+              </div>
+              <div class="specimen-status-box" id="status-manrope">Checking loading status...</div>
+            </div>
+
+            <div class="specimen-grid">
+              <div class="sample-box">
+                <div class="sample-label">Large / Medium / Small English Samples</div>
+                <div class="specimen-manrope sample-large" style="font-weight: 800">
+                  Learn AI. Build Skills. Create the Future.
+                </div>
+                <div class="specimen-manrope sample-medium" style="font-weight: 600">
+                  Three Structured Learning Levels for Every Learner
+                </div>
+                <div class="specimen-manrope sample-paragraph" style="font-weight: 400">
+                  Artificial Intelligence is changing the way we learn, work and create.
+                </div>
+              </div>
+
+              <div class="sample-box">
+                <div class="sample-label">Weight Comparison &amp; Alphabet / Numerals</div>
+                <div class="weight-row">
+                  <div class="weight-item">
+                    <span class="weight-tag">400 Regular</span>
+                    <span class="specimen-manrope weight-sample" style="font-weight: 400">Learn AI. Build Skills.</span>
+                  </div>
+                  <div class="weight-item">
+                    <span class="weight-tag">500 Medium</span>
+                    <span class="specimen-manrope weight-sample" style="font-weight: 500">Learn AI. Build Skills.</span>
+                  </div>
+                  <div class="weight-item">
+                    <span class="weight-tag">600 SemiBold</span>
+                    <span class="specimen-manrope weight-sample" style="font-weight: 600">Learn AI. Build Skills.</span>
+                  </div>
+                  <div class="weight-item">
+                    <span class="weight-tag">700 Bold</span>
+                    <span class="specimen-manrope weight-sample" style="font-weight: 700">Learn AI. Build Skills.</span>
+                  </div>
+                  <div class="weight-item">
+                    <span class="weight-tag">800 ExtraBold</span>
+                    <span class="specimen-manrope weight-sample" style="font-weight: 800">Learn AI. Build Skills.</span>
+                  </div>
+                </div>
+                <p class="specimen-manrope sample-small" style="font-weight: 500">
+                  ABCDEFGHIJKLMNOPQRSTUVWXYZ · abcdefghijklmnopqrstuvwxyz · 0123456789
+                </p>
+              </div>
+            </div>
+
+            <div class="sample-box">
+              <div class="sample-label">Devanagari / Nepali Rendering Verification</div>
+              <div class="unsupported-notice" id="devcheck-manrope">
+                UNSUPPORTED FOR NEPALI / DEVANAGARI — Manrope has no Devanagari glyphs. In bilingual
+                interfaces it must always pair behind or alongside Noto Sans Devanagari / Sarpanch / Khand.
+              </div>
+              <p class="specimen-manrope sample-medium" style="font-weight: 600; opacity: 0.72">
+                एआई सिकौँ · कृत्रिम बुद्धिमत्ता (OS fallback preview — not Manrope)
+              </p>
+            </div>
+          </article>
+
+          <!-- 8. Realistic Interface Preview + Direct A–F Comparison -->
+          <section id="realistic-preview" class="stack-lg">
+            <div class="card">
+              <div class="section-header-row" style="margin-bottom: 18px">
+                <div>
+                  <h2 class="section-title">Realistic Ai Sikau Interface Preview (A–F Combined)</h2>
+                  <p class="section-meta">
+                    Side-by-side comparison of all six roles in a sample Ai Sikau Hero + Course Card.
+                    Active Sarpanch / Khand weight: <strong id="activeHwReadout">600</strong>.
+                  </p>
+                </div>
+              </div>
+
+              <div class="interface-frame">
+                <!-- Sample Homepage Hero -->
+                <div class="mock-hero">
+                  <div class="mock-nav">
+                    <span class="mock-brand">AI LEARNING PLATFORM</span>
+                    <nav class="mock-nav-items" aria-label="Sample Nepali Navigation">
+                      होम | पाठ्यक्रम | अभ्यास | परीक्षा | प्रमाणपत्र
+                    </nav>
+                  </div>
+
+                  <div class="mock-hero-grid">
+                    <div>
+                      <p class="mock-tech-kicker">QUANTICO – ARTIFICIAL INTELLIGENCE</p>
+                      <h3 class="mock-hero-title">एआई सिकौँ</h3>
+                      <p class="mock-hero-heading" data-hw-target style="font-weight: 600">
+                        आफ्नो AI यात्रा सुरु गर्नुहोस्
+                      </p>
+                      <p class="mock-hero-en">Learn AI. Build Skills. Create the Future.</p>
+                      <p class="mock-hero-body">
+                        कृत्रिम बुद्धिमत्ता भनेको कम्प्युटर र मेसिनलाई मानिसले जस्तै सिक्न, बुझ्न र
+                        समस्या समाधान गर्न सहयोग गर्ने प्रविधि हो।
+                      </p>
+                      <div class="mock-cta-row">
+                        <button type="button" class="mock-btn-primary">सिकाइ सुरु गर्नुहोस्</button>
+                        <button type="button" class="mock-btn-secondary">Explore Courses</button>
+                      </div>
+                    </div>
+
+                    <!-- Sample Course Card -->
+                    <aside class="mock-course-card" aria-label="Sample Course Card">
+                      <p class="mock-module-code">MODULE 01 / LESSON 01 / BASIC LEVEL</p>
+                      <p class="mock-secondary-label" data-hw-target style="font-weight: 600">
+                        आजको पाठ
+                      </p>
+                      <h4 class="mock-course-title" data-hw-target style="font-weight: 600">
+                        आफ्नो AI यात्रा सुरु गर्नुहोस्
+                      </h4>
+                      <p class="mock-course-desc-ne">
+                        कृत्रिम बुद्धिमत्ता भनेको कम्प्युटर र मेसिनलाई मानिसले जस्तै सिक्न, बुझ्न र
+                        समस्या समाधान गर्न सहयोग गर्ने प्रविधि हो।
+                      </p>
+                      <p class="mock-course-desc-en">
+                        Artificial Intelligence is changing the way we learn, work and create.
+                      </p>
+                    </aside>
+                  </div>
+                </div>
+
+                <!-- Direct A-F Role Comparison Strips -->
+                <div class="comparison-list">
+                  <div class="compare-row">
+                    <div class="compare-key">A. Tillana Medium 500 — Nepali Hero Title</div>
+                    <div class="specimen-tillana" style="font-weight: 500; font-size: 32px; line-height: 1.3">
+                      एआई सिकौँ
+                    </div>
+                  </div>
+                  <div class="compare-row">
+                    <div class="compare-key">B. Sarpanch (<span class="hw-num">600</span>) — Nepali Section Heading</div>
+                    <div class="specimen-sarpanch" data-hw-target style="font-weight: 600; font-size: 24px; line-height: 1.35">
+                      आफ्नो AI यात्रा सुरु गर्नुहोस्
+                    </div>
+                  </div>
+                  <div class="compare-row">
+                    <div class="compare-key">C. Khand (<span class="hw-num">600</span>) — Nepali Secondary Heading</div>
+                    <div class="specimen-khand" data-hw-target style="font-weight: 600; font-size: 24px; line-height: 1.35">
+                      आजको पाठ
+                    </div>
+                  </div>
+                  <div class="compare-row">
+                    <div class="compare-key">D. Noto Sans Devanagari — Nepali Body &amp; Nav</div>
+                    <div class="specimen-noto" style="font-weight: 400; font-size: 15px; line-height: 1.8">
+                      होम | पाठ्यक्रम | अभ्यास | परीक्षा | प्रमाणपत्र — कृत्रिम बुद्धिमत्ता भनेको कम्प्युटर र मेसिनलाई मानिसले जस्तै सिक्न, बुझ्न र समस्या समाधान गर्न सहयोग गर्ने प्रविधि हो।
+                    </div>
+                  </div>
+                  <div class="compare-row">
+                    <div class="compare-key">E. Quantico Regular 400 — English Technology Heading</div>
+                    <div class="specimen-quantico" style="font-weight: 400; font-size: 20px; line-height: 1.35">
+                      QUANTICO – ARTIFICIAL INTELLIGENCE · MODULE 01 / LESSON 01 / BASIC LEVEL
+                    </div>
+                  </div>
+                  <div class="compare-row">
+                    <div class="compare-key">F. Manrope — English Body &amp; Subheadline</div>
+                    <div class="specimen-manrope" style="font-weight: 500; font-size: 15px; line-height: 1.65">
+                      Learn AI. Build Skills. Create the Future. — Artificial Intelligence is changing the way we learn, work and create.
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <footer class="lab-footer">
+      <div class="container">
+        Ai Sikau – Typography Laboratory (Isolated Specimen Test Page · <code>/typography-lab.html</code>) ·
+        No production pages, global CSS, Firebase rules, or deployments modified.
+      </div>
+    </footer>
+
+    <script>
+      (function () {
+        var EXPECTED_FONTS = [
+          {
+            id: 'tillana',
+            family: 'Tillana',
+            role: 'Nepali Hero Title Only',
+            expectedWeights: ['500'],
+            expectsDevanagari: true,
+            probeText: 'एआई सिकौँ',
+          },
+          {
+            id: 'sarpanch',
+            family: 'Sarpanch',
+            role: 'Nepali Section Headings',
+            expectedWeights: ['400', '500', '600', '700', '800', '900'],
+            expectsDevanagari: true,
+            probeText: 'आफ्नो AI यात्रा सुरु गर्नुहोस्',
+          },
+          {
+            id: 'khand',
+            family: 'Khand',
+            role: 'Nepali Secondary Headings',
+            expectedWeights: ['300', '400', '500', '600', '700'],
+            expectsDevanagari: true,
+            probeText: 'आजको पाठ',
+          },
+          {
+            id: 'noto',
+            family: 'Noto Sans Devanagari',
+            role: 'Nepali Body & Navigation',
+            expectedWeights: ['400', '500', '600', '700'],
+            expectsDevanagari: true,
+            probeText: 'कृत्रिम बुद्धिमत्ता शिक्षा',
+          },
+          {
+            id: 'quantico',
+            family: 'Quantico',
+            role: 'English Technology Headings & Module Codes',
+            expectedWeights: ['400'],
+            expectsDevanagari: false,
+            probeText: 'QUANTICO MODULE 01',
+          },
+          {
+            id: 'manrope',
+            family: 'Manrope',
+            role: 'English Body & UI',
+            expectedWeights: ['400', '500', '600', '700', '800'],
+            expectsDevanagari: false,
+            probeText: 'Learn AI. Build Skills.',
+          },
+        ];
+
+        var cssLoadError = false;
+        var linkEl = document.getElementById('google-fonts-css');
+        if (linkEl) {
+          linkEl.addEventListener('error', function () {
+            cssLoadError = true;
+            renderVerification();
+          });
+        }
+
+        // Responsive viewport switcher
+        var previewViewport = document.getElementById('previewViewport');
+        document.querySelectorAll('[data-vp]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            document.querySelectorAll('[data-vp]').forEach(function (b) {
+              b.classList.remove('active');
+            });
+            btn.classList.add('active');
+            var vp = btn.getAttribute('data-vp');
+            previewViewport.classList.remove('mode-tablet', 'mode-mobile');
+            if (vp === 'tablet') previewViewport.classList.add('mode-tablet');
+            if (vp === 'mobile') previewViewport.classList.add('mode-mobile');
+          });
+        });
+
+        // Large sample font size slider
+        var slider = document.getElementById('largeSizeSlider');
+        var sliderOut = document.getElementById('largeSizeValue');
+        if (slider && sliderOut) {
+          slider.addEventListener('input', function () {
+            var px = slider.value + 'px';
+            sliderOut.textContent = px;
+            document.documentElement.style.setProperty('--lab-large-size', px);
+          });
+        }
+
+        // Preview Sarpanch / Khand weight switcher
+        var hwReadout = document.getElementById('activeHwReadout');
+        document.querySelectorAll('[data-hw]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            document.querySelectorAll('[data-hw]').forEach(function (b) {
+              b.classList.remove('active');
+            });
+            btn.classList.add('active');
+            var hw = btn.getAttribute('data-hw');
+            if (hwReadout) hwReadout.textContent = hw;
+            document.querySelectorAll('[data-hw-target]').forEach(function (el) {
+              el.style.fontWeight = hw;
+            });
+            document.querySelectorAll('.hw-num').forEach(function (el) {
+              el.textContent = hw;
+            });
+          });
+        });
+
+        function hasDevanagariUnicodeRange(fontFace) {
+          var ur = (fontFace.unicodeRange || '').toUpperCase();
+          return ur.indexOf('0900') !== -1 || ur.indexOf('900-97F') !== -1 || ur.indexOf('U+9') !== -1;
+        }
+
+        function measureDevanagariFallbackMatch(family) {
+          try {
+            var canvas = document.createElement('canvas');
+            var ctx = canvas.getContext('2d');
+            if (!ctx) return null;
+            var testStr = 'क्ष त्र ज्ञ कृत्रिम बुद्धिमत्ता एआई सिकौँ';
+            ctx.font = '40px monospace';
+            var baseWidth = ctx.measureText(testStr).width;
+            ctx.font = '40px "' + family + '", monospace';
+            var fontWidth = ctx.measureText(testStr).width;
+            return Math.abs(fontWidth - baseWidth) > 0.5;
+          } catch (e) {
+            return null;
+          }
+        }
+
+        function renderVerification() {
+          var tbody = document.getElementById('verificationRows');
+          var banner = document.getElementById('networkBanner');
+          var summary = document.getElementById('fontSummaryCount');
+          if (!tbody || !banner || !summary) return;
+
+          var allFaces = Array.from(document.fonts || []);
+          var rowsHtml = '';
+          var loadedFamilies = 0;
+          var failedCount = 0;
+
+          EXPECTED_FONTS.forEach(function (spec) {
+            var matching = allFaces.filter(function (f) {
+              return f.family.replace(/['"]/g, '').trim() === spec.family;
+            });
+
+            // Trigger explicit load checks for expected weights
+            var loadedFaces = matching.filter(function (f) {
+              return f.status === 'loaded';
+            });
+            var errorFaces = matching.filter(function (f) {
+              return f.status === 'error';
+            });
+
+            var loadedWeights = Array.from(
+              new Set(
+                loadedFaces.map(function (f) {
+                  return String(f.weight);
+                })
+              )
+            ).sort();
+
+            var devByRange = loadedFaces.some(hasDevanagariUnicodeRange);
+            var devByMeasure = measureDevanagariFallbackMatch(spec.family);
+            var devSupported = spec.expectsDevanagari
+              ? devByRange || devByMeasure === true
+              : devByRange;
+
+            var statusOk = loadedFaces.length > 0 && errorFaces.length === 0;
+            if (statusOk) loadedFamilies++;
+            if (errorFaces.length > 0 || (cssLoadError && !statusOk)) failedCount++;
+
+            var statusText = cssLoadError && !statusOk
+              ? 'Network / Stylesheet Error'
+              : statusOk
+                ? 'Loaded (' + loadedFaces.length + ' subset face' + (loadedFaces.length === 1 ? '' : 's') + ')'
+                : matching.length > 0
+                  ? 'Pending / Fallback'
+                  : 'Not Loaded';
+
+            var statusCls = statusOk ? 'ok' : errorFaces.length > 0 || cssLoadError ? 'err' : 'warn';
+
+            var devText = devSupported
+              ? 'Supported (U+0900–097F verified)'
+              : 'UNSUPPORTED (Latin-only; falls back to OS)';
+            var devCls = devSupported ? 'ok' : 'warn';
+
+            rowsHtml +=
+              '<tr>' +
+              '<td><strong>' + spec.family + '</strong></td>' +
+              '<td>' + spec.role + '</td>' +
+              '<td>' + (loadedWeights.length ? loadedWeights.join(', ') : 'None loaded (expected ' + spec.expectedWeights.join(', ') + ')') + '</td>' +
+              '<td><span class="status-text ' + devCls + '">' + devText + '</span></td>' +
+              '<td><span class="status-text ' + statusCls + '">' + statusText + '</span></td>' +
+              '</tr>';
+
+            var box = document.getElementById('status-' + spec.id);
+            if (box) {
+              box.innerHTML =
+                '<div class="status-text ' + statusCls + '">' + statusText + '</div>' +
+                '<div style="color:#475569;margin-top:2px;">Weights: ' +
+                (loadedWeights.length ? loadedWeights.join(', ') : 'Unavailable') +
+                '</div>' +
+                '<div class="status-text ' + devCls + '" style="margin-top:2px;">Devanagari: ' +
+                (devSupported ? 'Verified' : 'Unsupported') +
+                '</div>';
+            }
+          });
+
+          tbody.innerHTML = rowsHtml;
+          summary.textContent = loadedFamilies + '/' + EXPECTED_FONTS.length + ' families rendered in browser';
+
+          if (cssLoadError || failedCount > 0) {
+            banner.className = 'network-banner err';
+            banner.innerHTML =
+              '<span>Google Fonts loading error detected (' +
+              failedCount +
+              ' failure). Check network connectivity or CSP headers.</span>' +
+              '<span>' + loadedFamilies + '/' + EXPECTED_FONTS.length + ' loaded</span>';
+          } else if (loadedFamilies === EXPECTED_FONTS.length) {
+            banner.className = 'network-banner ok';
+            banner.innerHTML =
+              '<span>All 6 Google Font families loaded cleanly in browser (WOFF2 subsets active, zero network failures).</span>' +
+              '<span>' + allFaces.filter(function (f) { return f.status === 'loaded'; }).length + ' subset faces loaded</span>';
+          } else {
+            banner.className = 'network-banner';
+            banner.innerHTML =
+              '<span>Some font subsets are lazy-loaded on demand; scroll through all specimen cards to verify.</span>' +
+              '<span>' + loadedFamilies + '/' + EXPECTED_FONTS.length + ' active</span>';
+          }
+        }
+
+        // Force eager load of each specimen weight so document.fonts reflects all weights immediately
+        async function loadAndVerify() {
+          try {
+            var checks = [];
+            EXPECTED_FONTS.forEach(function (spec) {
+              spec.expectedWeights.forEach(function (w) {
+                if (document.fonts && document.fonts.load) {
+                  checks.push(document.fonts.load(w + ' 24px "' + spec.family + '"', spec.probeText));
+                }
+              });
+            });
+            await Promise.allSettled(checks);
+            if (document.fonts && document.fonts.ready) {
+              await document.fonts.ready;
+            }
+          } catch (e) {
+            cssLoadError = true;
+          }
+          renderVerification();
+        }
+
+        if (document.fonts && document.fonts.addEventListener) {
+          document.fonts.addEventListener('loadingdone', renderVerification);
+          document.fonts.addEventListener('loadingerror', function () {
+            cssLoadError = true;
+            renderVerification();
+          });
+        }
+
+        loadAndVerify();
+      })();
+    </script>
+  </body>
+</html>

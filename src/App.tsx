@@ -34,6 +34,7 @@ import { AdminCmsPanel } from './components/admin/AdminCmsPanel';
 import { buildCertificateVerificationHash } from './lib/exam/workshopFirestore';
 import { FaqSection } from './components/FaqSection';
 import { syncDocumentSeo } from './lib/seo';
+import { InstitutionalProgramsView } from './components/exam/InstitutionalProgramsView';
 
 function parseLevelId(raw?: string): LevelId | null {
   if (raw === 'basic' || raw === 'intermediate' || raw === 'advanced') {
@@ -154,11 +155,12 @@ function HomePageContent() {
   const onlineState = useOnlineStatus();
   const pwaState = usePwaLifecycle();
   const [viewMode, setViewMode] = useState<
-    'home' | 'dashboard' | 'course' | 'practice' | 'quiz' | 'reviewer_preview' | 'unavailable' | 'workshop' | 'ai_planner' | 'verify' | 'admin'
+    'home' | 'dashboard' | 'course' | 'practice' | 'quiz' | 'reviewer_preview' | 'unavailable' | 'workshop' | 'ai_planner' | 'verify' | 'admin' | 'institutional'
   >(() => {
     if (typeof window === 'undefined') return 'home';
     if (isUnavailableRouteOnBoot()) return 'unavailable';
     if (window.location.hash === '#dashboard') return 'dashboard';
+    if (window.location.hash === '#institutional') return 'institutional';
     if (parseWorkshopHash(window.location.hash)) return 'workshop';
     if (window.location.hash === '#ai-planner') return 'ai_planner';
     if (parseVerifyHash(window.location.hash)) return 'verify';
@@ -253,6 +255,7 @@ function HomePageContent() {
       reviewer_preview: 'seo.reviewerTitle',
       admin: 'seo.adminTitle',
       unavailable: 'seo.unavailableTitle',
+      institutional: 'seo.workshopTitle',
     };
     const localizedTitle = t(titleKeyMap[viewMode]);
     if (locale === 'en' || viewMode !== 'home') {
@@ -313,6 +316,10 @@ function HomePageContent() {
 
       if (currentHash === '#dashboard') {
         setViewMode('dashboard');
+        return;
+      }
+      if (currentHash === '#institutional') {
+        setViewMode('institutional');
         return;
       }
       const parsedWorkshop = parseWorkshopHash(currentHash);
@@ -589,7 +596,8 @@ function HomePageContent() {
       <Navbar
         activeView={viewMode}
         onNavigateHome={navigateToHome}
-        onNavigateDashboard={navigateToDashboard}
+        onNavigateDashboard={() => navigateToDashboardTab('overview')}
+        onNavigateProfile={() => navigateToDashboardTab('profile')}
         onNavigateWorkshop={navigateToWorkshop}
         onNavigateAiPlanner={navigateToAiPlanner}
         onNavigateAdmin={navigateToAdmin}
@@ -666,6 +674,8 @@ function HomePageContent() {
             onBackToHome={() => navigateToHome('home')}
             onOpenVerify={navigateToVerify}
           />
+        ) : viewMode === 'institutional' ? (
+          <InstitutionalProgramsView />
         ) : viewMode === 'verify' ? (
           <CertificateVerificationView
             initialCertificateId={verifyCertificateId}
@@ -852,7 +862,7 @@ function HomePageContent() {
           }}
           onSelectPractice={(lvl) => navigateToPractice(lvl)}
           onSelectCertificate={() => navigateToWorkshop()}
-          onSelectProfile={() => navigateToDashboardTab('overview')}
+          onSelectProfile={() => navigateToDashboardTab(isVerifiedUser ? 'profile' : 'overview')}
         />
       )}
     </div>

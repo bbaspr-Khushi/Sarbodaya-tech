@@ -67,6 +67,21 @@ export function MunicipalCertificateCard({
 
   const meta = getCertificateLevelDisplayInfo(certificate.certificateLevel);
   const qrValue = verificationUrl || buildCertificateVerificationUrl(certificate.certificateId);
+  const [failedAssets, setFailedAssets] = useState<Record<string, true>>({});
+
+  useEffect(() => {
+    setFailedAssets({});
+  }, [
+    template.organizerLogoUrl,
+    template.partnerLogoUrl,
+    template.leftSignatureUrl,
+    template.rightSignatureUrl,
+    template.officialSealUrl,
+  ]);
+
+  const markAssetFailed = (key: string) => {
+    setFailedAssets((prev) => (prev[key] ? prev : { ...prev, [key]: true }));
+  };
   const displayVerifyText = buildCertificateDisplayVerificationText(certificate.certificateId);
   const narrative = buildCertificateNarrativeText(certificate.certificateLevel, template);
   const issueDateText = formatCertificateIssueDate(certificate.issuedAt);
@@ -183,11 +198,18 @@ export function MunicipalCertificateCard({
           className="absolute flex items-center justify-center"
           style={{ left: '130px', top: '48px', width: '132px', height: '108px' }}
         >
-          <img
-            src={template.organizerLogoUrl}
-            alt="Government of Nepal Emblem"
-            className="max-h-full max-w-full object-contain"
-          />
+          {template.organizerLogoUrl && !failedAssets.organizerLogo ? (
+            <img
+              src={template.organizerLogoUrl}
+              alt="Government of Nepal Emblem"
+              onError={() => markAssetFailed('organizerLogo')}
+              className="max-h-full max-w-full object-contain"
+            />
+          ) : (
+            <div className="flex h-[72px] w-[112px] items-center justify-center rounded-md border border-dashed border-[#CBD5E1] bg-white/80 text-[10px] font-semibold uppercase tracking-wide text-[#94A3B8]">
+              Logo Missing
+            </div>
+          )}
         </div>
 
         {/* Vertical Gold Divider 1 */}
@@ -222,11 +244,18 @@ export function MunicipalCertificateCard({
           className="absolute flex items-center justify-center"
           style={{ left: '864px', top: '48px', width: '390px', height: '108px' }}
         >
-          <img
-            src={template.partnerLogoUrl}
-            alt="Sarbodaya Tech – Ai Sikau Logo"
-            className="max-h-full max-w-full object-contain"
-          />
+          {template.partnerLogoUrl && !failedAssets.partnerLogo ? (
+            <img
+              src={template.partnerLogoUrl}
+              alt="Sarbodaya Tech – Ai Sikau Logo"
+              onError={() => markAssetFailed('partnerLogo')}
+              className="max-h-full max-w-full object-contain"
+            />
+          ) : (
+            <div className="flex h-[68px] w-[220px] items-center justify-center rounded-md border border-dashed border-[#CBD5E1] bg-white/80 text-[11px] font-semibold uppercase tracking-wide text-[#94A3B8]">
+              Partner Logo Missing
+            </div>
+          )}
         </div>
 
         {/* Dark Blue Notched Partner Ribbon Banner */}
@@ -315,11 +344,18 @@ export function MunicipalCertificateCard({
           style={{ left: '120px', top: '600px', width: '260px' }}
         >
           <div className="flex h-[88px] w-[230px] items-end justify-center">
-            <img
-              src={template.leftSignatureUrl}
-              alt={template.leftSignatoryTitle}
-              className="max-h-full max-w-full object-contain object-bottom"
-            />
+            {template.leftSignatureUrl && !failedAssets.leftSignature ? (
+              <img
+                src={template.leftSignatureUrl}
+                alt={template.leftSignatoryTitle}
+                onError={() => markAssetFailed('leftSignature')}
+                className="max-h-full max-w-full object-contain object-bottom"
+              />
+            ) : (
+              <div className="flex h-[54px] w-full items-center justify-center rounded-md border border-dashed border-[#CBD5E1] bg-white/80 text-[11px] font-semibold uppercase tracking-wide text-[#94A3B8]">
+                Signature
+              </div>
+            )}
           </div>
           <div className="mt-[8px] h-[1.8px] w-[236px] bg-[#1E3A8A]" />
           <p className="mt-[12px] text-[18.5px] font-bold leading-[1.25] text-[#172033]">
@@ -337,11 +373,18 @@ export function MunicipalCertificateCard({
         >
           <div className="flex items-center justify-center gap-[30px]">
             <div className="flex h-[148px] w-[148px] shrink-0 items-center justify-center">
-              <img
-                src={template.officialSealUrl}
-                alt="Official Municipal Seal"
-                className="max-h-full max-w-full object-contain"
-              />
+              {template.officialSealUrl && !failedAssets.officialSeal ? (
+                <img
+                  src={template.officialSealUrl}
+                  alt="Official Municipal Seal"
+                  onError={() => markAssetFailed('officialSeal')}
+                  className="max-h-full max-w-full object-contain"
+                />
+              ) : (
+                <div className="flex h-[112px] w-[112px] items-center justify-center rounded-full border border-dashed border-[#CBD5E1] bg-white/80 text-[10px] font-semibold uppercase tracking-wide text-[#94A3B8] text-center px-2">
+                  Official Seal
+                </div>
+              )}
             </div>
             <div className="flex h-[120px] w-[120px] shrink-0 items-center justify-center bg-white p-[5px] border border-[#CBD5E1]">
               {isSamplePreview ? (
@@ -370,11 +413,18 @@ export function MunicipalCertificateCard({
           style={{ right: '120px', top: '600px', width: '260px' }}
         >
           <div className="flex h-[88px] w-[230px] items-end justify-center">
-            <img
-              src={template.rightSignatureUrl}
-              alt={template.rightSignatoryTitle}
-              className="max-h-full max-w-full object-contain object-bottom"
-            />
+            {template.rightSignatureUrl && !failedAssets.rightSignature ? (
+              <img
+                src={template.rightSignatureUrl}
+                alt={template.rightSignatoryTitle}
+                onError={() => markAssetFailed('rightSignature')}
+                className="max-h-full max-w-full object-contain object-bottom"
+              />
+            ) : (
+              <div className="flex h-[54px] w-full items-center justify-center rounded-md border border-dashed border-[#CBD5E1] bg-white/80 text-[11px] font-semibold uppercase tracking-wide text-[#94A3B8]">
+                Signature
+              </div>
+            )}
           </div>
           <div className="mt-[8px] h-[1.8px] w-[236px] bg-[#1E3A8A]" />
           <p className="mt-[12px] text-[18.5px] font-bold leading-[1.25] text-[#172033]">

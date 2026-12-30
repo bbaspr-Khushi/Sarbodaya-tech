@@ -50,7 +50,7 @@ export function AboutSection() {
 
           <ScrollReveal direction="right" delayMs={90} className="lg:col-span-7 flex flex-col justify-center space-y-6">
             <div className="space-y-2.5">
-              <p className="text-sm font-semibold text-[#2563EB]">{t('about.kicker')}</p>
+              <p className="font-label-nepali text-sm sm:text-[15px] font-semibold text-[#2563EB]">{t('about.kicker')}</p>
               <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#172033] leading-tight">
                 {heading}
               </h2>

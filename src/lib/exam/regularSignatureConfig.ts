@@ -1,3 +1,5 @@
+import { isValidStaticCertificateAssetPath } from './staticCertificateAssets';
+
 export const MAX_SIGNATURE_FILE_BYTES = 2 * 1024 * 1024; // 2 MB
 export const ALLOWED_SIGNATURE_MIME_TYPES = ['image/png', 'image/jpeg'] as const;
 export const ALLOWED_SIGNATURE_EXTENSIONS = ['.png', '.jpg', '.jpeg'] as const;
@@ -221,6 +223,28 @@ export function isApprovedSignatureImageUrl(
   return approvedOrigins.includes(parsed.origin);
 }
 
+/**
+ * Validates either:
+ * - A safe static raster asset path under /assets/certificate/ scoped strictly to 'regular'
+ *   (no municipal/ward assets, no SVG, no Base64, no traversal)
+ * - OR an approved external HTTPS signature image URL
+ */
+export function isValidRegularSignatureSource(
+  url: unknown,
+  approvedOrigins: readonly string[] = DEFAULT_APPROVED_SIGNATURE_ORIGINS
+): url is string {
+  if (typeof url !== 'string') return false;
+  const trimmed = url.trim();
+  if (!trimmed) return false;
+  if (trimmed.startsWith('/assets/certificate/')) {
+    return isValidStaticCertificateAssetPath(trimmed, 'regular', {
+      allowEmpty: false,
+      allowSvg: false,
+    });
+  }
+  return isApprovedSignatureImageUrl(trimmed, approvedOrigins);
+}
+
 export function sanitizeRegularSignatureSettings(
   input: Partial<RegularLmsSignatureSettings> | null | undefined,
   approvedOrigins: readonly string[] = DEFAULT_APPROVED_SIGNATURE_ORIGINS
@@ -228,7 +252,7 @@ export function sanitizeRegularSignatureSettings(
   if (!input) return { ...DEFAULT_REGULAR_LMS_SIGNATURE_SETTINGS };
 
   const rawUrl = typeof input.signatureImageUrl === 'string' ? input.signatureImageUrl.trim() : '';
-  const safeUrl = isApprovedSignatureImageUrl(rawUrl, approvedOrigins) ? rawUrl : '';
+  const safeUrl = isValidRegularSignatureSource(rawUrl, approvedOrigins) ? rawUrl : '';
 
   const signerName =
     typeof input.signerName === 'string' ? input.signerName.trim().slice(0, 80) : '';

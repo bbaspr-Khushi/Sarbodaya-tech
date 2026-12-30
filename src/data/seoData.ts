@@ -19,7 +19,8 @@ export type SeoViewMode =
   | 'workshop'
   | 'ai_planner'
   | 'verify'
-  | 'admin';
+  | 'admin'
+  | 'institutional';
 
 export interface ViewSeoMeta {
   title: string;
@@ -92,6 +93,12 @@ export const VIEW_SEO_META: Record<SeoViewMode, ViewSeoMeta> = {
     description:
       'The requested route is unavailable or requires an internet connection.',
     robots: 'noindex, nofollow',
+  },
+  institutional: {
+    title: 'Institutional Programs & Certificates – Ai Sikau',
+    description:
+      'Partner municipal, ward, and institutional training programs and QR certificate verification on Ai Sikau.',
+    robots: 'index, follow',
   },
 };
 

@@ -14,6 +14,11 @@ import {
   RegularLmsSignatureSettings,
   resolveDisplayableRegularSignature,
 } from './regularSignatureConfig';
+import {
+  RegularTemplateBrandingInput,
+  ResolvedRegularTemplateConfig,
+  resolveRegularTemplateConfig,
+} from './staticCertificateAssets';
 
 export const REGULAR_CERT_WIDTH = 1400;
 export const REGULAR_CERT_HEIGHT = 990;
@@ -258,53 +263,91 @@ function drawSarbodayaGoldSeal(
   ctx.restore();
 }
 
-/**
- * Renders the A4 Landscape (1400 x 990 @ 2x) Ai Sikau Regular LMS Certificate canvas.
- * Fail-closed: returns null if eligibility is missing or denied, or if certificate is not 'AISIKAU_LMS' (or legacy 'lms_regular').
- */
-export async function renderRegularCertificateCanvas(
-  certificate: RegularCertificateDisplayData,
-  customVerificationUrl?: string,
-  eligibility?: RegularCertificateEligibilityResult,
-  signatureConfig?: Partial<RegularLmsSignatureSettings> | null,
-  approvedSignatureOrigins?: readonly string[]
-): Promise<HTMLCanvasElement | null> {
-  if (!isValidRegularExportTarget(certificate, eligibility)) {
-    return null;
+interface DrawRegularArtboardOptions {
+  mode: 'official' | 'sample';
+  certificate: RegularCertificateDisplayData;
+  resolvedTemplate: ResolvedRegularTemplateConfig;
+  resolvedSig: ReturnType<typeof resolveDisplayableRegularSignature>;
+  qrImage: HTMLImageElement | null;
+  logoImg: HTMLImageElement | null;
+  mountainImg: HTMLImageElement | null;
+  circuitImg: HTMLImageElement | null;
+  sigImg: HTMLImageElement | null;
+}
+
+function drawRegularSampleWatermark(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number
+): void {
+  ctx.save();
+  ctx.translate(width / 2, height / 2);
+  ctx.rotate((-22 * Math.PI) / 180);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = `900 48px ${SANS_FONT}`;
+  const label = 'SAMPLE · नमुना · NOT OFFICIAL';
+  const rows = [-260, 0, 260];
+  const cols = [-420, 420];
+  for (const ry of rows) {
+    for (const cx of cols) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(185, 28, 28, 0.20)';
+      ctx.strokeStyle = 'rgba(185, 28, 28, 0.20)';
+      ctx.lineWidth = 4;
+      const metrics = ctx.measureText(label);
+      const boxW = metrics.width + 64;
+      const boxH = 76;
+      ctx.beginPath();
+      ctx.roundRect(cx - boxW / 2, ry - boxH / 2, boxW, boxH, 12);
+      ctx.stroke();
+      ctx.fillText(label, cx, ry);
+      ctx.restore();
+    }
   }
-  if (typeof document === 'undefined') return null;
+  ctx.restore();
+}
 
-  await ensureFontsReady();
+function drawMissingLogoFallback(ctx: CanvasRenderingContext2D, width: number): void {
+  ctx.save();
+  const boxW = 300;
+  const boxH = 82;
+  const boxX = width / 2 - boxW / 2;
+  const boxY = 76;
+  ctx.strokeStyle = '#CBD5E1';
+  ctx.lineWidth = 1.6;
+  ctx.setLineDash([6, 4]);
+  ctx.strokeRect(boxX, boxY, boxW, boxH);
+  ctx.setLineDash([]);
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#0D1B3E';
+  ctx.font = `800 22px ${SANS_FONT}`;
+  ctx.fillText('SARBODAYA TECH', width / 2, boxY + 34);
+  ctx.fillStyle = '#64748B';
+  ctx.font = `600 13px ${SANS_FONT}`;
+  ctx.fillText('Ai Sikau LMS · Logo Unavailable', width / 2, boxY + 58);
+  ctx.restore();
+}
 
+function drawRegularCertificateArtboard(
+  ctx: CanvasRenderingContext2D,
+  options: DrawRegularArtboardOptions
+): void {
+  const {
+    mode,
+    certificate,
+    resolvedTemplate,
+    resolvedSig,
+    qrImage,
+    logoImg,
+    mountainImg,
+    circuitImg,
+    sigImg,
+  } = options;
   const width = REGULAR_CERT_WIDTH;
   const height = REGULAR_CERT_HEIGHT;
-  const canvas = document.createElement('canvas');
-  canvas.width = width * REGULAR_CERT_SCALE;
-  canvas.height = height * REGULAR_CERT_SCALE;
-
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return null;
-  ctx.scale(REGULAR_CERT_SCALE, REGULAR_CERT_SCALE);
-
   const meta = getCertificateLevelDisplayInfo(certificate.certificateLevel);
-  const verifyUrl =
-    customVerificationUrl || buildCertificateVerificationUrl(certificate.certificateId);
-  const resolvedSig = resolveDisplayableRegularSignature(signatureConfig, approvedSignatureOrigins);
-
-  const [qrImage, logoImg, mountainImg, circuitImg, sigImg] = await Promise.all([
-    generateCertificateVerificationQrDataUrl(certificate.certificateId, verifyUrl, 380)
-      .then((dataUrl) => loadImageSafe(dataUrl))
-      .catch(() => null),
-    loadImageSafe(REGULAR_CERT_LOGO_ASSET),
-    loadImageSafe(REGULAR_CERT_MOUNTAIN_ASSET),
-    loadImageSafe(REGULAR_CERT_CIRCUIT_ASSET),
-    resolvedSig.imageUrl ? loadImageSafe(resolvedSig.imageUrl) : Promise.resolve(null),
-  ]);
-
-  // Refuse to export an issued certificate without its dynamic QR code
-  if (!qrImage) {
-    return null;
-  }
+  const isSample = mode === 'sample';
 
   // Premium Ivory/White to soft Mist Blue Background
   const bg = ctx.createLinearGradient(0, 0, width, height);
@@ -414,6 +457,8 @@ export async function renderRegularCertificateCanvas(
   // ==================== HEADER: OFFICIAL AI SIKAU LOGO ====================
   if (logoImg) {
     drawImageContain(ctx, logoImg, width / 2 - 210, 56, 420, 122, 'center');
+  } else {
+    drawMissingLogoFallback(ctx, width);
   }
 
   // Gold ribbon pill under logo
@@ -433,7 +478,7 @@ export async function renderRegularCertificateCanvas(
   ctx.textAlign = 'center';
   ctx.fillStyle = '#FDE68A';
   ctx.font = `700 13.5px ${SANS_FONT}`;
-  ctx.fillText('SARBODAYA TECH  ·  AI SIKAU LMS CREDENTIAL', width / 2, ribbonY + 22);
+  ctx.fillText(resolvedTemplate.credentialRibbonText, width / 2, ribbonY + 22, ribbonW - 28);
   ctx.restore();
 
   // ==================== TITLE ZONE ====================
@@ -443,10 +488,9 @@ export async function renderRegularCertificateCanvas(
   ctx.fillText('CERTIFICATE OF COMPLETION', width / 2, 290);
 
   // Flanking gold lines + Nepali subtitle
-  const subTitle = 'सफलताको प्रमाणपत्र  ·  Ai Sikau Regular LMS Certificate';
   ctx.fillStyle = '#475569';
   ctx.font = `600 17px ${SANS_FONT}`;
-  ctx.fillText(subTitle, width / 2, 328);
+  ctx.fillText(resolvedTemplate.subtitleText, width / 2, 328, 620);
 
   ctx.strokeStyle = '#D97706';
   ctx.lineWidth = 1.6;
@@ -553,7 +597,7 @@ export async function renderRegularCertificateCanvas(
   // Center Column: Sarbodaya Tech Gold Seal + Issue Date
   drawSarbodayaGoldSeal(ctx, width / 2, 686, 70);
 
-  // Right Column: Dynamic QR Code for Public Verification
+  // Right Column: Dynamic QR Code for Public Verification (omitted on sample previews)
   const qrSize = 132;
   const qrCenterX = width - 270;
   const qrBoxX = qrCenterX - qrSize / 2;
@@ -564,14 +608,30 @@ export async function renderRegularCertificateCanvas(
   ctx.strokeStyle = '#D97706';
   ctx.lineWidth = 2;
   ctx.strokeRect(qrBoxX - 7, qrBoxY - 7, qrSize + 14, qrSize + 14);
-  ctx.drawImage(qrImage, qrBoxX, qrBoxY, qrSize, qrSize);
+  if (isSample || !qrImage) {
+    ctx.fillStyle = '#F8FAFC';
+    ctx.fillRect(qrBoxX, qrBoxY, qrSize, qrSize);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#64748B';
+    ctx.font = `700 12px ${SANS_FONT}`;
+    ctx.fillText('SAMPLE —', qrCenterX, qrBoxY + qrSize / 2 - 6);
+    ctx.fillText('NO QR', qrCenterX, qrBoxY + qrSize / 2 + 12);
+  } else {
+    ctx.drawImage(qrImage, qrBoxX, qrBoxY, qrSize, qrSize);
+  }
 
   ctx.fillStyle = '#0D1B3E';
   ctx.font = `700 12.5px ${SANS_FONT}`;
-  ctx.fillText('SCAN TO VERIFY', qrCenterX, qrBoxY + qrSize + 24);
+  ctx.textAlign = 'center';
+  ctx.fillText(isSample ? 'SAMPLE PREVIEW' : 'SCAN TO VERIFY', qrCenterX, qrBoxY + qrSize + 24);
   ctx.fillStyle = '#475569';
   ctx.font = `500 11.5px monospace`;
-  ctx.fillText(buildRegularCertificateVerifyDisplayText(certificate.certificateId), qrCenterX, qrBoxY + qrSize + 44);
+  ctx.fillText(
+    isSample ? 'NOT VALID FOR VERIFICATION' : buildRegularCertificateVerifyDisplayText(certificate.certificateId),
+    qrCenterX,
+    qrBoxY + qrSize + 44,
+    268
+  );
 
   // ==================== BOTTOM METADATA BAR ====================
   ctx.strokeStyle = '#CBD5E1';
@@ -585,7 +645,7 @@ export async function renderRegularCertificateCanvas(
   ctx.fillStyle = '#334155';
   ctx.font = `600 15px ${SANS_FONT}`;
   ctx.textAlign = 'left';
-  ctx.fillText(`Issue Date: ${issueDate}`, 118, 870);
+  ctx.fillText(`Issue Date: ${isSample ? 'SAMPLE PREVIEW' : issueDate}`, 118, 870);
 
   ctx.textAlign = 'center';
   ctx.fillStyle = '#0D1B3E';
@@ -613,8 +673,143 @@ export async function renderRegularCertificateCanvas(
   ctx.textAlign = 'center';
   ctx.fillStyle = '#FFFFFF';
   ctx.font = `italic 600 15px ${SERIF_FONT}`;
-  ctx.fillText('Learn AI. Understand AI. Apply AI.  —  www.sarbodaya.com.np', width / 2, baseY + 22);
+  ctx.fillText(resolvedTemplate.footerTagline, width / 2, baseY + 22, baseW - 36);
   ctx.restore();
+
+  if (isSample) {
+    drawRegularSampleWatermark(ctx, width, height);
+  }
+}
+
+/**
+ * Renders the A4 Landscape (1400 x 990 @ 2x) Ai Sikau Regular LMS Certificate canvas.
+ * Fail-closed: returns null if eligibility is missing or denied, or if certificate is not 'AISIKAU_LMS' (or legacy 'lms_regular').
+ */
+export async function renderRegularCertificateCanvas(
+  certificate: RegularCertificateDisplayData,
+  customVerificationUrl?: string,
+  eligibility?: RegularCertificateEligibilityResult,
+  signatureConfig?: Partial<RegularLmsSignatureSettings> | null,
+  approvedSignatureOrigins?: readonly string[],
+  templateConfig?: Partial<RegularTemplateBrandingInput> | null
+): Promise<HTMLCanvasElement | null> {
+  if (!isValidRegularExportTarget(certificate, eligibility)) {
+    return null;
+  }
+  if (typeof document === 'undefined') return null;
+
+  await ensureFontsReady();
+
+  const canvas = document.createElement('canvas');
+  canvas.width = REGULAR_CERT_WIDTH * REGULAR_CERT_SCALE;
+  canvas.height = REGULAR_CERT_HEIGHT * REGULAR_CERT_SCALE;
+
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+  ctx.scale(REGULAR_CERT_SCALE, REGULAR_CERT_SCALE);
+
+  const verifyUrl =
+    customVerificationUrl || buildCertificateVerificationUrl(certificate.certificateId);
+  const resolvedSig = resolveDisplayableRegularSignature(signatureConfig, approvedSignatureOrigins);
+  const resolvedTemplate = resolveRegularTemplateConfig(templateConfig);
+
+  const [qrImage, logoImg, mountainImg, circuitImg, sigImg] = await Promise.all([
+    generateCertificateVerificationQrDataUrl(certificate.certificateId, verifyUrl, 380)
+      .then((dataUrl) => loadImageSafe(dataUrl))
+      .catch(() => null),
+    resolvedTemplate.logoImageUrl ? loadImageSafe(resolvedTemplate.logoImageUrl) : Promise.resolve(null),
+    resolvedTemplate.mountainBackdropUrl
+      ? loadImageSafe(resolvedTemplate.mountainBackdropUrl)
+      : Promise.resolve(null),
+    resolvedTemplate.circuitWatermarkUrl
+      ? loadImageSafe(resolvedTemplate.circuitWatermarkUrl)
+      : Promise.resolve(null),
+    resolvedSig.imageUrl ? loadImageSafe(resolvedSig.imageUrl) : Promise.resolve(null),
+  ]);
+
+  // Refuse to export an issued certificate without its dynamic QR code
+  if (!qrImage) {
+    return null;
+  }
+
+  drawRegularCertificateArtboard(ctx, {
+    mode: 'official',
+    certificate,
+    resolvedTemplate,
+    resolvedSig,
+    qrImage,
+    logoImg,
+    mountainImg,
+    circuitImg,
+    sigImg,
+  });
+
+  return canvas;
+}
+
+/**
+ * Renders an explicitly watermarked, NO-QR Regular LMS SAMPLE preview canvas
+ * for the Admin Regular LMS Certificate tab. Never generates a real QR code,
+ * never accepts an official certificate ID, and never touches Firestore.
+ */
+export async function renderRegularSampleCanvas(params: {
+  level: LevelId;
+  learnerName?: string;
+  signatureConfig?: Partial<RegularLmsSignatureSettings> | null;
+  templateConfig?: Partial<RegularTemplateBrandingInput> | null;
+  approvedSignatureOrigins?: readonly string[];
+}): Promise<HTMLCanvasElement | null> {
+  if (typeof document === 'undefined') return null;
+
+  await ensureFontsReady();
+
+  const canvas = document.createElement('canvas');
+  canvas.width = REGULAR_CERT_WIDTH * REGULAR_CERT_SCALE;
+  canvas.height = REGULAR_CERT_HEIGHT * REGULAR_CERT_SCALE;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+  ctx.scale(REGULAR_CERT_SCALE, REGULAR_CERT_SCALE);
+
+  const sampleCert: RegularCertificateDisplayData = {
+    certificateId:
+      params.level === 'advanced'
+        ? 'ALRA-SAMPLE-PREVIEW'
+        : params.level === 'intermediate'
+          ? 'ALRI-SAMPLE-PREVIEW'
+          : 'ALRB-SAMPLE-PREVIEW',
+    learnerName: (params.learnerName || 'Sample Learner Name').trim().slice(0, 80) || 'Sample Learner Name',
+    certificateLevel: params.level,
+    certificateType: 'AISIKAU_LMS',
+  };
+
+  const resolvedSig = resolveDisplayableRegularSignature(
+    params.signatureConfig,
+    params.approvedSignatureOrigins
+  );
+  const resolvedTemplate = resolveRegularTemplateConfig(params.templateConfig);
+
+  const [logoImg, mountainImg, circuitImg, sigImg] = await Promise.all([
+    resolvedTemplate.logoImageUrl ? loadImageSafe(resolvedTemplate.logoImageUrl) : Promise.resolve(null),
+    resolvedTemplate.mountainBackdropUrl
+      ? loadImageSafe(resolvedTemplate.mountainBackdropUrl)
+      : Promise.resolve(null),
+    resolvedTemplate.circuitWatermarkUrl
+      ? loadImageSafe(resolvedTemplate.circuitWatermarkUrl)
+      : Promise.resolve(null),
+    resolvedSig.imageUrl ? loadImageSafe(resolvedSig.imageUrl) : Promise.resolve(null),
+  ]);
+
+  drawRegularCertificateArtboard(ctx, {
+    mode: 'sample',
+    certificate: sampleCert,
+    resolvedTemplate,
+    resolvedSig,
+    qrImage: null,
+    logoImg,
+    mountainImg,
+    circuitImg,
+    sigImg,
+  });
 
   return canvas;
 }
@@ -624,7 +819,8 @@ export async function exportRegularCertificateAsPng(
   customVerificationUrl?: string,
   eligibility?: RegularCertificateEligibilityResult,
   signatureConfig?: Partial<RegularLmsSignatureSettings> | null,
-  approvedSignatureOrigins?: readonly string[]
+  approvedSignatureOrigins?: readonly string[],
+  templateConfig?: Partial<RegularTemplateBrandingInput> | null
 ): Promise<boolean> {
   if (!isValidRegularExportTarget(certificate, eligibility)) {
     return false;
@@ -637,7 +833,8 @@ export async function exportRegularCertificateAsPng(
       customVerificationUrl,
       eligibility,
       signatureConfig,
-      approvedSignatureOrigins
+      approvedSignatureOrigins,
+      templateConfig
     );
     if (!canvas) return false;
 
@@ -664,7 +861,8 @@ export async function exportRegularCertificateAsPdf(
   customVerificationUrl?: string,
   eligibility?: RegularCertificateEligibilityResult,
   signatureConfig?: Partial<RegularLmsSignatureSettings> | null,
-  approvedSignatureOrigins?: readonly string[]
+  approvedSignatureOrigins?: readonly string[],
+  templateConfig?: Partial<RegularTemplateBrandingInput> | null
 ): Promise<boolean> {
   if (!isValidRegularExportTarget(certificate, eligibility)) {
     return false;
@@ -677,7 +875,8 @@ export async function exportRegularCertificateAsPdf(
       customVerificationUrl,
       eligibility,
       signatureConfig,
-      approvedSignatureOrigins
+      approvedSignatureOrigins,
+      templateConfig
     );
     if (!canvas) return false;
 
@@ -699,6 +898,112 @@ export async function exportRegularCertificateAsPdf(
     console.error('Regular LMS certificate PDF export error:', error);
     return false;
   }
+}
+
+export async function exportRegularSampleAsPng(params: {
+  level: LevelId;
+  learnerName?: string;
+  signatureConfig?: Partial<RegularLmsSignatureSettings> | null;
+  templateConfig?: Partial<RegularTemplateBrandingInput> | null;
+  approvedSignatureOrigins?: readonly string[];
+}): Promise<boolean> {
+  if (typeof document === 'undefined') return false;
+  try {
+    const canvas = await renderRegularSampleCanvas(params);
+    if (!canvas) return false;
+    const dataUrl = canvas.toDataURL('image/png');
+    const link = document.createElement('a');
+    link.href = dataUrl;
+    link.download = `Ai_Sikau_LMS_SAMPLE_${params.level.toUpperCase()}.png`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    return true;
+  } catch (error) {
+    console.error('Regular LMS sample PNG export error:', error);
+    return false;
+  }
+}
+
+export async function exportRegularSampleAsPdf(params: {
+  level: LevelId;
+  learnerName?: string;
+  signatureConfig?: Partial<RegularLmsSignatureSettings> | null;
+  templateConfig?: Partial<RegularTemplateBrandingInput> | null;
+  approvedSignatureOrigins?: readonly string[];
+}): Promise<boolean> {
+  if (typeof document === 'undefined') return false;
+  try {
+    const canvas = await renderRegularSampleCanvas(params);
+    if (!canvas) return false;
+    const dataUrl = canvas.toDataURL('image/png');
+    const { default: jsPDF } = await import('jspdf');
+    const pdf = new jsPDF({
+      orientation: 'landscape',
+      unit: 'mm',
+      format: 'a4',
+      compress: true,
+    });
+    pdf.addImage(dataUrl, 'PNG', 0, 0, 297, 210, undefined, 'FAST');
+    pdf.save(`Ai-Sikau-LMS-SAMPLE-${params.level.toUpperCase()}.pdf`);
+    return true;
+  } catch (error) {
+    console.error('Regular LMS sample PDF export error:', error);
+    return false;
+  }
+}
+
+/**
+ * Prints the watermarked, NO-QR Regular LMS sample via a hidden sandboxed iframe
+ * so learner print-block rules on `.certificate-sample-only` remain untouched.
+ */
+export async function safePrintRegularSample(params: {
+  level: LevelId;
+  learnerName?: string;
+  signatureConfig?: Partial<RegularLmsSignatureSettings> | null;
+  templateConfig?: Partial<RegularTemplateBrandingInput> | null;
+  approvedSignatureOrigins?: readonly string[];
+}): Promise<{ success: boolean; fallbackNeeded: boolean }> {
+  if (typeof document === 'undefined' || typeof window === 'undefined') {
+    return { success: false, fallbackNeeded: false };
+  }
+  const canvas = await renderRegularSampleCanvas(params);
+  if (!canvas) return { success: false, fallbackNeeded: false };
+
+  const dataUrl = canvas.toDataURL('image/png');
+  return new Promise((resolve) => {
+    const frame = document.createElement('iframe');
+    frame.setAttribute('aria-hidden', 'true');
+    frame.style.position = 'fixed';
+    frame.style.right = '0';
+    frame.style.bottom = '0';
+    frame.style.width = '0';
+    frame.style.height = '0';
+    frame.style.border = '0';
+
+    const cleanup = () => {
+      try {
+        if (frame.parentNode) frame.parentNode.removeChild(frame);
+      } catch {
+        // Ignore cleanup failures
+      }
+    };
+
+    frame.onload = () => {
+      try {
+        frame.contentWindow?.focus();
+        frame.contentWindow?.print();
+        setTimeout(cleanup, 1500);
+        resolve({ success: true, fallbackNeeded: window.self !== window.top });
+      } catch {
+        cleanup();
+        resolve({ success: false, fallbackNeeded: true });
+      }
+    };
+
+    frame.srcdoc = `<!doctype html><html><head><title>Ai Sikau Regular LMS SAMPLE</title><style>@page{size:A4 landscape;margin:0}html,body{margin:0;padding:0;background:#fff;width:297mm;height:210mm;overflow:hidden}img{display:block;width:297mm;height:210mm;object-fit:contain}</style></head><body><img src="${dataUrl}" alt="Ai Sikau Regular LMS SAMPLE" /></body></html>`;
+    document.body.appendChild(frame);
+  });
 }
 
 export function safePrintRegularCertificate(

@@ -41,7 +41,7 @@ export function LearningMethodSection() {
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 sm:space-y-12">
         <ScrollReveal className="text-center max-w-3xl mx-auto space-y-3">
-          <p className="text-sm font-semibold text-[#2563EB]">{t('method.kicker')}</p>
+          <p className="font-label-nepali text-sm sm:text-[15px] font-semibold text-[#2563EB]">{t('method.kicker')}</p>
           <h2 className="font-display text-2xl sm:text-4xl font-bold text-[#172033] leading-tight">
             {t('method.heading')}
           </h2>

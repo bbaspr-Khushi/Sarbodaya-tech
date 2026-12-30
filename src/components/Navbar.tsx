@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { LogIn, LogOut, Menu, ShieldCheck, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ChevronDown, LayoutDashboard, LogIn, LogOut, Menu, ShieldCheck, User, X } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useCmsContent } from '../contexts/CmsContentContext';
 import { useLanguage } from '../contexts/LanguageContext';
@@ -21,9 +21,11 @@ interface NavbarProps {
     | 'workshop'
     | 'ai_planner'
     | 'verify'
-    | 'admin';
+    | 'admin'
+    | 'institutional';
   onNavigateHome: (section?: HomeSectionTarget) => void;
   onNavigateDashboard: () => void;
+  onNavigateProfile?: () => void;
   onNavigateWorkshop: () => void;
   onNavigateAiPlanner?: () => void;
   onNavigateAdmin?: () => void;
@@ -36,11 +38,14 @@ export function Navbar({
   activeView,
   onNavigateHome,
   onNavigateDashboard,
+  onNavigateProfile,
   onNavigateWorkshop,
   onNavigateAdmin,
 }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const profileMenuRef = useRef<HTMLDivElement | null>(null);
   const { user, profile, authBusy, authNotice, clearAuthNotice, signInWithGoogle, signOutUser } =
     useAuth();
   const { isAdmin, siteSettings } = useCmsContent();
@@ -69,8 +74,29 @@ export function Navbar({
     };
   }, [mobileOpen]);
 
+  useEffect(() => {
+    if (!profileMenuOpen) return;
+    const handlePointerDown = (event: MouseEvent) => {
+      if (profileMenuRef.current && !profileMenuRef.current.contains(event.target as Node)) {
+        setProfileMenuOpen(false);
+      }
+    };
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setProfileMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handlePointerDown);
+    window.addEventListener('keydown', handleEscape);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      window.removeEventListener('keydown', handleEscape);
+    };
+  }, [profileMenuOpen]);
+
   const isDarkHeroHeader = activeView === 'home' && !isScrolled && !mobileOpen;
   const isVerifiedSignedIn = Boolean(user && user.emailVerified);
+  const canShowAdminCms = Boolean(isVerifiedSignedIn && isAdmin && onNavigateAdmin);
   const homeLinkIds = isVerifiedSignedIn ? SIGNED_IN_HOME_IDS : PUBLIC_NAV_IDS;
   const homeLinks = homeLinkIds.map((id) => ({
     id,
@@ -88,22 +114,38 @@ export function Navbar({
 
   const handleHomeClick = (section: HomeSectionTarget) => {
     setMobileOpen(false);
+    setProfileMenuOpen(false);
     onNavigateHome(section);
+  };
+
+  const handleProfileClick = () => {
+    setMobileOpen(false);
+    setProfileMenuOpen(false);
+    if (onNavigateProfile) {
+      onNavigateProfile();
+    } else {
+      onNavigateDashboard();
+    }
   };
 
   const handleDashboardClick = () => {
     setMobileOpen(false);
+    setProfileMenuOpen(false);
     onNavigateDashboard();
-  };
-
-  const handleWorkshopClick = () => {
-    setMobileOpen(false);
-    onNavigateWorkshop();
   };
 
   const handleAdminClick = () => {
     setMobileOpen(false);
-    onNavigateAdmin?.();
+    setProfileMenuOpen(false);
+    if (canShowAdminCms) {
+      onNavigateAdmin?.();
+    }
+  };
+
+  const handleWorkshopClick = () => {
+    setMobileOpen(false);
+    setProfileMenuOpen(false);
+    onNavigateWorkshop();
   };
 
   return (
@@ -164,19 +206,6 @@ export function Navbar({
               {item.label}
             </a>
           ))}
-          <button
-            type="button"
-            onClick={handleDashboardClick}
-            className={`text-sm font-medium transition-colors whitespace-nowrap shrink-0 py-1.5 border-b-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 rounded-sm leading-snug ${
-              activeView === 'dashboard'
-                ? 'text-[#2563EB] border-[#2563EB] font-semibold'
-                : isDarkHeroHeader
-                  ? 'text-slate-200 border-transparent hover:text-white hover:border-[#38BDF8] focus-visible:ring-[#38BDF8]'
-                  : 'text-[#475569] border-transparent hover:text-[#2563EB] hover:border-[#2563EB] focus-visible:ring-[#2563EB]'
-            }`}
-          >
-            {t('nav.dashboard')}
-          </button>
           {(siteSettings.certificatePortalEnabled || isAdmin) && (
             <button
               type="button"
@@ -192,22 +221,6 @@ export function Navbar({
               {t('nav.certificate')}
             </button>
           )}
-          {isAdmin && onNavigateAdmin && (
-            <button
-              type="button"
-              onClick={handleAdminClick}
-              className={`inline-flex items-center gap-1.5 text-sm font-medium transition-colors whitespace-nowrap shrink-0 py-1.5 border-b-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 rounded-sm leading-snug ${
-                activeView === 'admin'
-                  ? 'text-[#2563EB] border-[#2563EB] font-semibold'
-                  : isDarkHeroHeader
-                    ? 'text-[#7DD3FC] border-transparent hover:text-white hover:border-[#38BDF8] focus-visible:ring-[#38BDF8]'
-                    : 'text-[#2563EB] border-transparent hover:text-[#1D4ED8] hover:border-[#2563EB] focus-visible:ring-[#2563EB]'
-              }`}
-            >
-              <ShieldCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              <span>{t('nav.admin')}</span>
-            </button>
-          )}
         </nav>
 
         {/* Zone 3: Language Switcher + Single Primary Action + PWA Install + Mobile Menu Toggle */}
@@ -219,55 +232,99 @@ export function Navbar({
             <PWAInstallButton compact />
           </div>
           {user ? (
-            <>
-              {/* Compact mobile avatar trigger */}
+            <div ref={profileMenuRef} className="relative">
               <button
                 type="button"
-                onClick={handleDashboardClick}
-                aria-label={t('nav.openDashboardAria', { name: displayName })}
-                className="sm:hidden inline-flex items-center justify-center w-11 h-11 rounded-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                onClick={() => setProfileMenuOpen((prev) => !prev)}
+                aria-haspopup="menu"
+                aria-expanded={profileMenuOpen}
+                aria-label={t('nav.openProfileMenuAria', { name: displayName })}
+                className={`inline-flex items-center gap-2 sm:px-2.5 px-1.5 py-1.5 min-h-[44px] rounded-xl border transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 ${
+                  isDarkHeroHeader
+                    ? 'bg-white/10 hover:bg-white/15 border-white/20 text-white focus-visible:ring-[#38BDF8]'
+                    : 'bg-[#F7F9FC] hover:bg-white border-[#E5EAF2] text-[#172033] focus-visible:ring-[#2563EB]'
+                }`}
               >
                 <span
-                  className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold border ${
+                  className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold border shrink-0 ${
                     isDarkHeroHeader
-                      ? 'bg-[#2563EB]/35 border-[#60A5FA]/50 text-white'
+                      ? 'bg-[#2563EB]/45 border-[#60A5FA]/55 text-white'
                       : 'bg-[#EFF6FF] border-[#BFDBFE] text-[#2563EB]'
                   }`}
                 >
                   {userInitials}
                 </span>
-              </button>
-              <div className="hidden sm:flex items-center gap-2.5">
-                <button
-                  type="button"
-                  onClick={handleDashboardClick}
-                  className={`text-sm font-medium max-w-[140px] truncate py-2 min-h-[44px] inline-flex items-center cursor-pointer transition-colors ${
-                    isDarkHeroHeader
-                      ? 'text-slate-100 hover:text-[#38BDF8]'
-                      : 'text-[#172033] hover:text-[#2563EB]'
-                  }`}
-                  title={t('nav.openDashboard')}
-                >
+                <span className="hidden sm:inline text-sm font-medium max-w-[140px] truncate">
                   {displayName}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => void signOutUser()}
-                  disabled={authBusy}
-                  className={`inline-flex items-center gap-2 px-3.5 py-2 min-h-[44px] text-sm font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 ${
-                    isDarkHeroHeader
-                      ? 'text-white bg-white/10 hover:bg-white/15 border-white/20 focus-visible:ring-[#38BDF8]'
-                      : 'text-[#172033] bg-white hover:bg-[#F7F9FC] border-[#E5EAF2] focus-visible:ring-[#2563EB]'
-                  }`}
+                </span>
+                <ChevronDown
+                  className={`w-4 h-4 shrink-0 transition-transform duration-150 ${
+                    profileMenuOpen ? 'rotate-180' : ''
+                  } ${isDarkHeroHeader ? 'text-slate-200' : 'text-[#64748B]'}`}
+                  aria-hidden="true"
+                />
+              </button>
+
+              {profileMenuOpen && (
+                <div
+                  role="menu"
+                  aria-label={t('nav.profile')}
+                  className="absolute right-0 mt-2 w-64 rounded-2xl bg-white border border-[#E5EAF2] shadow-xl py-2 text-[#172033] z-50"
                 >
-                  <LogOut
-                    className={`w-4 h-4 ${isDarkHeroHeader ? 'text-[#38BDF8]' : 'text-[#2563EB]'}`}
-                    aria-hidden="true"
-                  />
-                  <span>{t('nav.logout')}</span>
-                </button>
-              </div>
-            </>
+                  <div className="px-4 py-2.5 border-b border-[#E5EAF2]">
+                    <p className="text-sm font-semibold text-[#172033] truncate">{displayName}</p>
+                    {user.email && (
+                      <p className="text-xs text-[#64748B] truncate">{user.email}</p>
+                    )}
+                  </div>
+                  <div className="py-1">
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={handleProfileClick}
+                      className="w-full flex items-center gap-2.5 px-4 py-2.5 min-h-[44px] text-sm font-medium text-[#172033] hover:bg-[#F1F5FB] hover:text-[#2563EB] transition-colors cursor-pointer text-left"
+                    >
+                      <User className="w-4 h-4 text-[#2563EB] shrink-0" aria-hidden="true" />
+                      <span>{t('nav.myProfile')}</span>
+                    </button>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={handleDashboardClick}
+                      className="w-full flex items-center gap-2.5 px-4 py-2.5 min-h-[44px] text-sm font-medium text-[#172033] hover:bg-[#F1F5FB] hover:text-[#2563EB] transition-colors cursor-pointer text-left"
+                    >
+                      <LayoutDashboard className="w-4 h-4 text-[#2563EB] shrink-0" aria-hidden="true" />
+                      <span>{t('nav.dashboard')}</span>
+                    </button>
+                    {canShowAdminCms && (
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={handleAdminClick}
+                        className="w-full flex items-center gap-2.5 px-4 py-2.5 min-h-[44px] text-sm font-semibold text-[#0284C7] hover:bg-[#F0F9FF] hover:text-[#0369A1] transition-colors cursor-pointer text-left"
+                      >
+                        <ShieldCheck className="w-4 h-4 text-[#0284C7] shrink-0" aria-hidden="true" />
+                        <span>{t('nav.adminPanel')}</span>
+                      </button>
+                    )}
+                    <div className="my-1 border-t border-[#E5EAF2]" />
+                    <button
+                      type="button"
+                      role="menuitem"
+                      disabled={authBusy}
+                      onClick={() => {
+                        setProfileMenuOpen(false);
+                        void signOutUser();
+                      }}
+                      className="w-full flex items-center gap-2.5 px-4 py-2.5 min-h-[44px] text-sm font-medium text-[#172033] hover:bg-[#F1F5FB] hover:text-[#DC2626] transition-colors cursor-pointer disabled:opacity-60 text-left"
+                    >
+                      <LogOut className="w-4 h-4 text-[#64748B] shrink-0" aria-hidden="true" />
+                      <span>{t('nav.logout')}</span>
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
           ) : (
             <button
               type="button"
@@ -355,17 +412,6 @@ export function Navbar({
                   {item.label}
                 </a>
               ))}
-              <button
-                type="button"
-                onClick={handleDashboardClick}
-                className={`px-2 py-3 min-h-[48px] flex items-center text-left text-base font-medium transition-colors cursor-pointer leading-snug ${
-                  activeView === 'dashboard'
-                    ? 'text-[#2563EB] font-semibold'
-                    : 'text-[#172033] hover:text-[#2563EB] active:bg-[#F7F9FC]'
-                }`}
-              >
-                {t('nav.dashboard')}
-              </button>
               {(siteSettings.certificatePortalEnabled || isAdmin) && (
                 <button
                   type="button"
@@ -379,53 +425,70 @@ export function Navbar({
                   {t('nav.certificatePortal')}
                 </button>
               )}
-              {isAdmin && onNavigateAdmin && (
-                <button
-                  type="button"
-                  onClick={handleAdminClick}
-                  className={`px-2 py-3 min-h-[48px] flex items-center gap-2 text-left text-base font-medium transition-colors cursor-pointer leading-snug ${
-                    activeView === 'admin'
-                      ? 'text-[#2563EB] font-semibold'
-                      : 'text-[#2563EB] hover:text-[#1D4ED8] active:bg-[#F7F9FC]'
-                  }`}
-                >
-                  <ShieldCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  <span>{t('nav.adminPanel')}</span>
-                </button>
-              )}
             </nav>
             <div className="pt-3 border-t border-[#E5EAF2] space-y-2.5">
               {user ? (
-                <div className="flex items-center justify-between gap-3">
-                  <button
-                    type="button"
-                    onClick={handleDashboardClick}
-                    className="flex items-center gap-2.5 min-w-0 text-left py-1 cursor-pointer"
-                  >
-                    <span className="w-9 h-9 rounded-full bg-[#EFF6FF] border border-[#BFDBFE] text-[#2563EB] text-xs font-bold flex items-center justify-center shrink-0">
-                      {userInitials}
-                    </span>
-                    <span className="min-w-0">
-                      <span className="block text-sm font-semibold text-[#172033] truncate">
-                        {displayName}
+                <div className="space-y-2.5">
+                  <div className="flex items-center justify-between gap-3">
+                    <button
+                      type="button"
+                      onClick={handleProfileClick}
+                      className="flex items-center gap-2.5 min-w-0 text-left py-1 cursor-pointer"
+                    >
+                      <span className="w-9 h-9 rounded-full bg-[#EFF6FF] border border-[#BFDBFE] text-[#2563EB] text-xs font-bold flex items-center justify-center shrink-0">
+                        {userInitials}
                       </span>
-                      <span className="block text-xs text-[#64748B] truncate">
-                        {user.email}
+                      <span className="min-w-0">
+                        <span className="block text-sm font-semibold text-[#172033] truncate">
+                          {displayName}
+                        </span>
+                        <span className="block text-xs text-[#64748B] truncate">
+                          {user.email}
+                        </span>
                       </span>
-                    </span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      void signOutUser();
-                      setMobileOpen(false);
-                    }}
-                    disabled={authBusy}
-                    className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] text-sm font-medium text-[#172033] bg-[#F7F9FC] border border-[#E5EAF2] rounded-xl cursor-pointer shrink-0"
-                  >
-                    <LogOut className="w-4 h-4 text-[#2563EB]" aria-hidden="true" />
-                    <span>{t('nav.logout')}</span>
-                  </button>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        void signOutUser();
+                        setMobileOpen(false);
+                      }}
+                      disabled={authBusy}
+                      className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] text-sm font-medium text-[#172033] bg-[#F7F9FC] border border-[#E5EAF2] rounded-xl cursor-pointer shrink-0"
+                    >
+                      <LogOut className="w-4 h-4 text-[#2563EB]" aria-hidden="true" />
+                      <span>{t('nav.logout')}</span>
+                    </button>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={handleProfileClick}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] text-sm font-medium text-[#172033] bg-[#F7F9FC] hover:bg-[#EFF6FF] hover:text-[#2563EB] border border-[#E5EAF2] rounded-xl transition-colors cursor-pointer"
+                    >
+                      <User className="w-4 h-4 text-[#2563EB] shrink-0" aria-hidden="true" />
+                      <span>{t('nav.myProfile')}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleDashboardClick}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] text-sm font-medium text-[#172033] bg-[#F7F9FC] hover:bg-[#EFF6FF] hover:text-[#2563EB] border border-[#E5EAF2] rounded-xl transition-colors cursor-pointer"
+                    >
+                      <LayoutDashboard className="w-4 h-4 text-[#2563EB] shrink-0" aria-hidden="true" />
+                      <span>{t('nav.dashboard')}</span>
+                    </button>
+                    {canShowAdminCms && (
+                      <button
+                        type="button"
+                        onClick={handleAdminClick}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] text-sm font-semibold text-white bg-[#0284C7] hover:bg-[#0369A1] rounded-xl transition-colors cursor-pointer"
+                      >
+                        <ShieldCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
+                        <span>{t('nav.adminPanel')}</span>
+                      </button>
+                    )}
+                  </div>
                 </div>
               ) : (
                 <button

@@ -439,16 +439,6 @@ export function LearnerDashboard({
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 shrink-0">
-          {isAdmin && onOpenAdminCms && (
-            <button
-              type="button"
-              onClick={onOpenAdminCms}
-              className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] text-sm font-semibold text-white bg-[#0284C7] hover:bg-[#0369A1] rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0EA5E9]"
-            >
-              <ShieldCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>{t('nav.adminPanel')}</span>
-            </button>
-          )}
           <button
             type="button"
             onClick={() => onNavigateHome('courses')}
@@ -1631,6 +1621,37 @@ export function LearnerDashboard({
                     {prefError}
                   </p>
                 )}
+
+                <div className="pt-6 border-t border-[#E5EAF2] space-y-3">
+                  <div className="space-y-1">
+                    <h3 className="text-sm font-semibold text-[#172033]">
+                      {t('nav.workspaceAccessTitle')}
+                    </h3>
+                    <p className="text-xs text-[#64748B]">
+                      {t('nav.workspaceAccessDesc')}
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => onChangeTab('overview')}
+                      className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] text-sm font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                    >
+                      <LayoutDashboard className="w-4 h-4 shrink-0" aria-hidden="true" />
+                      <span>{t('nav.openDashboardOverview')}</span>
+                    </button>
+                    {isVerifiedSignedIn && isAdmin && onOpenAdminCms && (
+                      <button
+                        type="button"
+                        onClick={onOpenAdminCms}
+                        className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] text-sm font-semibold text-white bg-[#0284C7] hover:bg-[#0369A1] rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0EA5E9]"
+                      >
+                        <ShieldCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
+                        <span>{t('nav.adminPanel')}</span>
+                      </button>
+                    )}
+                  </div>
+                </div>
 
                 <div className="pt-4 border-t border-[#E5EAF2] space-y-3">
                   <div className="space-y-1">

@@ -19,6 +19,7 @@ import {
   MasterExamGradeResult,
   normalizeAndValidateNepalPhone,
 } from './masterExamEngine';
+import { SiteSettingsAvailabilityStatus } from './certificateEligibility';
 import {
   CertificateType,
   normalizeCertificateType,
@@ -697,8 +698,32 @@ export async function issueRegularLmsCertificate(params: {
   learnerName: string;
   phoneNumber: string;
   existingRegularCertificates?: WorkshopCertificateRecord[];
+  regularCertificateEnabled?: boolean;
+  availabilityStatus?: SiteSettingsAvailabilityStatus;
 }): Promise<{ certificate: WorkshopCertificateRecord; issuedNew: boolean }> {
-  const { uid, attempt, learnerName, phoneNumber, existingRegularCertificates = [] } = params;
+  const {
+    uid,
+    attempt,
+    learnerName,
+    phoneNumber,
+    existingRegularCertificates = [],
+    regularCertificateEnabled,
+    availabilityStatus,
+  } = params;
+
+  // Enforce Admin ON/OFF toggle at service layer so disabled issuance cannot be bypassed
+  if (availabilityStatus === 'unavailable' || availabilityStatus === 'loading') {
+    throw new RegularCertificateIssuanceError(
+      'SETTINGS_UNAVAILABLE',
+      'Platform settings unavailable during Regular LMS certificate issuance.'
+    );
+  }
+  if (regularCertificateEnabled === false) {
+    throw new RegularCertificateIssuanceError(
+      'REGULAR_CERT_DISABLED',
+      'Regular LMS certificate issuance is currently turned OFF by admin.'
+    );
+  }
 
   if (!BLUEPRINT_LIMITS.VALID_ID_PATTERN.test(uid)) {
     throw new RegularCertificateIssuanceError('AUTH_REQUIRED', 'Invalid user identity for issuance.');
@@ -719,13 +744,63 @@ export async function issueRegularLmsCertificate(params: {
     throw new RegularCertificateIssuanceError('INVALID_INPUT', 'Invalid phone format.');
   }
 
-  // Reuse an already-issued valid Regular LMS certificate for this level
-  const existingForLevel = existingRegularCertificates.find(
+  // 1. Check client-passed list first (confirmed against certificateVerifications)
+  let existingForLevel: WorkshopCertificateRecord | null = null;
+  const clientCandidate = existingRegularCertificates.find(
     (c) =>
       c.status === 'valid' &&
       normalizeCertificateType(c.certificateType) === 'AISIKAU_LMS' &&
       c.certificateLevel === attempt.assessmentLevel
   );
+  if (clientCandidate && BLUEPRINT_LIMITS.VALID_ID_PATTERN.test(clientCandidate.certificateId)) {
+    try {
+      const verifySnap = await getDoc(
+        doc(db, 'certificateVerifications', clientCandidate.certificateId)
+      );
+      if (verifySnap.exists()) {
+        existingForLevel = clientCandidate;
+      }
+    } catch {
+      // Fall through to authoritative Firestore /certificates query below
+    }
+  }
+
+  // 2. Authoritative Firestore query to prevent duplicates across tabs/stale clients
+  if (!existingForLevel) {
+    try {
+      const existingCertSnap = await getDocs(
+        query(collection(db, 'certificates'), where('userId', '==', uid), limit(20))
+      );
+      const regularCerts = existingCertSnap.docs
+        .map((d) => {
+          const raw = d.data() as Partial<WorkshopCertificateRecord>;
+          return {
+            ...(raw as WorkshopCertificateRecord),
+            certificateId: raw.certificateId || d.id,
+            certificateLevel: normalizeLevelId(raw.certificateLevel),
+            certificateType: normalizeCertificateType(raw.certificateType),
+          };
+        })
+        .filter(
+          (c) =>
+            c.status === 'valid' &&
+            c.certificateType === 'AISIKAU_LMS' &&
+            c.certificateLevel === attempt.assessmentLevel
+        );
+      const candidate = regularCerts[0];
+      if (candidate && BLUEPRINT_LIMITS.VALID_ID_PATTERN.test(candidate.certificateId)) {
+        const verifySnap = await getDoc(
+          doc(db, 'certificateVerifications', candidate.certificateId)
+        );
+        if (verifySnap.exists()) {
+          existingForLevel = candidate;
+        }
+      }
+    } catch {
+      // Proceed to atomic batch issuance only if pre-check could not confirm an existing cloud record
+    }
+  }
+
   if (existingForLevel) {
     return { certificate: existingForLevel, issuedNew: false };
   }

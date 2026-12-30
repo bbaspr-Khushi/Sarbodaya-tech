@@ -30,6 +30,8 @@ export interface CmsSiteSettings {
   certificatePortalEnabled: boolean;
   certificatePrintDownloadEnabled: boolean;
   regularCertificateEnabled?: boolean;
+  requireAllLessonsCompleted?: boolean;
+  requireQuizOrExamPass?: boolean;
   updatedBy?: string;
   updatedAt?: Timestamp;
 }
@@ -127,6 +129,8 @@ export const DEFAULT_CMS_SITE_SETTINGS: CmsSiteSettings = {
   certificatePortalEnabled: true,
   certificatePrintDownloadEnabled: false,
   regularCertificateEnabled: true,
+  requireAllLessonsCompleted: true,
+  requireQuizOrExamPass: true,
 };
 
 export const CMS_HTTPS_URL_REGEX =
@@ -202,6 +206,14 @@ export function mergeSiteSettingsWithCms(
       typeof override.regularCertificateEnabled === 'boolean'
         ? override.regularCertificateEnabled
         : DEFAULT_CMS_SITE_SETTINGS.regularCertificateEnabled,
+    requireAllLessonsCompleted:
+      typeof override.requireAllLessonsCompleted === 'boolean'
+        ? override.requireAllLessonsCompleted
+        : DEFAULT_CMS_SITE_SETTINGS.requireAllLessonsCompleted,
+    requireQuizOrExamPass:
+      typeof override.requireQuizOrExamPass === 'boolean'
+        ? override.requireQuizOrExamPass
+        : DEFAULT_CMS_SITE_SETTINGS.requireQuizOrExamPass,
     heroImageUrl: sanitizeOptionalHttpsUrl(override.heroImageUrl),
   };
 }

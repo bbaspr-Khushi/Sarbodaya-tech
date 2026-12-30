@@ -4,7 +4,7 @@ import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
 import {VitePWA} from 'vite-plugin-pwa';
-import {PWA_CACHE_NAMES, PWA_MANIFEST_CONFIG} from './src/lib/pwaPolicy';
+import {PWA_CACHE_NAMES, PWA_MANIFEST_CONFIG} from './src/lib/pwaPolicy.ts';
 
 export default defineConfig(() => {
   return {
@@ -27,7 +27,7 @@ export default defineConfig(() => {
           cleanupOutdatedCaches: true,
           skipWaiting: false,
           clientsClaim: false,
-          maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
+          maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
           globPatterns: [
             'index.html',
             'manifest.webmanifest',
@@ -36,6 +36,7 @@ export default defineConfig(() => {
           navigateFallback: '/index.html',
           navigateFallbackDenylist: [
             /^\/__\//,
+            /^\/__aistudio/,
             /^\/api\//,
             /\/offline\.html$/,
             /\.(?:mp4|webm|ogg|pdf|zip|json|xml|txt)$/i,
@@ -48,7 +49,9 @@ export default defineConfig(() => {
             },
             {
               urlPattern: ({url}) =>
-                url.pathname.startsWith('/__/') || url.pathname.startsWith('/api/'),
+                url.pathname.startsWith('/__/') ||
+                url.pathname.startsWith('/__aistudio') ||
+                url.pathname.startsWith('/api/'),
               handler: 'NetworkOnly',
             },
             {
@@ -120,8 +123,8 @@ export default defineConfig(() => {
           if (error) {
             return;
           }
-          const distDir = path.resolve(__dirname, 'dist');
-          const srcAssets = path.resolve(__dirname, 'src/assets');
+          const distDir = path.resolve(import.meta.dirname, 'dist');
+          const srcAssets = path.resolve(import.meta.dirname, 'src/assets');
           const distAssets = path.resolve(distDir, 'src/assets');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
@@ -137,7 +140,7 @@ export default defineConfig(() => {
     resolve: {
       dedupe: ['react', 'react-dom'],
       alias: {
-        '@': path.resolve(__dirname, './src'),
+        '@': path.resolve(import.meta.dirname, './src'),
       },
     },
     server: {

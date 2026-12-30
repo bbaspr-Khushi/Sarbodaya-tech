@@ -1,4 +1,6 @@
 export type RegularIssuanceErrorCode =
+  | 'REGULAR_CERT_DISABLED'
+  | 'SETTINGS_UNAVAILABLE'
   | 'MISSING_ATTEMPT'
   | 'INCOMPLETE_EXAM'
   | 'AUTH_REQUIRED'
@@ -100,6 +102,22 @@ export function mapRegularIssuanceError(error: unknown): MappedRegularIssuanceEr
 
 function errorForCode(code: RegularIssuanceErrorCode): MappedRegularIssuanceError {
   switch (code) {
+    case 'REGULAR_CERT_DISABLED':
+      return {
+        code,
+        messageNe:
+          'प्रशासकद्वारा नयाँ नियमित LMS प्रमाणपत्र जारी हाल बन्द (OFF) गरिएको छ। पहिले जारी भएका प्रमाणपत्रहरू यथावत डाउनलोड र प्रमाणीकरण गर्न सकिन्छ।',
+        messageEn:
+          'New Regular LMS certificate issuance is currently turned OFF by the administrator. Previously issued certificates remain downloadable and verifiable.',
+      };
+    case 'SETTINGS_UNAVAILABLE':
+      return {
+        code,
+        messageNe:
+          'प्लेटफर्म सेटिङ हाल लोड हुन नसकेकाले नयाँ नियमित LMS प्रमाणपत्र जारी अस्थायी रूपमा रोकिएको छ। कृपया केही समयपछि पुनः प्रयास गर्नुहोस्।',
+        messageEn:
+          'Platform settings are currently unavailable, so new Regular LMS certificate issuance is temporarily paused. Please try again shortly.',
+      };
     case 'MISSING_ATTEMPT':
       return {
         code,

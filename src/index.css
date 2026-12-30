@@ -26,14 +26,19 @@
   --color-error: #DC2626;
   --color-info: #2563EB;
 
-  /* Nepali-First Typography (Manrope for English terms & 0-9 digits) */
-  --font-heading: "Noto Sans Devanagari", "Manrope", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  /* Preview B Nepali Typography (Manrope for English terms & 0-9 digits) */
+  --font-hero-nepali: "Tillana", "Manrope", "Noto Sans Devanagari", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: "Manrope", "Sarpanch", "Noto Sans Devanagari", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-label-nepali: "Manrope", "Khand", "Noto Sans Devanagari", ui-sans-serif, system-ui, sans-serif;
   --font-body: "Noto Sans Devanagari", "Manrope", ui-sans-serif, system-ui, -apple-system, sans-serif;
 }
 
 html[data-lang="en"] {
-  --font-heading: "Manrope", "Noto Sans Devanagari", ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-body: "Manrope", "Noto Sans Devanagari", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-hero-nepali: "Michroma", "Sansation", "Noto Sans Devanagari", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-hero-en: "Bruno Ace SC", "Michroma", "Sansation", "Noto Sans Devanagari", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-heading: "Michroma", "Sansation", "Noto Sans Devanagari", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-label-nepali: "Michroma", "Sansation", "Noto Sans Devanagari", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-body: "Sansation", "Noto Sans Devanagari", ui-sans-serif, system-ui, -apple-system, sans-serif;
 }
 
 @theme {
@@ -101,6 +106,10 @@ html[data-lang="en"] {
     line-height: 1.7;
   }
 
+  html:not([data-lang="en"]) p {
+    line-height: 1.82;
+  }
+
   label {
     font-weight: 500;
   }
@@ -133,6 +142,92 @@ html[data-lang="en"] {
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+/* Preview B Nepali Role Utilities (strict weight locks to prevent faux bold) */
+html:not([data-lang="en"]) .font-hero-nepali {
+  font-family: var(--font-hero-nepali);
+  font-weight: 500;
+  font-style: normal;
+  line-height: 1.26;
+  letter-spacing: 0.005em;
+  text-decoration: none;
+}
+
+html[data-lang="en"] .font-hero-nepali {
+  font-family: var(--font-heading);
+}
+
+/* English Mode Typography (Bruno Ace SC 400 Hero, Michroma 400 Headings, Sansation 400 16px Body) */
+html[data-lang="en"] body {
+  font-size: 16px;
+  font-weight: 400;
+}
+
+html[data-lang="en"] p {
+  font-weight: 400;
+  line-height: 1.65;
+}
+
+html[data-lang="en"] .font-hero-en {
+  font-family: var(--font-hero-en);
+  font-weight: 400;
+  font-style: normal;
+  font-size: clamp(1.85rem, 3.6vw, 3.1rem);
+  line-height: 1.18;
+  letter-spacing: 0.015em;
+  text-wrap: balance;
+}
+
+html[data-lang="en"]
+  :is(h1, h2, h3, h4, .font-display, .font-heading):not(.font-hero-en):not(.certificate-print-shell):not(.certificate-print-shell *):not(#printable-certificate):not(#printable-certificate *):not(#printable-regular-certificate):not(#printable-regular-certificate *) {
+  font-weight: 400;
+  letter-spacing: -0.015em;
+}
+
+html[data-lang="en"]
+  h2.font-display:not(.certificate-print-shell *):not(#printable-certificate *):not(#printable-regular-certificate *) {
+  font-size: clamp(1.375rem, 2.35vw, 1.95rem);
+  line-height: 1.32;
+}
+
+html[data-lang="en"] header .font-display {
+  font-size: clamp(0.92rem, 1.3vw, 1.05rem);
+}
+
+.font-label-nepali {
+  font-family: var(--font-label-nepali);
+  letter-spacing: 0.02em;
+}
+
+html:not([data-lang="en"]) .font-label-nepali {
+  font-weight: 600;
+  line-height: 1.38;
+}
+
+html[data-lang="en"] .font-label-nepali {
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  line-height: 1.38;
+}
+
+/* Prevent browser faux-bold on single-weight Sarpanch 600 headings in Nepali mode */
+html:not([data-lang="en"])
+  :is(h1, h2, h3, h4, .font-display, .font-heading):not(.font-hero-nepali):not(.certificate-print-shell):not(.certificate-print-shell *):not(#printable-certificate):not(#printable-certificate *):not(#printable-regular-certificate):not(#printable-regular-certificate *) {
+  font-weight: 600;
+}
+
+/* Keep certificate previews, exports, and prints strictly on Noto Sans Devanagari + Manrope */
+.certificate-print-shell,
+#printable-certificate,
+#printable-regular-certificate,
+.certificate-print-artboard,
+.regular-cert-print-artboard {
+  --font-sans: "Noto Sans Devanagari", "Manrope", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-body: "Noto Sans Devanagari", "Manrope", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-heading: "Noto Sans Devanagari", "Manrope", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: "Noto Sans Devanagari", "Manrope", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  font-family: "Noto Sans Devanagari", "Manrope", ui-sans-serif, system-ui, -apple-system, sans-serif;
 }
 
 /* Mobile-first 100dvh helper with 100vh fallback */

@@ -14,7 +14,6 @@ import {
   filterAdminCertificates,
   getAdminCertificateTypeMeta,
 } from '../../lib/exam/adminCertificateUtils';
-import { AdminCertificateStudio } from './AdminCertificateStudio';
 
 interface AdminExamCertificatesTabProps {
   adminEmail: string | null;
@@ -105,8 +104,22 @@ export function AdminExamCertificatesTab({
 
   return (
     <div className="space-y-6">
-      {/* Certificate Template & Signature Studio */}
-      <AdminCertificateStudio isAdmin={true} adminUid={adminUid} />
+      {/* Consolidated Certificate Systems Notice */}
+      <div className="rounded-2xl bg-white border border-[#E5EAF2] p-4 sm:p-5 flex items-center justify-between gap-4 shadow-xs">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-[#2563EB]/10 flex items-center justify-center text-[#2563EB] shrink-0">
+            <ShieldCheck className="w-5 h-5" aria-hidden="true" />
+          </div>
+          <div>
+            <p className="text-xs font-bold text-[#0D1B3E]">
+              एकीकृत २-प्रणाली प्रमाणपत्र संरचना (Unified 2-Architecture Certificate System)
+            </p>
+            <p className="text-xs text-[#64748B] mt-0.5">
+              प्रमाणपत्र ढाँचा तथा संस्थागत सेटिङहरू अब <strong>Regular LMS Certificate</strong> र <strong>Institutional Certificates</strong> ट्याबहरूबाट मात्र आधिकारिक रूपमा व्यवस्थापन हुन्छन्। यहाँ मास्टर परीक्षा अभिलेख र इतिहास सुरक्षित छ।
+            </p>
+          </div>
+        </div>
+      </div>
 
       <div className="rounded-2xl bg-white border border-[#E5EAF2] p-5 sm:p-6 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5EAF2] pb-4">

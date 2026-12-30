@@ -258,12 +258,18 @@ export function HeroSection({ onStartLearning, onSelectLevel }: HeroSectionProps
               {heroTagline}
             </p>
 
-            <h1 className="font-display text-[2.15rem] sm:text-5xl lg:text-[3.5rem] font-extrabold tracking-tight text-white leading-[1.2] drop-shadow-sm">
+            <h1
+              className={`${
+                locale === 'ne'
+                  ? 'font-hero-nepali font-medium tracking-[0.005em] leading-[1.26] text-[2.15rem] sm:text-5xl lg:text-[3.5rem]'
+                  : 'font-hero-en font-normal tracking-[0.015em] leading-[1.18] text-[clamp(1.85rem,3.6vw,3.1rem)]'
+              } text-white drop-shadow-sm`}
+            >
               {heroHeadline}
             </h1>
 
             <div className="space-y-1.5 sm:space-y-2.5 max-w-xl">
-              <p className="font-display text-base sm:text-xl font-medium text-slate-100 tracking-wide">
+              <p className="text-base sm:text-xl font-medium text-slate-100 tracking-wide leading-relaxed">
                 {heroSubheadline}
               </p>
               <p className="text-sm sm:text-lg font-medium text-[#BAE6FD] leading-relaxed">

@@ -125,7 +125,7 @@ export function MobileBottomNav({
                 }`}
                 aria-hidden="true"
               />
-              <span className="max-w-full truncate font-display tracking-tight">
+              <span className="max-w-full truncate tracking-tight">
                 {item.shortLabel}
               </span>
             </button>

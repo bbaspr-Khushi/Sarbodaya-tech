@@ -1,26 +1,28 @@
-import { useState, useRef, ChangeEvent, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Timestamp } from 'firebase/firestore';
 import {
   AlertTriangle,
-  Upload,
-  RotateCcw,
-  CheckCircle2,
-  Eye,
-  FileCheck2,
   Building,
-  PenTool,
-  Stamp,
-  Image as ImageIcon,
+  CheckCircle2,
   ChevronDown,
   ChevronUp,
+  Eye,
+  FileCheck2,
+  FolderOpen,
+  Image as ImageIcon,
+  PenTool,
+  RotateCcw,
+  ShieldAlert,
+  Stamp,
 } from 'lucide-react';
 import { LevelId } from '../../data/platformContent';
 import {
   CertificateTemplateConfig,
   DEFAULT_CERTIFICATE_TEMPLATE_CONFIG,
   getCertificateTemplateConfig,
-  saveCertificateTemplateConfig,
   resetCertificateTemplateConfig,
+  saveCertificateTemplateConfig,
+  validateCertificateTemplateAssets,
 } from '../../lib/exam/certificateConfig';
 import { CertificateDisplayData } from '../../lib/exam/certificateExporter';
 import { RegularCertificateDisplayData } from '../../lib/exam/regularCertificateExporter';
@@ -28,6 +30,7 @@ import {
   DEFAULT_REGULAR_LMS_SIGNATURE_SETTINGS,
   RegularLmsSignatureSettings,
 } from '../../lib/exam/regularSignatureConfig';
+import { validateStaticCertificateAssetPath } from '../../lib/exam/staticCertificateAssets';
 import { MunicipalCertificateCard } from '../exam/MunicipalCertificateCard';
 import { RegularLmsCertificateCard } from '../exam/RegularLmsCertificateCard';
 import { AdminRegularSignatureSection } from './AdminRegularSignatureSection';
@@ -50,6 +53,113 @@ const PREVIEW_LEVEL_OPTIONS: Array<{ id: LevelId; label: string }> = [
   { id: 'advanced', label: 'Advanced (उच्च)' },
 ];
 
+interface StaticAssetPathFieldProps {
+  titleNe: string;
+  subtitleEn: string;
+  value: string;
+  defaultPath: string;
+  alt: string;
+  allowSvg?: boolean;
+  onChange: (nextValue: string) => void;
+}
+
+function StaticAssetPathField({
+  titleNe,
+  subtitleEn,
+  value,
+  defaultPath,
+  alt,
+  allowSvg = false,
+  onChange,
+}: StaticAssetPathFieldProps) {
+  const [imgState, setImgState] = useState<'empty' | 'loading' | 'loaded' | 'missing'>('empty');
+  const trimmed = value.trim();
+  const check = validateStaticCertificateAssetPath(trimmed, 'institution', {
+    allowEmpty: true,
+    allowSvg,
+  });
+
+  useEffect(() => {
+    if (!trimmed) {
+      setImgState('empty');
+      return;
+    }
+    if (!check.valid) {
+      setImgState('missing');
+      return;
+    }
+    setImgState('loading');
+  }, [trimmed, check.valid]);
+
+  const showImg = Boolean(trimmed) && check.valid && imgState !== 'missing';
+
+  return (
+    <div className="p-4 rounded-xl border border-[#E5EAF2] bg-[#F7F9FC] space-y-3">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-xs font-bold text-[#172033]">{titleNe}</span>
+        <span className="text-[11px] text-[#64748B] shrink-0">{subtitleEn}</span>
+      </div>
+
+      <div className="h-20 rounded-lg bg-white border border-[#CBD5E1] flex items-center justify-center p-2 relative overflow-hidden">
+        {showImg ? (
+          <img
+            key={trimmed}
+            src={trimmed}
+            alt={alt}
+            onLoad={() => setImgState('loaded')}
+            onError={() => setImgState('missing')}
+            className="max-h-full max-w-full object-contain"
+          />
+        ) : trimmed && imgState === 'missing' ? (
+          <div className="flex flex-col items-center gap-1 text-center px-2">
+            <ShieldAlert className="w-4 h-4 text-[#D97706]" aria-hidden="true" />
+            <span className="text-[11px] font-bold text-[#92400E]">
+              {check.valid ? 'Missing Asset (404)' : 'Invalid Path'}
+            </span>
+          </div>
+        ) : (
+          <span className="text-[11px] font-semibold text-[#94A3B8]">Empty (No Image)</span>
+        )}
+      </div>
+
+      <div className="flex items-center gap-2">
+        <input
+          type="text"
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder={defaultPath}
+          className={`flex-1 min-w-0 px-2.5 py-1.5 font-mono text-[11px] rounded-lg border bg-white ${
+            !check.valid
+              ? 'border-[#DC2626] text-[#991B1B]'
+              : trimmed && imgState === 'missing'
+                ? 'border-[#D97706]'
+                : 'border-[#CBD5E1]'
+          }`}
+        />
+        <button
+          type="button"
+          title="पूर्वनिर्धारितमा फर्काउनुहोस्"
+          onClick={() => onChange(defaultPath)}
+          className="p-1.5 text-xs text-[#64748B] hover:text-[#172033] border border-[#CBD5E1] rounded-lg bg-white hover:bg-[#F1F5F9] cursor-pointer shrink-0"
+        >
+          <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+        </button>
+      </div>
+
+      {!check.valid && (
+        <p className="text-[11px] font-medium text-[#DC2626] leading-snug">
+          {check.reasonNe} ({check.reasonEn})
+        </p>
+      )}
+      {check.valid && trimmed && imgState === 'missing' && (
+        <p className="text-[11px] font-medium text-[#B45309] leading-snug">
+          चेतावनी: <code className="font-mono">public{trimmed}</code> फेला परेन।
+        </p>
+      )}
+    </div>
+  );
+}
+
 interface AdminCertificateStudioProps {
   isAdmin?: boolean;
   adminUid?: string | null;
@@ -67,7 +177,7 @@ export function AdminCertificateStudio({
     DEFAULT_REGULAR_LMS_SIGNATURE_SETTINGS
   );
   const [saveSuccess, setSaveSuccess] = useState(false);
-  const [uploadError, setUploadError] = useState<string | null>(null);
+  const [validationError, setValidationError] = useState<string | null>(null);
   const [confirmResetOpen, setConfirmResetOpen] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(false);
   const [previewTemplate, setPreviewTemplate] = useState<'regular' | 'ward'>('regular');
@@ -94,41 +204,6 @@ export function AdminCertificateStudio({
     [previewLevel]
   );
 
-  // File upload refs
-  const emblemRef = useRef<HTMLInputElement>(null);
-  const partnerLogoRef = useRef<HTMLInputElement>(null);
-  const leftSigRef = useRef<HTMLInputElement>(null);
-  const rightSigRef = useRef<HTMLInputElement>(null);
-  const sealRef = useRef<HTMLInputElement>(null);
-
-  const handleFileUpload = (
-    e: ChangeEvent<HTMLInputElement>,
-    fieldKey: keyof CertificateTemplateConfig
-  ) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    if (file.size > 2 * 1024 * 1024) {
-      setUploadError('फाइल आकार २ MB भन्दा सानो हुनुपर्छ।');
-      e.target.value = '';
-      setTimeout(() => setUploadError(null), 5000);
-      return;
-    }
-
-    setUploadError(null);
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      const result = event.target?.result as string;
-      if (result) {
-        setConfig((prev) => ({
-          ...prev,
-          [fieldKey]: result,
-        }));
-      }
-    };
-    reader.readAsDataURL(file);
-  };
-
   const handleTextChange = (fieldKey: keyof CertificateTemplateConfig, value: string) => {
     setConfig((prev) => ({
       ...prev,
@@ -137,8 +212,17 @@ export function AdminCertificateStudio({
   };
 
   const handleSave = () => {
-    saveCertificateTemplateConfig(config);
-    setUploadError(null);
+    const assetCheck = validateCertificateTemplateAssets(config);
+    if (!assetCheck.valid) {
+      const firstErr = Object.values(assetCheck.errors)[0];
+      setValidationError(
+        `${firstErr?.ne ?? 'अमान्य स्थिर छवि पथ।'} (${firstErr?.en ?? 'Invalid static asset path.'})`
+      );
+      return;
+    }
+    const saved = saveCertificateTemplateConfig(config);
+    setConfig(saved);
+    setValidationError(null);
     setSaveSuccess(true);
     setTimeout(() => setSaveSuccess(false), 3500);
   };
@@ -147,7 +231,7 @@ export function AdminCertificateStudio({
     const def = resetCertificateTemplateConfig();
     setConfig(def);
     setConfirmResetOpen(false);
-    setUploadError(null);
+    setValidationError(null);
     setSaveSuccess(true);
     setTimeout(() => setSaveSuccess(false), 3500);
   };
@@ -168,7 +252,7 @@ export function AdminCertificateStudio({
               </span>
             </h2>
             <p className="text-xs text-[#64748B] mt-0.5">
-              भविष्यका कार्यशालाका लागि नगरपालिका कार्यालय, लोगो, वडा अध्यक्ष हस्ताक्षर र संयोजक हस्ताक्षर अपलोड गर्नुहोस्।
+              Regular LMS र Official Institution प्रमाणपत्रका स्थिर छवि पथ (Static Assets) अलग-अलग व्यवस्थापन गर्नुहोस्।
             </p>
           </div>
         </div>
@@ -200,17 +284,17 @@ export function AdminCertificateStudio({
       {saveSuccess && (
         <div className="p-3.5 rounded-xl bg-[#F0FDF4] border border-[#BBF7D0] flex items-center gap-2 text-xs sm:text-sm text-[#15803D]">
           <CheckCircle2 className="w-4 h-4 text-[#15803D] shrink-0" />
-          <span>प्रमाणपत्र ढाँचा सफलतापूर्वक सुरक्षित भयो! अब नयाँ प्रमाणपत्रहरू यसै अनुसार प्रदर्शित हुनेछन्।</span>
+          <span>प्रमाणपत्र स्थिर पथ सेटिङ सुरक्षित भयो! (कुनै Base64 वा Firestore write प्रयोग गरिएको छैन।)</span>
         </div>
       )}
 
-      {uploadError && (
+      {validationError && (
         <div
           role="alert"
           className="p-3.5 rounded-xl bg-[#FEF2F2] border border-[#FECACA] flex items-center gap-2 text-xs sm:text-sm text-[#DC2626]"
         >
           <AlertTriangle className="w-4 h-4 text-[#DC2626] shrink-0" />
-          <span>{uploadError}</span>
+          <span>{validationError}</span>
         </div>
       )}
 
@@ -221,154 +305,54 @@ export function AdminCertificateStudio({
         onSettingsChange={setRegularSigSettings}
       />
 
-      {/* Collapsible Ward Official Studio Body */}
+      {/* Collapsible Official Institution Studio Body */}
       {isOpen && (
         <div className="pt-4 border-t border-[#E5EAF2] space-y-6">
+          <div className="p-3.5 rounded-xl bg-[#EFF6FF] border border-[#BFDBFE] text-[#1E3A8A] text-xs flex items-start gap-2.5">
+            <FolderOpen className="w-4 h-4 text-[#2563EB] shrink-0 mt-0.5" aria-hidden="true" />
+            <p className="leading-relaxed">
+              Official Institution ब्रान्डिङका लागि <code className="font-mono bg-white/80 px-1 rounded">/assets/certificate/</code> वा{' '}
+              <code className="font-mono bg-white/80 px-1 rounded">/assets/certificate/institutions/&lt;slug&gt;/</code> भित्रका स्थिर फाइल पथ प्रयोग गर्नुहोस्। Base64 अपलोड हटाइएको छ।
+            </p>
+          </div>
+
           {/* Section 1: Signatures and Stamp */}
           <div className="space-y-3">
             <h3 className="font-display text-sm font-bold text-[#172033] flex items-center gap-2">
               <Stamp className="w-4 h-4 text-[#2563EB]" />
-              <span>१. आधिकारिक हस्ताक्षर र छाप (Signatures & Stamp)</span>
+              <span>१. आधिकारिक हस्ताक्षर र छाप (Static Asset Paths)</span>
             </h3>
-            <p className="text-xs text-[#64748B]">
-              पारदर्शी पृष्ठभूमि (Transparent PNG वा SVG) सिफारिस गरिन्छ ताकि प्रमाणपत्रमा सफा देखियोस्।
-            </p>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              {/* Left Signatory: Ward Chairperson */}
-              <div className="p-4 rounded-xl border border-[#E5EAF2] bg-[#F7F9FC] space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-[#172033]">बाँया हस्ताक्षर (वडा अध्यक्ष)</span>
-                  <span className="text-[11px] text-[#64748B]">Left Signature</span>
-                </div>
-                <div className="h-20 rounded-lg bg-white border border-[#CBD5E1] flex items-center justify-center p-2 relative overflow-hidden group">
-                  <img
-                    src={config.leftSignatureUrl}
-                    alt="Ward Chairperson Signature"
-                    className="max-h-full max-w-full object-contain"
-                  />
-                </div>
-                <input
-                  ref={leftSigRef}
-                  type="file"
-                  accept="image/png,image/jpeg,image/svg+xml,image/webp"
-                  onChange={(e) => handleFileUpload(e, 'leftSignatureUrl')}
-                  className="hidden"
-                />
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => leftSigRef.current?.click()}
-                    className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#172033] bg-white border border-[#CBD5E1] rounded-lg hover:bg-[#F1F5F9] cursor-pointer"
-                  >
-                    <Upload className="w-3.5 h-3.5 text-[#2563EB]" />
-                    <span>अपलोड</span>
-                  </button>
-                  <button
-                    type="button"
-                    title="पूर्वनिर्धारितमा फर्काउनुहोस्"
-                    onClick={() =>
-                      handleTextChange(
-                        'leftSignatureUrl',
-                        DEFAULT_CERTIFICATE_TEMPLATE_CONFIG.leftSignatureUrl
-                      )
-                    }
-                    className="p-1.5 text-xs text-[#64748B] hover:text-[#172033] border border-[#CBD5E1] rounded-lg bg-white hover:bg-[#F1F5F9] cursor-pointer"
-                  >
-                    <RotateCcw className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </div>
+              <StaticAssetPathField
+                titleNe="बाँया हस्ताक्षर (वडा अध्यक्ष)"
+                subtitleEn="Left Signature"
+                value={config.leftSignatureUrl}
+                defaultPath={DEFAULT_CERTIFICATE_TEMPLATE_CONFIG.leftSignatureUrl}
+                alt="Ward Chairperson Signature"
+                allowSvg={false}
+                onChange={(val) => handleTextChange('leftSignatureUrl', val)}
+              />
 
-              {/* Center Seal / Stamp */}
-              <div className="p-4 rounded-xl border border-[#E5EAF2] bg-[#F7F9FC] space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-[#172033]">केन्द्रीय आधिकारिक छाप</span>
-                  <span className="text-[11px] text-[#64748B]">Official Seal</span>
-                </div>
-                <div className="h-20 rounded-lg bg-white border border-[#CBD5E1] flex items-center justify-center p-2 relative overflow-hidden group">
-                  <img
-                    src={config.officialSealUrl}
-                    alt="Official Municipal Seal"
-                    className="max-h-full max-w-full object-contain"
-                  />
-                </div>
-                <input
-                  ref={sealRef}
-                  type="file"
-                  accept="image/png,image/jpeg,image/svg+xml,image/webp"
-                  onChange={(e) => handleFileUpload(e, 'officialSealUrl')}
-                  className="hidden"
-                />
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => sealRef.current?.click()}
-                    className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#172033] bg-white border border-[#CBD5E1] rounded-lg hover:bg-[#F1F5F9] cursor-pointer"
-                  >
-                    <Upload className="w-3.5 h-3.5 text-[#2563EB]" />
-                    <span>अपलोड</span>
-                  </button>
-                  <button
-                    type="button"
-                    title="पूर्वनिर्धारितमा फर्काउनुहोस्"
-                    onClick={() =>
-                      handleTextChange(
-                        'officialSealUrl',
-                        DEFAULT_CERTIFICATE_TEMPLATE_CONFIG.officialSealUrl
-                      )
-                    }
-                    className="p-1.5 text-xs text-[#64748B] hover:text-[#172033] border border-[#CBD5E1] rounded-lg bg-white hover:bg-[#F1F5F9] cursor-pointer"
-                  >
-                    <RotateCcw className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </div>
+              <StaticAssetPathField
+                titleNe="केन्द्रीय आधिकारिक छाप"
+                subtitleEn="Official Seal"
+                value={config.officialSealUrl}
+                defaultPath={DEFAULT_CERTIFICATE_TEMPLATE_CONFIG.officialSealUrl}
+                alt="Official Municipal Seal"
+                allowSvg={true}
+                onChange={(val) => handleTextChange('officialSealUrl', val)}
+              />
 
-              {/* Right Signatory: Project Coordinator */}
-              <div className="p-4 rounded-xl border border-[#E5EAF2] bg-[#F7F9FC] space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-[#172033]">दायाँ हस्ताक्षर (संयोजक)</span>
-                  <span className="text-[11px] text-[#64748B]">Right Signature</span>
-                </div>
-                <div className="h-20 rounded-lg bg-white border border-[#CBD5E1] flex items-center justify-center p-2 relative overflow-hidden group">
-                  <img
-                    src={config.rightSignatureUrl}
-                    alt="Project Coordinator Signature"
-                    className="max-h-full max-w-full object-contain"
-                  />
-                </div>
-                <input
-                  ref={rightSigRef}
-                  type="file"
-                  accept="image/png,image/jpeg,image/svg+xml,image/webp"
-                  onChange={(e) => handleFileUpload(e, 'rightSignatureUrl')}
-                  className="hidden"
-                />
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => rightSigRef.current?.click()}
-                    className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#172033] bg-white border border-[#CBD5E1] rounded-lg hover:bg-[#F1F5F9] cursor-pointer"
-                  >
-                    <Upload className="w-3.5 h-3.5 text-[#2563EB]" />
-                    <span>अपलोड</span>
-                  </button>
-                  <button
-                    type="button"
-                    title="पूर्वनिर्धारितमा फर्काउनुहोस्"
-                    onClick={() =>
-                      handleTextChange(
-                        'rightSignatureUrl',
-                        DEFAULT_CERTIFICATE_TEMPLATE_CONFIG.rightSignatureUrl
-                      )
-                    }
-                    className="p-1.5 text-xs text-[#64748B] hover:text-[#172033] border border-[#CBD5E1] rounded-lg bg-white hover:bg-[#F1F5F9] cursor-pointer"
-                  >
-                    <RotateCcw className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </div>
+              <StaticAssetPathField
+                titleNe="दायाँ हस्ताक्षर (संयोजक)"
+                subtitleEn="Right Signature"
+                value={config.rightSignatureUrl}
+                defaultPath={DEFAULT_CERTIFICATE_TEMPLATE_CONFIG.rightSignatureUrl}
+                alt="Project Coordinator Signature"
+                allowSvg={false}
+                onChange={(val) => handleTextChange('rightSignatureUrl', val)}
+              />
             </div>
           </div>
 
@@ -376,99 +360,29 @@ export function AdminCertificateStudio({
           <div className="space-y-3">
             <h3 className="font-display text-sm font-bold text-[#172033] flex items-center gap-2">
               <ImageIcon className="w-4 h-4 text-[#2563EB]" />
-              <span>२. शीर्ष लोगोहरू (Top Header Logos)</span>
+              <span>२. शीर्ष लोगोहरू (Top Header Logo Asset Paths)</span>
             </h3>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {/* Left Logo: Nepal Emblem */}
-              <div className="p-4 rounded-xl border border-[#E5EAF2] bg-[#F7F9FC] space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-[#172033]">बाँया लोगो (नेपाल सरकार निसान छाप / आयोजक)</span>
-                  <span className="text-[11px] text-[#64748B]">Left Logo</span>
-                </div>
-                <div className="h-20 rounded-lg bg-white border border-[#CBD5E1] flex items-center justify-center p-2">
-                  <img
-                    src={config.organizerLogoUrl}
-                    alt="Nepal Emblem or Organizer Logo"
-                    className="max-h-full max-w-full object-contain"
-                  />
-                </div>
-                <input
-                  ref={emblemRef}
-                  type="file"
-                  accept="image/png,image/jpeg,image/svg+xml,image/webp"
-                  onChange={(e) => handleFileUpload(e, 'organizerLogoUrl')}
-                  className="hidden"
-                />
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => emblemRef.current?.click()}
-                    className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#172033] bg-white border border-[#CBD5E1] rounded-lg hover:bg-[#F1F5F9] cursor-pointer"
-                  >
-                    <Upload className="w-3.5 h-3.5 text-[#2563EB]" />
-                    <span>अपलोड</span>
-                  </button>
-                  <button
-                    type="button"
-                    title="पूर्वनिर्धारितमा फर्काउनुहोस्"
-                    onClick={() =>
-                      handleTextChange(
-                        'organizerLogoUrl',
-                        DEFAULT_CERTIFICATE_TEMPLATE_CONFIG.organizerLogoUrl
-                      )
-                    }
-                    className="p-1.5 text-xs text-[#64748B] hover:text-[#172033] border border-[#CBD5E1] rounded-lg bg-white hover:bg-[#F1F5F9] cursor-pointer"
-                  >
-                    <RotateCcw className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </div>
+              <StaticAssetPathField
+                titleNe="बाँया लोगो (आयोजक / निसान छाप)"
+                subtitleEn="Organizer Logo"
+                value={config.organizerLogoUrl}
+                defaultPath={DEFAULT_CERTIFICATE_TEMPLATE_CONFIG.organizerLogoUrl}
+                alt="Organizer Logo or Emblem"
+                allowSvg={true}
+                onChange={(val) => handleTextChange('organizerLogoUrl', val)}
+              />
 
-              {/* Right Logo: Sarbodaya Tech / Partner Logo */}
-              <div className="p-4 rounded-xl border border-[#E5EAF2] bg-[#F7F9FC] space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-[#172033]">दायाँ लोगो (Sarbodaya Tech – Ai Sikau)</span>
-                  <span className="text-[11px] text-[#64748B]">Right Logo</span>
-                </div>
-                <div className="h-20 rounded-lg bg-white border border-[#CBD5E1] flex items-center justify-center p-2">
-                  <img
-                    src={config.partnerLogoUrl}
-                    alt="Sarbodaya Tech Logo"
-                    className="max-h-full max-w-full object-contain"
-                  />
-                </div>
-                <input
-                  ref={partnerLogoRef}
-                  type="file"
-                  accept="image/png,image/jpeg,image/svg+xml,image/webp"
-                  onChange={(e) => handleFileUpload(e, 'partnerLogoUrl')}
-                  className="hidden"
-                />
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => partnerLogoRef.current?.click()}
-                    className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#172033] bg-white border border-[#CBD5E1] rounded-lg hover:bg-[#F1F5F9] cursor-pointer"
-                  >
-                    <Upload className="w-3.5 h-3.5 text-[#2563EB]" />
-                    <span>अपलोड</span>
-                  </button>
-                  <button
-                    type="button"
-                    title="पूर्वनिर्धारितमा फर्काउनुहोस्"
-                    onClick={() =>
-                      handleTextChange(
-                        'partnerLogoUrl',
-                        DEFAULT_CERTIFICATE_TEMPLATE_CONFIG.partnerLogoUrl
-                      )
-                    }
-                    className="p-1.5 text-xs text-[#64748B] hover:text-[#172033] border border-[#CBD5E1] rounded-lg bg-white hover:bg-[#F1F5F9] cursor-pointer"
-                  >
-                    <RotateCcw className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </div>
+              <StaticAssetPathField
+                titleNe="दायाँ लोगो (Sarbodaya Tech – Ai Sikau)"
+                subtitleEn="Partner Logo"
+                value={config.partnerLogoUrl}
+                defaultPath={DEFAULT_CERTIFICATE_TEMPLATE_CONFIG.partnerLogoUrl}
+                alt="Sarbodaya Tech Logo"
+                allowSvg={true}
+                onChange={(val) => handleTextChange('partnerLogoUrl', val)}
+              />
             </div>
           </div>
 

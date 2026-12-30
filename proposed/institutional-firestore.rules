@@ -1,0 +1,1291 @@
+// ============================================================================
+// PROPOSED FIRESTORE SECURITY RULES — PHASE 1.3 REVIEW & LOCAL TESTING ONLY
+// Project: Sarbodaya Tech – Ai Sikau (Baglung Municipality, Ward No. 10)
+//
+// STATUS: PROPOSED — NOT DEPLOYED AND NOT ACTIVE.
+// Live /firestore.rules has NOT been modified.
+//
+// Security Design Notes:
+// 1. Live collection names in src/lib/exam/institutionalFirestore.ts:
+//    `institutions`, `institutionalPrograms`, `institutionalRegistrations`,
+//    `institutionalCertificates`, `institutionalSettings/globalState`,
+//    and shared `certificateVerifications`.
+// 2. Existing Regular LMS (`AISIKAU_LMS` / `lms_regular`), legacy `ward_official`,
+//    `users`, `enrollments`, `contactInquiries`, `masterExamAttempts`, `cms*`,
+//    and `regularCertificateConfig` rules are preserved VERBATIM.
+// 3. Admin authorization (`isAdmin()`) relies strictly on verified Firebase Auth
+//    token email (`bbaspr@gmail.com`) or client-write-locked `/admins/{uid}`.
+//    Client-side flags such as `options.isAdminAuthorized` are UX guards only
+//    and are NEVER trusted by Firestore rules.
+// 4. Timestamp enforcement: `registrationOpenDateTs`, `registrationCloseDateTs`,
+//    and `certificateWindowClosesAtTs` are enforced against `request.time`.
+//    `certificateWindowClosesAtTs` is REQUIRED on Completed programs and for
+//    certificate issuance (missing timestamp fails closed).
+// 5. Single-active program lock: `institutionalPrograms` and
+//    `institutionalSettings/globalState` enforce bidirectional `getAfter()` /
+//    `existsAfter()` coupling inside the same transaction to prevent races.
+// 6. Remaining Phase 2 backend prerequisites before production rollout:
+//    - Trusted backend endpoint for unauthenticated public self-registration
+//      and duplicate-phone checks (non-admins cannot read/list registrations).
+//    - PII-free `publicInstitutions` projection so public catalog views do not
+//      need access to `contactEmail`/`contactPhone` on `institutions`.
+// ============================================================================
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Reusable Hardened Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && (
+        request.auth.token.email_verified == true
+        || request.auth.token.firebase.sign_in_provider == 'google.com'
+      );
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    // Trusted Trainer/Admin authorization backed by a client-write-locked collection or verified owner email.
+    // Only the project owner via Firebase Console or a trusted Admin SDK service can write /admins/{uid}.
+    function isAdmin() {
+      return isVerifiedUser()
+        && (
+          request.auth.token.email == 'bbaspr@gmail.com'
+          || exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        );
+    }
+
+    function isNonBlankString(val, minLen, maxLen) {
+      return val is string
+        && val.size() >= minLen
+        && val.size() <= maxLen
+        && val.trim().size() >= minLen
+        && !val.matches('^\\s*$');
+    }
+
+    function isValidHttpsUrl(url) {
+      return url is string
+        && url.size() >= 12
+        && url.size() <= 500
+        && url.matches('^https://[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}([/?#][^\\s]*)?$');
+    }
+
+    function isOptionalHttpsUrl(url) {
+      return url is string && (url == '' || isValidHttpsUrl(url));
+    }
+
+    function isValidStaticOrHttpsAsset(url) {
+      return url is string && (
+        url == ''
+        || isValidHttpsUrl(url)
+        || url.matches('^/assets/certificate/[a-zA-Z0-9_\\-]+\\.(png|jpg|jpeg|svg|webp)$')
+      );
+    }
+
+    function isValidLearnerGroup(group) {
+      return group is string && group in ['students', 'teachers', 'entrepreneurs', 'professionals', 'community'];
+    }
+
+    function isValidLevelId(levelId) {
+      return levelId is string && levelId in ['basic', 'intermediate', 'advanced'];
+    }
+
+    function isValidEnrollmentStatus(status) {
+      return status is string && status in ['enrolled', 'in_progress', 'completed'];
+    }
+
+    function isValidTrainingMode(mode) {
+      return mode is string && mode in ['online', 'offline', 'hybrid'];
+    }
+
+    function isValidStatusForSteps(status, steps) {
+      return (status == 'enrolled' && steps.size() <= 1)
+        || (status == 'in_progress' && steps.size() >= 1 && steps.size() < 5)
+        || (status == 'completed' && steps.toSet().size() == 5);
+    }
+
+    function isValidCertificateStatus(status) {
+      return status is string && status in ['valid', 'revoked'];
+    }
+
+    function isValidNepalPhone(phone) {
+      return phone is string
+        && phone.size() >= 10
+        && phone.size() <= 14
+        && phone.matches('^(\\+977)?9[678][0-9]{8}$');
+    }
+
+    function isValidLearnerProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'learnerGroup', 'activeLevel', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'photoURL', 'learnerGroup', 'activeLevel', 'createdAt', 'updatedAt'])
+        && data.uid is string
+        && data.uid.size() >= 1
+        && data.uid.size() <= 128
+        && data.uid.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.uid == request.auth.uid
+        && data.uid == userId
+        && isNonBlankString(data.displayName, 1, 80)
+        && (!('photoURL' in data) || isValidHttpsUrl(data.photoURL))
+        && isValidLearnerGroup(data.learnerGroup)
+        && isValidLevelId(data.activeLevel)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidLevelEnrollment(data, userId, levelId) {
+      return data.keys().hasAll(['userId', 'levelId', 'status', 'completedSteps', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'levelId', 'status', 'completedSteps', 'savedNotes', 'createdAt', 'updatedAt'])
+        && data.userId is string
+        && data.userId.size() >= 1
+        && data.userId.size() <= 128
+        && data.userId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.userId == request.auth.uid
+        && data.userId == userId
+        && isValidLevelId(data.levelId)
+        && data.levelId == levelId
+        && isValidEnrollmentStatus(data.status)
+        && data.completedSteps is list
+        && data.completedSteps.size() <= 5
+        && data.completedSteps.hasOnly(['learn', 'watch', 'practice', 'test', 'apply'])
+        && data.completedSteps.toSet().size() == data.completedSteps.size()
+        && (data.completedSteps.size() == 0 || data.completedSteps[0] is string)
+        && isValidStatusForSteps(data.status, data.completedSteps)
+        && (!('savedNotes' in data) || (data.savedNotes is string && data.savedNotes.size() <= 500))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidContactInquiry(data) {
+      return data.keys().hasAll(['userId', 'senderName', 'audienceRole', 'interestedLevel', 'trainingMode', 'message', 'createdAt'])
+        && data.keys().hasOnly(['userId', 'senderName', 'audienceRole', 'interestedLevel', 'trainingMode', 'message', 'createdAt'])
+        && data.userId is string
+        && data.userId.size() >= 1
+        && data.userId.size() <= 128
+        && data.userId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.userId == request.auth.uid
+        && isNonBlankString(data.senderName, 2, 80)
+        && isValidLearnerGroup(data.audienceRole)
+        && isValidLevelId(data.interestedLevel)
+        && isValidTrainingMode(data.trainingMode)
+        && isNonBlankString(data.message, 10, 800)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidMasterExamAttempt(data, attemptId) {
+      return data.keys().hasAll([
+          'attemptId', 'userId', 'learnerName', 'assessmentLevel', 'totalQuestions',
+          'totalCorrect', 'scorePercent', 'basicScore', 'intermediateScore',
+          'advancedScore', 'passed', 'submittedAt'
+        ])
+        && data.keys().hasOnly([
+          'attemptId', 'userId', 'learnerName', 'assessmentLevel', 'totalQuestions',
+          'totalCorrect', 'scorePercent', 'basicScore', 'intermediateScore',
+          'advancedScore', 'passed', 'submittedAt'
+        ])
+        && isValidId(data.attemptId)
+        && data.attemptId == attemptId
+        && isValidId(data.userId)
+        && data.userId == request.auth.uid
+        && isNonBlankString(data.learnerName, 2, 80)
+        && isValidLevelId(data.assessmentLevel)
+        && data.totalQuestions is int
+        && data.basicScore is int
+        && data.intermediateScore is int
+        && data.advancedScore is int
+        && data.totalCorrect is int
+        && data.totalCorrect == (data.basicScore + data.intermediateScore + data.advancedScore)
+        && data.scorePercent is int
+        && data.scorePercent >= 0
+        && data.scorePercent <= 100
+        && data.passed is bool
+        && ((data.passed && data.scorePercent >= 60) || (!data.passed && data.scorePercent < 60))
+        && (
+          (data.assessmentLevel == 'basic' && data.totalQuestions == 10 && data.basicScore >= 0 && data.basicScore <= 10 && data.intermediateScore == 0 && data.advancedScore == 0 && data.passed == (data.totalCorrect >= 6))
+          || (data.assessmentLevel == 'intermediate' && data.totalQuestions == 20 && data.basicScore >= 0 && data.basicScore <= 10 && data.intermediateScore >= 0 && data.intermediateScore <= 10 && data.advancedScore == 0 && data.passed == (data.totalCorrect >= 12))
+          || (data.assessmentLevel == 'advanced' && data.totalQuestions == 30 && data.basicScore >= 0 && data.basicScore <= 10 && data.intermediateScore >= 0 && data.intermediateScore <= 10 && data.advancedScore >= 0 && data.advancedScore <= 10 && data.passed == (data.totalCorrect >= 18))
+        )
+        && data.submittedAt is timestamp;
+    }
+
+    function isValidCertificateType(val) {
+      return val is string && val in ['ward_official', 'lms_regular', 'AISIKAU_LMS'];
+    }
+
+    function isValidNewCertificateType(val) {
+      return val is string && val in ['ward_official', 'AISIKAU_LMS'];
+    }
+
+    function certificateTypeOrDefault(data) {
+      return ('certificateType' in data) ? data.certificateType : 'ward_official';
+    }
+
+    function isValidPrivateCertificate(data, certificateId) {
+      return data.keys().hasAll([
+          'certificateId', 'userId', 'attemptId', 'learnerName',
+          'phoneNumber', 'certificateLevel', 'status', 'issuedAt'
+        ])
+        && data.keys().hasOnly([
+          'certificateId', 'userId', 'attemptId', 'learnerName',
+          'phoneNumber', 'certificateLevel', 'certificateType', 'status', 'issuedAt'
+        ])
+        && isValidId(data.certificateId)
+        && data.certificateId == certificateId
+        && isValidId(data.userId)
+        && isValidId(data.attemptId)
+        && isNonBlankString(data.learnerName, 2, 80)
+        && isValidNepalPhone(data.phoneNumber)
+        && isValidLevelId(data.certificateLevel)
+        && (!('certificateType' in data) || isValidCertificateType(data.certificateType))
+        && isValidCertificateStatus(data.status)
+        && data.issuedAt is timestamp;
+    }
+
+    function isValidPublicCertificateVerification(data, certificateId) {
+      return data.keys().hasAll([
+          'certificateId', 'learnerName', 'certificateLevel', 'status', 'issuedAt'
+        ])
+        && data.keys().hasOnly([
+          'certificateId', 'learnerName', 'certificateLevel',
+          'certificateType', 'status', 'issuedAt'
+        ])
+        && isValidId(data.certificateId)
+        && data.certificateId == certificateId
+        && isNonBlankString(data.learnerName, 2, 80)
+        && isValidLevelId(data.certificateLevel)
+        && (!('certificateType' in data) || isValidCertificateType(data.certificateType))
+        && isValidCertificateStatus(data.status)
+        && data.issuedAt is timestamp;
+    }
+
+    // ========================================================================
+    // NEW PROPOSED VALIDATORS — INSTITUTIONAL CERTIFICATE SYSTEM (PHASE 1.1)
+    // ========================================================================
+
+    function isValidInstitutionType(val) {
+      return val is string && val in ['Municipality', 'Ward', 'School', 'NGO', 'Organization', 'Other'];
+    }
+
+    function isValidAgreementStatus(val) {
+      return val is string && val in ['SIGNED', 'PENDING', 'NONE'];
+    }
+
+    function isValidProgramType(val) {
+      return val is string && val in ['Workshop', 'Training', 'Project', 'Course'];
+    }
+
+    function isValidProgramStatus(val) {
+      return val is string && val in ['Draft', 'Registration Open', 'Active', 'Completed', 'Archived', 'Disabled'];
+    }
+
+    function isValidRegistrationStatus(val) {
+      return val is string && val in ['Open', 'Closed'];
+    }
+
+    function isValidParticipantStatus(val) {
+      return val is string && val in [
+        'PENDING',
+        'APPROVED',
+        'REJECTED',
+        'PARTICIPATING',
+        'COMPLETED',
+        'CERTIFICATE_ELIGIBLE',
+        'CERTIFICATE_ISSUED'
+      ];
+    }
+
+    function isValidInstitutionProfile(data, institutionId) {
+      return data.keys().hasAll([
+          'institutionId', 'nameNe', 'nameEn', 'institutionType',
+          'signatoryName', 'signatoryDesignation', 'address',
+          'contactEmail', 'contactPhone', 'status',
+          'agreementStatus', 'agreementCompleted', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'institutionId', 'nameNe', 'nameEn', 'institutionType',
+          'logoUrl', 'officialSealUrl',
+          'signatoryName', 'signatoryDesignation', 'signatureUrl',
+          'secondSignatoryName', 'secondSignatoryDesignation', 'secondSignatureUrl',
+          'address', 'contactEmail', 'contactPhone', 'status',
+          'agreementStatus', 'agreementCompleted', 'agreementDate',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.institutionId)
+        && data.institutionId == institutionId
+        && isNonBlankString(data.nameNe, 2, 160)
+        && isNonBlankString(data.nameEn, 2, 160)
+        && isValidInstitutionType(data.institutionType)
+        && (!('logoUrl' in data) || isValidStaticOrHttpsAsset(data.logoUrl))
+        && (!('officialSealUrl' in data) || isValidStaticOrHttpsAsset(data.officialSealUrl))
+        && data.signatoryName is string && data.signatoryName.size() <= 120
+        && isNonBlankString(data.signatoryDesignation, 2, 120)
+        && (!('signatureUrl' in data) || isValidStaticOrHttpsAsset(data.signatureUrl))
+        && (!('secondSignatoryName' in data) || (data.secondSignatoryName is string && data.secondSignatoryName.size() <= 120))
+        && (!('secondSignatoryDesignation' in data) || (data.secondSignatoryDesignation is string && data.secondSignatoryDesignation.size() <= 120))
+        && (!('secondSignatureUrl' in data) || isValidStaticOrHttpsAsset(data.secondSignatureUrl))
+        && isNonBlankString(data.address, 2, 240)
+        && data.contactEmail is string && data.contactEmail.size() <= 120
+        && data.contactPhone is string && data.contactPhone.size() <= 30
+        && data.status in ['active', 'inactive']
+        && isValidAgreementStatus(data.agreementStatus)
+        && data.agreementCompleted is bool
+        && (!('agreementDate' in data) || (data.agreementDate is string && data.agreementDate.size() <= 40))
+        && (!('createdAt' in data) || data.createdAt is timestamp)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPublicInstitutionCatalog(data, institutionId) {
+      return data.keys().hasAll([
+          'institutionId', 'nameNe', 'nameEn', 'institutionType',
+          'address', 'status', 'agreementStatus', 'agreementCompleted', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'institutionId', 'nameNe', 'nameEn', 'institutionType',
+          'logoUrl', 'officialSealUrl', 'address', 'status',
+          'agreementStatus', 'agreementCompleted', 'updatedAt'
+        ])
+        && isValidId(data.institutionId)
+        && data.institutionId == institutionId
+        && isNonBlankString(data.nameNe, 2, 160)
+        && isNonBlankString(data.nameEn, 2, 160)
+        && isValidInstitutionType(data.institutionType)
+        && (!('logoUrl' in data) || isValidStaticOrHttpsAsset(data.logoUrl))
+        && (!('officialSealUrl' in data) || isValidStaticOrHttpsAsset(data.officialSealUrl))
+        && isNonBlankString(data.address, 2, 240)
+        && data.status in ['active', 'inactive']
+        && isValidAgreementStatus(data.agreementStatus)
+        && data.agreementCompleted is bool
+        && data.updatedAt is timestamp;
+    }
+
+    function isActiveInstitution(institutionId) {
+      return isValidId(institutionId)
+        && exists(/databases/$(database)/documents/institutions/$(institutionId))
+        && get(/databases/$(database)/documents/institutions/$(institutionId)).data.status == 'active';
+    }
+
+    function isValidInstitutionalProgram(data, programId) {
+      return data.keys().hasAll([
+          'programId', 'institutionId', 'titleNe', 'titleEn', 'programType',
+          'description', 'startDate', 'endDate', 'venueOrMode',
+          'registrationOpenDate', 'registrationCloseDate',
+          'registrationStatus', 'eligibilityRequirements', 'programStatus',
+          'isActivated', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'programId', 'institutionId', 'titleNe', 'titleEn', 'programType',
+          'description', 'startDate', 'endDate', 'venueOrMode',
+          'registrationOpenDate', 'registrationOpenDateTs',
+          'registrationCloseDate', 'registrationCloseDateTs',
+          'capacity',
+          'registrationStatus', 'eligibilityRequirements', 'programStatus',
+          'isActivated', 'activatedAt', 'activatedBy',
+          'certificateWindowDays', 'certificateWindowClosesAt', 'certificateWindowClosesAtTs',
+          'archivedAt', 'reopenReason', 'reopenedAt', 'reopenedBy',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.programId)
+        && data.programId == programId
+        && isValidId(data.institutionId)
+        && isNonBlankString(data.titleNe, 2, 200)
+        && isNonBlankString(data.titleEn, 2, 200)
+        && isValidProgramType(data.programType)
+        && isNonBlankString(data.description, 2, 1500)
+        && data.startDate is string && data.startDate.size() <= 40
+        && data.endDate is string && data.endDate.size() <= 40
+        && isNonBlankString(data.venueOrMode, 2, 200)
+        && data.registrationOpenDate is string && data.registrationOpenDate.size() <= 40
+        && (!('registrationOpenDateTs' in data) || data.registrationOpenDateTs is timestamp)
+        && data.registrationCloseDate is string && data.registrationCloseDate.size() <= 40
+        && (!('registrationCloseDateTs' in data) || data.registrationCloseDateTs is timestamp)
+        && (!('capacity' in data) || (data.capacity is int && data.capacity >= 1 && data.capacity <= 10000))
+        && isValidRegistrationStatus(data.registrationStatus)
+        && isNonBlankString(data.eligibilityRequirements, 2, 1000)
+        && isValidProgramStatus(data.programStatus)
+        && data.isActivated is bool
+        && (!data.isActivated || data.programStatus != 'Draft')
+        && (data.programStatus != 'Active' || data.isActivated == true)
+        && (!(data.programStatus in ['Draft', 'Completed', 'Archived', 'Disabled']) || data.registrationStatus == 'Closed')
+        && (data.programStatus != 'Completed' || ('certificateWindowClosesAtTs' in data && data.certificateWindowClosesAtTs is timestamp))
+        && (!('activatedAt' in data) || (data.activatedAt is string && data.activatedAt.size() <= 64))
+        && (!('activatedBy' in data) || isValidId(data.activatedBy))
+        && (!('certificateWindowDays' in data) || (data.certificateWindowDays is int && data.certificateWindowDays >= 1 && data.certificateWindowDays <= 365))
+        && (!('certificateWindowClosesAt' in data) || (data.certificateWindowClosesAt is string && data.certificateWindowClosesAt.size() <= 64))
+        && (!('certificateWindowClosesAtTs' in data) || data.certificateWindowClosesAtTs is timestamp)
+        && (!('archivedAt' in data) || (data.archivedAt is string && data.archivedAt.size() <= 64))
+        && (!('reopenReason' in data) || (data.reopenReason is string && data.reopenReason.size() <= 500))
+        && (!('reopenedAt' in data) || (data.reopenedAt is string && data.reopenedAt.size() <= 64))
+        && (!('reopenedBy' in data) || isValidId(data.reopenedBy))
+        && (!('createdAt' in data) || data.createdAt is timestamp)
+        && data.updatedAt is timestamp;
+    }
+
+    function isProgramOpenForRegistration(programId) {
+      return isValidId(programId)
+        && exists(/databases/$(database)/documents/institutionalPrograms/$(programId))
+        && get(/databases/$(database)/documents/institutionalPrograms/$(programId)).data.isActivated == true
+        && get(/databases/$(database)/documents/institutionalPrograms/$(programId)).data.programStatus in ['Registration Open', 'Active']
+        && get(/databases/$(database)/documents/institutionalPrograms/$(programId)).data.registrationStatus == 'Open'
+        && (
+          !('registrationOpenDateTs' in get(/databases/$(database)/documents/institutionalPrograms/$(programId)).data)
+          || request.time >= get(/databases/$(database)/documents/institutionalPrograms/$(programId)).data.registrationOpenDateTs
+        )
+        && (
+          !('registrationCloseDateTs' in get(/databases/$(database)/documents/institutionalPrograms/$(programId)).data)
+          || request.time <= get(/databases/$(database)/documents/institutionalPrograms/$(programId)).data.registrationCloseDateTs
+        );
+    }
+
+    function isProgramEligibleForIssuance(programId) {
+      return isValidId(programId)
+        && exists(/databases/$(database)/documents/institutionalPrograms/$(programId))
+        && get(/databases/$(database)/documents/institutionalPrograms/$(programId)).data.isActivated == true
+        && get(/databases/$(database)/documents/institutionalPrograms/$(programId)).data.programStatus == 'Completed'
+        && 'certificateWindowClosesAtTs' in get(/databases/$(database)/documents/institutionalPrograms/$(programId)).data
+        && get(/databases/$(database)/documents/institutionalPrograms/$(programId)).data.certificateWindowClosesAtTs is timestamp
+        && request.time <= get(/databases/$(database)/documents/institutionalPrograms/$(programId)).data.certificateWindowClosesAtTs;
+    }
+
+    function isValidInstitutionalRegistration(data, registrationId) {
+      return data.keys().hasAll([
+          'registrationId', 'programId', 'institutionId',
+          'learnerNameNe', 'learnerNameEn', 'contactNumber',
+          'registrationSource', 'status', 'attendancePresent',
+          'courseCompleted', 'registeredAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'registrationId', 'programId', 'institutionId',
+          'learnerNameNe', 'learnerNameEn', 'email', 'contactNumber',
+          'address', 'additionalInfo', 'registrationSource', 'status',
+          'attendancePresent', 'courseCompleted', 'registeredAt', 'updatedAt'
+        ])
+        && isValidId(data.registrationId)
+        && data.registrationId == registrationId
+        && isValidId(data.programId)
+        && isValidId(data.institutionId)
+        && isNonBlankString(data.learnerNameNe, 2, 120)
+        && isNonBlankString(data.learnerNameEn, 2, 120)
+        && (!('email' in data) || (data.email is string && data.email.size() <= 120))
+        && isNonBlankString(data.contactNumber, 7, 20)
+        && (!('address' in data) || (data.address is string && data.address.size() <= 240))
+        && (!('additionalInfo' in data) || (data.additionalInfo is string && data.additionalInfo.size() <= 500))
+        && data.registrationSource in ['PUBLIC', 'ADMIN']
+        && isValidParticipantStatus(data.status)
+        && data.attendancePresent is bool
+        && data.courseCompleted is bool
+        && data.registeredAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidInstitutionalCertificate(data, certificateId) {
+      return data.keys().hasAll([
+          'certificateId', 'registrationId', 'programId', 'institutionId',
+          'learnerName', 'programTitle', 'institutionName', 'institutionType',
+          'signatoryName', 'signatoryDesignation', 'issuedAt', 'status'
+        ])
+        && data.keys().hasOnly([
+          'certificateId', 'registrationId', 'programId', 'institutionId',
+          'learnerName', 'programTitle', 'institutionName', 'institutionType',
+          'logoUrl', 'officialSealUrl',
+          'signatoryName', 'signatoryDesignation', 'signatureUrl',
+          'secondSignatoryName', 'secondSignatoryDesignation', 'secondSignatureUrl',
+          'issuedAt', 'status'
+        ])
+        && isValidId(data.certificateId)
+        && data.certificateId == certificateId
+        && isValidId(data.registrationId)
+        && isValidId(data.programId)
+        && isValidId(data.institutionId)
+        && isNonBlankString(data.learnerName, 2, 120)
+        && isNonBlankString(data.programTitle, 2, 200)
+        && isNonBlankString(data.institutionName, 2, 160)
+        && isValidInstitutionType(data.institutionType)
+        && (!('logoUrl' in data) || isValidStaticOrHttpsAsset(data.logoUrl))
+        && (!('officialSealUrl' in data) || isValidStaticOrHttpsAsset(data.officialSealUrl))
+        && isNonBlankString(data.signatoryName, 1, 120)
+        && isNonBlankString(data.signatoryDesignation, 2, 120)
+        && (!('signatureUrl' in data) || isValidStaticOrHttpsAsset(data.signatureUrl))
+        && (!('secondSignatoryName' in data) || (data.secondSignatoryName is string && data.secondSignatoryName.size() <= 120))
+        && (!('secondSignatoryDesignation' in data) || (data.secondSignatoryDesignation is string && data.secondSignatoryDesignation.size() <= 120))
+        && (!('secondSignatureUrl' in data) || isValidStaticOrHttpsAsset(data.secondSignatureUrl))
+        && data.issuedAt is timestamp
+        && isValidCertificateStatus(data.status);
+    }
+
+    // Separate PII-free public verification schema for institutional certificates
+    // (does NOT alter existing isValidPublicCertificateVerification for LMS / legacy Ward).
+    function isValidInstitutionalCertificateVerification(data, certificateId) {
+      return data.keys().hasAll([
+          'certificateId', 'learnerName', 'certificateLevel',
+          'certificateType', 'status', 'issuedAt',
+          'institutionName', 'programTitle'
+        ])
+        && data.keys().hasOnly([
+          'certificateId', 'learnerName', 'certificateLevel',
+          'certificateType', 'status', 'issuedAt',
+          'institutionName', 'programTitle'
+        ])
+        && isValidId(data.certificateId)
+        && data.certificateId == certificateId
+        && isNonBlankString(data.learnerName, 2, 120)
+        && data.certificateLevel == 'institutional'
+        && data.certificateType == 'ward_official'
+        && isValidCertificateStatus(data.status)
+        && data.issuedAt is timestamp
+        && isNonBlankString(data.institutionName, 2, 160)
+        && isNonBlankString(data.programTitle, 2, 200);
+    }
+
+    // ========================================================================
+    // EXISTING COLLECTIONS (PRESERVED VERBATIM)
+    // ========================================================================
+
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && isOwner(adminId);
+      allow list: if false;
+      allow create, update, delete: if false;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidLearnerProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidLearnerProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'learnerGroup', 'activeLevel', 'updatedAt']);
+
+      allow delete: if false;
+
+      match /enrollments/{levelId} {
+        allow get: if isValidId(userId) && isValidId(levelId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && existing().userId == request.auth.uid;
+
+        allow create: if isValidId(userId)
+          && isValidId(levelId)
+          && isOwner(userId)
+          && isValidLevelEnrollment(incoming(), userId, levelId)
+          && incoming().status == 'enrolled'
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+
+        allow update: if isValidId(userId)
+          && isValidId(levelId)
+          && isOwner(userId)
+          && isValidLevelEnrollment(incoming(), userId, levelId)
+          && incoming().userId == existing().userId
+          && incoming().levelId == existing().levelId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && (
+            (
+              existing().status != 'completed'
+              && !(existing().status == 'enrolled' && incoming().status == 'completed')
+              && !(existing().status == 'in_progress' && incoming().status == 'enrolled' && incoming().completedSteps.size() > 0)
+              && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'completedSteps', 'savedNotes', 'updatedAt'])
+            )
+            || (existing().status == 'completed' && incoming().status == 'completed' && incoming().completedSteps == existing().completedSteps && incoming().diff(existing()).affectedKeys().hasOnly(['savedNotes', 'updatedAt']))
+          );
+
+        allow delete: if false;
+      }
+    }
+
+    match /contactInquiries/{inquiryId} {
+      allow get: if isValidId(inquiryId) && ((isVerifiedUser() && existing().userId == request.auth.uid) || isAdmin());
+      allow list: if (isVerifiedUser() && existing().userId == request.auth.uid) || isAdmin();
+
+      allow create: if isValidId(inquiryId)
+        && isVerifiedUser()
+        && isValidContactInquiry(incoming())
+        && incoming().createdAt == request.time;
+
+      allow update, delete: if false;
+    }
+
+    match /masterExamAttempts/{attemptId} {
+      allow get: if isValidId(attemptId) && ((isVerifiedUser() && existing().userId == request.auth.uid) || isAdmin());
+      allow list: if (isVerifiedUser() && existing().userId == request.auth.uid) || isAdmin();
+
+      allow create: if isValidId(attemptId)
+        && isVerifiedUser()
+        && isValidMasterExamAttempt(incoming(), attemptId)
+        && incoming().submittedAt == request.time;
+
+      allow update, delete: if false;
+    }
+
+    // UNCHANGED: Regular LMS ('AISIKAU_LMS') & Legacy Ward Official ('ward_official') private certificates
+    match /certificates/{certificateId} {
+      allow get: if isValidId(certificateId) && ((isVerifiedUser() && existing().userId == request.auth.uid) || isAdmin());
+      allow list: if (isVerifiedUser() && existing().userId == request.auth.uid) || isAdmin();
+
+      allow create: if isValidId(certificateId)
+        && isVerifiedUser()
+        && isValidPrivateCertificate(incoming(), certificateId)
+        && (!('certificateType' in incoming()) || isValidNewCertificateType(incoming().certificateType))
+        && incoming().userId == request.auth.uid
+        && incoming().status == 'valid'
+        && incoming().issuedAt == request.time
+        && exists(/databases/$(database)/documents/masterExamAttempts/$(incoming().attemptId))
+        && get(/databases/$(database)/documents/masterExamAttempts/$(incoming().attemptId)).data.userId == request.auth.uid
+        && get(/databases/$(database)/documents/masterExamAttempts/$(incoming().attemptId)).data.passed == true
+        && get(/databases/$(database)/documents/masterExamAttempts/$(incoming().attemptId)).data.assessmentLevel == incoming().certificateLevel
+        && existsAfter(/databases/$(database)/documents/certificateVerifications/$(certificateId))
+        && getAfter(/databases/$(database)/documents/certificateVerifications/$(certificateId)).data.certificateId == incoming().certificateId
+        && getAfter(/databases/$(database)/documents/certificateVerifications/$(certificateId)).data.learnerName == incoming().learnerName
+        && getAfter(/databases/$(database)/documents/certificateVerifications/$(certificateId)).data.certificateLevel == incoming().certificateLevel
+        && certificateTypeOrDefault(getAfter(/databases/$(database)/documents/certificateVerifications/$(certificateId)).data) == certificateTypeOrDefault(incoming())
+        && getAfter(/databases/$(database)/documents/certificateVerifications/$(certificateId)).data.status == incoming().status
+        && getAfter(/databases/$(database)/documents/certificateVerifications/$(certificateId)).data.issuedAt == incoming().issuedAt;
+
+      allow update: if isValidId(certificateId)
+        && isAdmin()
+        && isValidPrivateCertificate(incoming(), certificateId)
+        && incoming().certificateId == existing().certificateId
+        && incoming().userId == existing().userId
+        && incoming().attemptId == existing().attemptId
+        && incoming().learnerName == existing().learnerName
+        && incoming().phoneNumber == existing().phoneNumber
+        && incoming().certificateLevel == existing().certificateLevel
+        && certificateTypeOrDefault(incoming()) == certificateTypeOrDefault(existing())
+        && incoming().issuedAt == existing().issuedAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status'])
+        && existsAfter(/databases/$(database)/documents/certificateVerifications/$(certificateId))
+        && getAfter(/databases/$(database)/documents/certificateVerifications/$(certificateId)).data.status == incoming().status;
+
+      allow delete: if false;
+    }
+
+    // PII-Free Public Certificate Verification Projection (Single-ID get only)
+    // Branch 1 (UNCHANGED): Regular LMS & Legacy Ward Official learner issuance
+    // Branch 2 (NEW PROPOSED): Admin-only Institutional Certificate issuance paired atomically
+    //                          with /institutionalCertificates/{certificateId} (no masterExamAttempts required)
+    match /certificateVerifications/{certificateId} {
+      allow get: if isValidId(certificateId);
+      allow list: if false;
+
+      allow create: if isValidId(certificateId)
+        && incoming().status == 'valid'
+        && incoming().issuedAt == request.time
+        && !exists(/databases/$(database)/documents/certificateVerifications/$(certificateId))
+        && (
+          (
+            isVerifiedUser()
+            && isValidPublicCertificateVerification(incoming(), certificateId)
+            && (!('certificateType' in incoming()) || isValidNewCertificateType(incoming().certificateType))
+            && existsAfter(/databases/$(database)/documents/certificates/$(certificateId))
+            && getAfter(/databases/$(database)/documents/certificates/$(certificateId)).data.userId == request.auth.uid
+            && getAfter(/databases/$(database)/documents/certificates/$(certificateId)).data.learnerName == incoming().learnerName
+            && getAfter(/databases/$(database)/documents/certificates/$(certificateId)).data.certificateLevel == incoming().certificateLevel
+            && certificateTypeOrDefault(getAfter(/databases/$(database)/documents/certificates/$(certificateId)).data) == certificateTypeOrDefault(incoming())
+            && getAfter(/databases/$(database)/documents/certificates/$(certificateId)).data.status == incoming().status
+            && getAfter(/databases/$(database)/documents/certificates/$(certificateId)).data.issuedAt == incoming().issuedAt
+          )
+          || (
+            isAdmin()
+            && isValidInstitutionalCertificateVerification(incoming(), certificateId)
+            && existsAfter(/databases/$(database)/documents/institutionalCertificates/$(certificateId))
+            && getAfter(/databases/$(database)/documents/institutionalCertificates/$(certificateId)).data.certificateId == incoming().certificateId
+            && getAfter(/databases/$(database)/documents/institutionalCertificates/$(certificateId)).data.learnerName == incoming().learnerName
+            && getAfter(/databases/$(database)/documents/institutionalCertificates/$(certificateId)).data.institutionName == incoming().institutionName
+            && getAfter(/databases/$(database)/documents/institutionalCertificates/$(certificateId)).data.programTitle == incoming().programTitle
+            && getAfter(/databases/$(database)/documents/institutionalCertificates/$(certificateId)).data.status == incoming().status
+            && getAfter(/databases/$(database)/documents/institutionalCertificates/$(certificateId)).data.issuedAt == incoming().issuedAt
+          )
+        );
+
+      allow update: if isValidId(certificateId)
+        && isAdmin()
+        && incoming().certificateId == existing().certificateId
+        && incoming().learnerName == existing().learnerName
+        && incoming().certificateLevel == existing().certificateLevel
+        && certificateTypeOrDefault(incoming()) == certificateTypeOrDefault(existing())
+        && incoming().issuedAt == existing().issuedAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status'])
+        && isValidCertificateStatus(incoming().status)
+        && (
+          (
+            isValidPublicCertificateVerification(incoming(), certificateId)
+            && existsAfter(/databases/$(database)/documents/certificates/$(certificateId))
+            && getAfter(/databases/$(database)/documents/certificates/$(certificateId)).data.status == incoming().status
+          )
+          || (
+            isValidInstitutionalCertificateVerification(incoming(), certificateId)
+            && existsAfter(/databases/$(database)/documents/institutionalCertificates/$(certificateId))
+            && getAfter(/databases/$(database)/documents/institutionalCertificates/$(certificateId)).data.status == incoming().status
+          )
+        );
+
+      allow delete: if false;
+    }
+
+    // ========================================================================
+    // NEW PROPOSED COLLECTIONS — INSTITUTIONAL CERTIFICATE SYSTEM (PHASE 1.1)
+    // ========================================================================
+
+    // Partner Institution Profiles (Admin-only read because document stores contactEmail/contactPhone PII).
+    // Atomically mirrors PII-free fields to /publicInstitutions/{institutionId}.
+    match /institutions/{institutionId} {
+      allow get, list: if isAdmin();
+
+      allow create: if isValidId(institutionId)
+        && isAdmin()
+        && isValidInstitutionProfile(incoming(), institutionId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && existsAfter(/databases/$(database)/documents/publicInstitutions/$(institutionId))
+        && getAfter(/databases/$(database)/documents/publicInstitutions/$(institutionId)).data.institutionId == incoming().institutionId
+        && getAfter(/databases/$(database)/documents/publicInstitutions/$(institutionId)).data.nameNe == incoming().nameNe
+        && getAfter(/databases/$(database)/documents/publicInstitutions/$(institutionId)).data.nameEn == incoming().nameEn
+        && getAfter(/databases/$(database)/documents/publicInstitutions/$(institutionId)).data.status == incoming().status;
+
+      allow update: if isValidId(institutionId)
+        && isAdmin()
+        && isValidInstitutionProfile(incoming(), institutionId)
+        && incoming().institutionId == existing().institutionId
+        && (!('createdAt' in existing()) || incoming().createdAt == existing().createdAt)
+        && incoming().updatedAt == request.time
+        && existsAfter(/databases/$(database)/documents/publicInstitutions/$(institutionId))
+        && getAfter(/databases/$(database)/documents/publicInstitutions/$(institutionId)).data.institutionId == incoming().institutionId
+        && getAfter(/databases/$(database)/documents/publicInstitutions/$(institutionId)).data.nameNe == incoming().nameNe
+        && getAfter(/databases/$(database)/documents/publicInstitutions/$(institutionId)).data.nameEn == incoming().nameEn
+        && getAfter(/databases/$(database)/documents/publicInstitutions/$(institutionId)).data.status == incoming().status;
+
+      allow delete: if false;
+    }
+
+    // PII-free Public Partner Institution Catalog (zero contactEmail, contactPhone, or signatory names).
+    // Only Admins can write, atomically paired with /institutions/{institutionId}.
+    match /publicInstitutions/{institutionId} {
+      allow get, list: if true;
+
+      allow create, update: if isValidId(institutionId)
+        && isAdmin()
+        && isValidPublicInstitutionCatalog(incoming(), institutionId)
+        && incoming().updatedAt == request.time
+        && existsAfter(/databases/$(database)/documents/institutions/$(institutionId))
+        && getAfter(/databases/$(database)/documents/institutions/$(institutionId)).data.nameNe == incoming().nameNe
+        && getAfter(/databases/$(database)/documents/institutions/$(institutionId)).data.nameEn == incoming().nameEn
+        && getAfter(/databases/$(database)/documents/institutions/$(institutionId)).data.status == incoming().status;
+
+      allow delete: if false;
+    }
+
+    // Institutional Programs Lifecycle
+    // Public users may read ONLY activated non-Draft/non-Disabled programs.
+    // Pre-launch Draft programs remain strictly Admin-only.
+    match /institutionalPrograms/{programId} {
+      allow get: if isValidId(programId) && (
+        isAdmin()
+        || (
+          resource != null
+          && existing().isActivated == true
+          && existing().programStatus in ['Registration Open', 'Active', 'Completed', 'Archived']
+        )
+      );
+      allow list: if isAdmin() || (
+        existing().isActivated == true
+        && existing().programStatus in ['Registration Open', 'Active', 'Completed', 'Archived']
+      );
+
+      allow create: if isValidId(programId)
+        && isAdmin()
+        && isValidInstitutionalProgram(incoming(), programId)
+        && exists(/databases/$(database)/documents/institutions/$(incoming().institutionId))
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          incoming().programStatus != 'Active'
+          || (
+            existsAfter(/databases/$(database)/documents/institutionalSettings/globalState)
+            && getAfter(/databases/$(database)/documents/institutionalSettings/globalState).data.activeProgramId == programId
+          )
+        );
+
+      allow update: if isValidId(programId)
+        && isAdmin()
+        && isValidInstitutionalProgram(incoming(), programId)
+        && incoming().programId == existing().programId
+        && incoming().institutionId == existing().institutionId
+        && (!('createdAt' in existing()) || incoming().createdAt == existing().createdAt)
+        && incoming().updatedAt == request.time
+        && (
+          incoming().programStatus != 'Active'
+          || (
+            existsAfter(/databases/$(database)/documents/institutionalSettings/globalState)
+            && getAfter(/databases/$(database)/documents/institutionalSettings/globalState).data.activeProgramId == programId
+          )
+        )
+        && (
+          !(existing().programStatus == 'Active' && incoming().programStatus != 'Active')
+          || (
+            existsAfter(/databases/$(database)/documents/institutionalSettings/globalState)
+            && getAfter(/databases/$(database)/documents/institutionalSettings/globalState).data.activeProgramId != programId
+          )
+        )
+        && (
+          !(existing().programStatus == 'Archived' && incoming().programStatus == 'Completed')
+          || (
+            'reopenReason' in incoming()
+            && isNonBlankString(incoming().reopenReason, 5, 500)
+            && 'reopenedBy' in incoming()
+            && incoming().reopenedBy == request.auth.uid
+            && 'reopenedAt' in incoming()
+            && incoming().registrationStatus == 'Closed'
+            && 'certificateWindowClosesAtTs' in incoming()
+            && incoming().certificateWindowClosesAtTs is timestamp
+            && incoming().certificateWindowClosesAtTs > request.time
+          )
+        );
+
+      allow delete: if false;
+    }
+
+    // Private Institutional Participant Registrations (STRICT PII ISOLATION)
+    // NO public read or list access.
+    // NOTE: Client-side duplicate-phone query (getDocs) will be denied for non-admins;
+    // unauthenticated public self-registration + duplicate checks should use a trusted backend endpoint.
+    match /institutionalRegistrations/{registrationId} {
+      allow get, list: if isAdmin();
+
+      allow create: if isValidId(registrationId)
+        && isValidInstitutionalRegistration(incoming(), registrationId)
+        && incoming().registeredAt == request.time
+        && incoming().updatedAt == request.time
+        && isActiveInstitution(incoming().institutionId)
+        && isProgramOpenForRegistration(incoming().programId)
+        && get(/databases/$(database)/documents/institutionalPrograms/$(incoming().programId)).data.institutionId == incoming().institutionId
+        && (
+          (
+            isAdmin()
+            && incoming().registrationSource == 'ADMIN'
+            && incoming().status in ['PENDING', 'APPROVED']
+          )
+          || (
+            isVerifiedUser()
+            && incoming().registrationSource == 'PUBLIC'
+            && incoming().status == 'PENDING'
+            && incoming().attendancePresent == false
+            && incoming().courseCompleted == false
+          )
+        );
+
+      allow update: if isValidId(registrationId)
+        && isAdmin()
+        && existing().status != 'CERTIFICATE_ISSUED'
+        && isValidInstitutionalRegistration(incoming(), registrationId)
+        && incoming().registrationId == existing().registrationId
+        && incoming().programId == existing().programId
+        && incoming().institutionId == existing().institutionId
+        && incoming().registrationSource == existing().registrationSource
+        && incoming().registeredAt == existing().registeredAt
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/institutionalPrograms/$(existing().programId))
+        && get(/databases/$(database)/documents/institutionalPrograms/$(existing().programId)).data.isActivated == true
+        && get(/databases/$(database)/documents/institutionalPrograms/$(existing().programId)).data.programStatus != 'Draft';
+
+      allow delete: if false;
+    }
+
+    // Institutional Certificates (Admin-only issuance & audit reads; public verifies via /certificateVerifications)
+    match /institutionalCertificates/{certificateId} {
+      allow get, list: if isAdmin();
+
+      allow create: if isValidId(certificateId)
+        && isAdmin()
+        && !exists(/databases/$(database)/documents/institutionalCertificates/$(certificateId))
+        && isValidInstitutionalCertificate(incoming(), certificateId)
+        && incoming().status == 'valid'
+        && incoming().issuedAt == request.time
+        && isActiveInstitution(incoming().institutionId)
+        && isProgramEligibleForIssuance(incoming().programId)
+        && get(/databases/$(database)/documents/institutionalPrograms/$(incoming().programId)).data.institutionId == incoming().institutionId
+        && exists(/databases/$(database)/documents/institutionalRegistrations/$(incoming().registrationId))
+        && get(/databases/$(database)/documents/institutionalRegistrations/$(incoming().registrationId)).data.programId == incoming().programId
+        && get(/databases/$(database)/documents/institutionalRegistrations/$(incoming().registrationId)).data.institutionId == incoming().institutionId
+        && get(/databases/$(database)/documents/institutionalRegistrations/$(incoming().registrationId)).data.status in ['APPROVED', 'CERTIFICATE_ELIGIBLE']
+        && getAfter(/databases/$(database)/documents/institutionalRegistrations/$(incoming().registrationId)).data.status == 'CERTIFICATE_ISSUED'
+        && existsAfter(/databases/$(database)/documents/certificateVerifications/$(certificateId))
+        && getAfter(/databases/$(database)/documents/certificateVerifications/$(certificateId)).data.certificateId == incoming().certificateId
+        && getAfter(/databases/$(database)/documents/certificateVerifications/$(certificateId)).data.learnerName == incoming().learnerName
+        && getAfter(/databases/$(database)/documents/certificateVerifications/$(certificateId)).data.institutionName == incoming().institutionName
+        && getAfter(/databases/$(database)/documents/certificateVerifications/$(certificateId)).data.programTitle == incoming().programTitle
+        && getAfter(/databases/$(database)/documents/certificateVerifications/$(certificateId)).data.certificateLevel == 'institutional'
+        && getAfter(/databases/$(database)/documents/certificateVerifications/$(certificateId)).data.certificateType == 'ward_official'
+        && getAfter(/databases/$(database)/documents/institutionalCertificates/$(certificateId)).data.status == 'valid'
+        && getAfter(/databases/$(database)/documents/certificateVerifications/$(certificateId)).data.status == 'valid'
+        && getAfter(/databases/$(database)/documents/certificateVerifications/$(certificateId)).data.issuedAt == incoming().issuedAt;
+
+      allow update: if isValidId(certificateId)
+        && isAdmin()
+        && isValidInstitutionalCertificate(incoming(), certificateId)
+        && incoming().certificateId == existing().certificateId
+        && incoming().registrationId == existing().registrationId
+        && incoming().programId == existing().programId
+        && incoming().institutionId == existing().institutionId
+        && incoming().learnerName == existing().learnerName
+        && incoming().programTitle == existing().programTitle
+        && incoming().institutionName == existing().institutionName
+        && incoming().institutionType == existing().institutionType
+        && incoming().signatoryName == existing().signatoryName
+        && incoming().signatoryDesignation == existing().signatoryDesignation
+        && incoming().issuedAt == existing().issuedAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status'])
+        && existsAfter(/databases/$(database)/documents/certificateVerifications/$(certificateId))
+        && getAfter(/databases/$(database)/documents/certificateVerifications/$(certificateId)).data.status == incoming().status;
+
+      allow delete: if false;
+    }
+
+    // Singleton lock document for race-free global single-active program enforcement
+    match /institutionalSettings/{docId} {
+      allow get: if isValidId(docId) && docId == 'globalState' && isAdmin();
+      allow list: if false;
+
+      allow create: if isValidId(docId)
+        && docId == 'globalState'
+        && isAdmin()
+        && incoming().keys().hasAll(['activeProgramId', 'updatedBy', 'updatedAt'])
+        && incoming().keys().hasOnly(['activeProgramId', 'updatedBy', 'updatedAt'])
+        && incoming().activeProgramId is string
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time
+        && (
+          incoming().activeProgramId == ''
+          || (
+            isValidId(incoming().activeProgramId)
+            && existsAfter(/databases/$(database)/documents/institutionalPrograms/$(incoming().activeProgramId))
+            && getAfter(/databases/$(database)/documents/institutionalPrograms/$(incoming().activeProgramId)).data.programStatus == 'Active'
+            && getAfter(/databases/$(database)/documents/institutionalPrograms/$(incoming().activeProgramId)).data.isActivated == true
+          )
+        );
+
+      allow update: if isValidId(docId)
+        && docId == 'globalState'
+        && isAdmin()
+        && incoming().keys().hasAll(['activeProgramId', 'updatedBy', 'updatedAt'])
+        && incoming().keys().hasOnly(['activeProgramId', 'updatedBy', 'updatedAt'])
+        && incoming().activeProgramId is string
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time
+        && (
+          existing().activeProgramId == ''
+          || incoming().activeProgramId == ''
+          || incoming().activeProgramId == existing().activeProgramId
+        )
+        && (
+          (
+            incoming().activeProgramId == ''
+            && (
+              existing().activeProgramId == ''
+              || !existsAfter(/databases/$(database)/documents/institutionalPrograms/$(existing().activeProgramId))
+              || getAfter(/databases/$(database)/documents/institutionalPrograms/$(existing().activeProgramId)).data.programStatus != 'Active'
+            )
+          )
+          || (
+            isValidId(incoming().activeProgramId)
+            && existsAfter(/databases/$(database)/documents/institutionalPrograms/$(incoming().activeProgramId))
+            && getAfter(/databases/$(database)/documents/institutionalPrograms/$(incoming().activeProgramId)).data.programStatus == 'Active'
+            && getAfter(/databases/$(database)/documents/institutionalPrograms/$(incoming().activeProgramId)).data.isActivated == true
+          )
+        );
+
+      allow delete: if false;
+    }
+
+    // ========================================================================
+    // EXISTING CMS & REGULAR CERTIFICATE CONFIG COLLECTIONS (PRESERVED VERBATIM)
+    // ========================================================================
+
+    function isValidStringList(items, maxCount) {
+      return items is list
+        && items.size() <= maxCount
+        && (items.size() == 0 || (items[0] is string && items[0].size() <= 300));
+    }
+
+    function isValidResourceObject(item) {
+      return item is map
+        && item.keys().hasAll(['title', 'url'])
+        && item.keys().hasOnly(['title', 'url', 'type'])
+        && isNonBlankString(item.title, 1, 120)
+        && isValidHttpsUrl(item.url)
+        && (!('type' in item) || item.type in ['pdf', 'guide', 'reference', 'video']);
+    }
+
+    function isValidResourceList(items) {
+      return items is list
+        && items.size() <= 6
+        && (items.size() == 0 || isValidResourceObject(items[0]));
+    }
+
+    function isValidCmsSiteSettings(data, settingId) {
+      return settingId == 'main'
+        && data.keys().hasAll([
+          'settingId', 'announcementEnabled', 'announcementBanner', 'heroTagline',
+          'heroHeadline', 'heroSubheadline', 'heroNepaliLead', 'aboutHeading',
+          'aboutPrimaryText', 'aboutSecondaryText', 'ctaHeading', 'ctaDescription',
+          'contactEmail', 'trainingLocationNote', 'footerTagline',
+          'aiPlannerEnabled', 'certificatePortalEnabled', 'updatedBy', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'settingId', 'announcementEnabled', 'announcementBanner', 'heroTagline',
+          'heroHeadline', 'heroSubheadline', 'heroNepaliLead', 'heroImageUrl',
+          'aboutHeading', 'aboutPrimaryText', 'aboutSecondaryText', 'ctaHeading',
+          'ctaDescription', 'contactEmail', 'trainingLocationNote', 'footerTagline',
+          'aiPlannerEnabled', 'certificatePortalEnabled',
+          'certificatePrintDownloadEnabled', 'regularCertificateEnabled',
+          'updatedBy', 'updatedAt'
+        ])
+        && data.settingId == 'main'
+        && data.announcementEnabled is bool
+        && data.announcementBanner is string
+        && data.announcementBanner.size() <= 300
+        && isNonBlankString(data.heroTagline, 1, 120)
+        && isNonBlankString(data.heroHeadline, 1, 160)
+        && isNonBlankString(data.heroSubheadline, 1, 240)
+        && isNonBlankString(data.heroNepaliLead, 1, 400)
+        && (!('heroImageUrl' in data) || isOptionalHttpsUrl(data.heroImageUrl))
+        && isNonBlankString(data.aboutHeading, 1, 120)
+        && isNonBlankString(data.aboutPrimaryText, 1, 800)
+        && isNonBlankString(data.aboutSecondaryText, 1, 800)
+        && isNonBlankString(data.ctaHeading, 1, 160)
+        && isNonBlankString(data.ctaDescription, 1, 400)
+        && isNonBlankString(data.contactEmail, 5, 120)
+        && isNonBlankString(data.trainingLocationNote, 1, 200)
+        && isNonBlankString(data.footerTagline, 1, 240)
+        && data.aiPlannerEnabled is bool
+        && data.certificatePortalEnabled is bool
+        && (!('certificatePrintDownloadEnabled' in data) || data.certificatePrintDownloadEnabled is bool)
+        && (!('regularCertificateEnabled' in data) || data.regularCertificateEnabled is bool)
+        && isValidId(data.updatedBy)
+        && data.updatedBy == request.auth.uid
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidRegularSignatureConfig(data, configId) {
+      return configId == 'signature'
+        && data.keys().hasAll([
+          'configId', 'signatureImageUrl', 'signerName', 'signerDesignation',
+          'organizationLabel', 'authorizedConfirmed', 'updatedBy', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'configId', 'signatureImageUrl', 'signatureStoragePath',
+          'signatureContentType', 'signatureFileSizeBytes', 'signatureFileName',
+          'signerName', 'signerDesignation', 'organizationLabel',
+          'authorizedConfirmed', 'updatedBy', 'updatedAt'
+        ])
+        && data.configId == 'signature'
+        && data.signatureImageUrl is string
+        && isOptionalHttpsUrl(data.signatureImageUrl)
+        && !data.signatureImageUrl.matches('^data:.*')
+        && (!('signatureStoragePath' in data) || (data.signatureStoragePath is string && data.signatureStoragePath.size() <= 200))
+        && (!('signatureContentType' in data) || (data.signatureContentType is string && data.signatureContentType in ['image/png', 'image/jpeg']))
+        && (!('signatureFileSizeBytes' in data) || (data.signatureFileSizeBytes is int && data.signatureFileSizeBytes > 0 && data.signatureFileSizeBytes <= 2097152))
+        && (!('signatureFileName' in data) || (data.signatureFileName is string && data.signatureFileName.size() <= 120))
+        && data.signerName is string
+        && data.signerName.size() <= 80
+        && isNonBlankString(data.signerDesignation, 1, 80)
+        && isNonBlankString(data.organizationLabel, 1, 100)
+        && data.authorizedConfirmed is bool
+        && isValidId(data.updatedBy)
+        && data.updatedBy == request.auth.uid
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCmsCourseLevel(data, levelId) {
+      return isValidLevelId(levelId)
+        && data.keys().hasAll([
+          'levelId', 'code', 'nepaliTitle', 'englishTitle', 'shortDescription',
+          'detailedSummary', 'formatLabel', 'practicalOutcome', 'isPublished',
+          'updatedBy', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'levelId', 'code', 'nepaliTitle', 'englishTitle', 'audienceNote',
+          'shortDescription', 'detailedSummary', 'formatLabel', 'practicalOutcome',
+          'imageUrl', 'isPublished', 'updatedBy', 'updatedAt'
+        ])
+        && isValidLevelId(data.levelId)
+        && data.levelId == levelId
+        && isNonBlankString(data.code, 1, 32)
+        && isNonBlankString(data.nepaliTitle, 2, 160)
+        && isNonBlankString(data.englishTitle, 2, 160)
+        && (!('audienceNote' in data) || (data.audienceNote is string && data.audienceNote.size() <= 240))
+        && isNonBlankString(data.shortDescription, 2, 500)
+        && isNonBlankString(data.detailedSummary, 2, 1000)
+        && isNonBlankString(data.formatLabel, 1, 120)
+        && isNonBlankString(data.practicalOutcome, 2, 500)
+        && (!('imageUrl' in data) || isOptionalHttpsUrl(data.imageUrl))
+        && data.isPublished is bool
+        && isValidId(data.updatedBy)
+        && data.updatedBy == request.auth.uid
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCmsModule(data, moduleDocId) {
+      return data.keys().hasAll([
+          'moduleDocId', 'levelId', 'moduleIndex', 'title', 'detail',
+          'topics', 'objectives', 'examples', 'resources', 'isPublished',
+          'updatedBy', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'moduleDocId', 'levelId', 'moduleIndex', 'title', 'detail',
+          'summary', 'activityNote', 'videoUrl', 'topics', 'objectives',
+          'examples', 'resources', 'isPublished', 'updatedBy', 'updatedAt'
+        ])
+        && isValidId(data.moduleDocId)
+        && data.moduleDocId == moduleDocId
+        && isValidLevelId(data.levelId)
+        && data.moduleIndex is int
+        && data.moduleIndex >= 0
+        && data.moduleIndex <= 19
+        && data.moduleDocId == (data.levelId + '-m' + string(data.moduleIndex))
+        && isNonBlankString(data.title, 2, 160)
+        && isNonBlankString(data.detail, 2, 500)
+        && (!('summary' in data) || (data.summary is string && data.summary.size() <= 800))
+        && (!('activityNote' in data) || (data.activityNote is string && data.activityNote.size() <= 400))
+        && (!('videoUrl' in data) || isOptionalHttpsUrl(data.videoUrl))
+        && isValidStringList(data.topics, 15)
+        && isValidStringList(data.objectives, 15)
+        && isValidStringList(data.examples, 15)
+        && isValidResourceList(data.resources)
+        && data.isPublished is bool
+        && isValidId(data.updatedBy)
+        && data.updatedBy == request.auth.uid
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCmsLesson(data, lessonId) {
+      return data.keys().hasAll([
+          'lessonId', 'levelId', 'moduleIndex', 'title', 'objectives',
+          'detailedNotesMarkdown', 'isPublished', 'updatedBy', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'lessonId', 'levelId', 'moduleIndex', 'title', 'videoUrl',
+          'illustrationUrl', 'illustrationCaption', 'introNepaliText',
+          'introImportance', 'introRealWorldContext', 'introOpeningScenario',
+          'objectives', 'detailedNotesMarkdown', 'applyTitle', 'applyInstructions',
+          'nextActivity', 'isPublished', 'updatedBy', 'updatedAt'
+        ])
+        && isValidId(data.lessonId)
+        && data.lessonId == lessonId
+        && isValidLevelId(data.levelId)
+        && data.moduleIndex is int
+        && data.moduleIndex >= 0
+        && data.moduleIndex <= 19
+        && isNonBlankString(data.title, 2, 160)
+        && (!('videoUrl' in data) || isOptionalHttpsUrl(data.videoUrl))
+        && (!('illustrationUrl' in data) || isOptionalHttpsUrl(data.illustrationUrl))
+        && (!('illustrationCaption' in data) || (data.illustrationCaption is string && data.illustrationCaption.size() <= 300))
+        && (!('introNepaliText' in data) || (data.introNepaliText is string && data.introNepaliText.size() <= 1500))
+        && (!('introImportance' in data) || (data.introImportance is string && data.introImportance.size() <= 800))
+        && (!('introRealWorldContext' in data) || (data.introRealWorldContext is string && data.introRealWorldContext.size() <= 800))
+        && (!('introOpeningScenario' in data) || (data.introOpeningScenario is string && data.introOpeningScenario.size() <= 800))
+        && isValidStringList(data.objectives, 15)
+        && data.detailedNotesMarkdown is string
+        && data.detailedNotesMarkdown.size() <= 15000
+        && (!('applyTitle' in data) || (data.applyTitle is string && data.applyTitle.size() <= 200))
+        && (!('applyInstructions' in data) || (data.applyInstructions is string && data.applyInstructions.size() <= 1500))
+        && (!('nextActivity' in data) || (data.nextActivity is string && data.nextActivity.size() <= 300))
+        && data.isPublished is bool
+        && isValidId(data.updatedBy)
+        && data.updatedBy == request.auth.uid
+        && data.updatedAt is timestamp;
+    }
+
+    match /cmsSiteSettings/{settingId} {
+      allow get: if isValidId(settingId) && settingId == 'main';
+      allow list: if false;
+
+      allow create, update: if isValidId(settingId)
+        && settingId == 'main'
+        && isAdmin()
+        && isValidCmsSiteSettings(incoming(), settingId)
+        && incoming().updatedAt == request.time;
+
+      allow delete: if isValidId(settingId) && settingId == 'main' && isAdmin();
+    }
+
+    match /cmsCourseLevels/{levelId} {
+      allow get: if isValidId(levelId) && isValidLevelId(levelId) && (resource == null || existing().isPublished == true || isAdmin());
+      allow list: if existing().isPublished == true || isAdmin();
+
+      allow create, update: if isValidId(levelId)
+        && isValidLevelId(levelId)
+        && isAdmin()
+        && isValidCmsCourseLevel(incoming(), levelId)
+        && incoming().updatedAt == request.time;
+
+      allow delete: if isValidId(levelId) && isValidLevelId(levelId) && isAdmin();
+    }
+
+    match /cmsModules/{moduleDocId} {
+      allow get: if isValidId(moduleDocId) && (resource == null || existing().isPublished == true || isAdmin());
+      allow list: if existing().isPublished == true || isAdmin();
+
+      allow create, update: if isValidId(moduleDocId)
+        && isAdmin()
+        && isValidCmsModule(incoming(), moduleDocId)
+        && incoming().updatedAt == request.time;
+
+      allow delete: if isValidId(moduleDocId) && isAdmin();
+    }
+
+    match /cmsLessons/{lessonId} {
+      allow get: if isValidId(lessonId) && (resource == null || existing().isPublished == true || isAdmin());
+      allow list: if existing().isPublished == true || isAdmin();
+
+      allow create, update: if isValidId(lessonId)
+        && isAdmin()
+        && isValidCmsLesson(incoming(), lessonId)
+        && incoming().updatedAt == request.time;
+
+      allow delete: if isValidId(lessonId) && isAdmin();
+    }
+
+    match /regularCertificateConfig/{configId} {
+      allow get: if isValidId(configId) && configId == 'signature';
+      allow list: if false;
+
+      allow create, update: if isValidId(configId)
+        && configId == 'signature'
+        && isAdmin()
+        && isValidRegularSignatureConfig(incoming(), configId)
+        && incoming().updatedAt == request.time;
+
+      allow delete: if isValidId(configId) && configId == 'signature' && isAdmin();
+    }
+  }
+}

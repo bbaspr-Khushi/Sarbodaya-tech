@@ -117,7 +117,7 @@ export function CtaAndContactSection({ onExploreCourses }: CtaAndContactSectionP
             className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-[#0EA5E9]/20 blur-[90px]"
           />
           <div className="relative z-10 space-y-2.5 sm:space-y-3 max-w-2xl">
-            <p className="text-sm font-semibold text-[#7DD3FC]">{t('cta.kicker')}</p>
+            <p className="font-label-nepali text-sm sm:text-[15px] font-semibold text-[#7DD3FC]">{t('cta.kicker')}</p>
             <h2 className="font-display text-2xl sm:text-4xl font-bold text-white leading-tight">
               {ctaHeading}
             </h2>
@@ -141,7 +141,7 @@ export function CtaAndContactSection({ onExploreCourses }: CtaAndContactSectionP
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 items-start">
           <ScrollReveal direction="left" className="lg:col-span-5 space-y-6">
             <div className="space-y-2.5">
-              <p className="text-sm font-semibold text-[#2563EB]">{t('contact.kicker')}</p>
+              <p className="font-label-nepali text-sm sm:text-[15px] font-semibold text-[#2563EB]">{t('contact.kicker')}</p>
               <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#172033] leading-tight">
                 {t('contact.heading')}
               </h3>

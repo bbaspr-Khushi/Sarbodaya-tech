@@ -48,7 +48,7 @@ export function LearningLevelsSection({ onSelectLevel }: LearningLevelsSectionPr
       <div id="levels" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <ScrollReveal className="flex flex-col md:flex-row md:items-end justify-between gap-3 sm:gap-4 mb-7 sm:mb-12">
           <div className="max-w-2xl space-y-2">
-            <p className="text-sm font-semibold text-[#2563EB]">{t('levels.kicker')}</p>
+            <p className="font-label-nepali text-sm sm:text-[15px] font-semibold text-[#2563EB]">{t('levels.kicker')}</p>
             <h2 className="font-display text-2xl sm:text-4xl font-bold text-[#172033] leading-tight">
               {t('levels.heading')}
             </h2>
@@ -102,7 +102,7 @@ export function LearningLevelsSection({ onSelectLevel }: LearningLevelsSectionPr
                   <div className="p-4 sm:p-7 flex flex-col flex-1 justify-between space-y-4 sm:space-y-5">
                     <div className="space-y-2.5 sm:space-y-3">
                       <div className="flex items-center justify-between gap-2 text-xs font-semibold tabular-nums">
-                        <span className={accent.pillText}>
+                        <span className={`font-display ${accent.pillText}`}>
                           {LEVEL_BADGE_LABELS[locale][level.id]} · {LEVEL_CODES[locale][level.id]}
                         </span>
                         <span className="inline-flex items-center gap-1 text-[#64748B] font-medium">

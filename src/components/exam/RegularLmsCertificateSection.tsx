@@ -15,7 +15,7 @@ import { LevelId } from '../../data/platformContent';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { SiteSettingsAvailabilityStatus } from '../../lib/exam/certificateEligibility';
 import {
-  evaluateRegularCertificateEligibility,
+  evaluateRegularCertificateDownload,
   RegularCertificateEligibilityResult,
 } from '../../lib/exam/regularCertificateEligibility';
 import {
@@ -40,6 +40,13 @@ import {
   RegularLmsSignatureSettings,
 } from '../../lib/exam/regularSignatureConfig';
 import { loadRegularSignatureConfig } from '../../lib/exam/regularSignatureFirestore';
+import {
+  DEFAULT_REGULAR_TEMPLATE_BRANDING,
+  getRegularStaticAssetConfig,
+  REGULAR_STATIC_ASSET_EVENT,
+  ResolvedRegularTemplateConfig,
+  resolveRegularTemplateConfig,
+} from '../../lib/exam/staticCertificateAssets';
 import { mapRegularIssuanceError } from '../../lib/exam/regularIssuanceErrors';
 import { RegularLmsCertificateCard } from './RegularLmsCertificateCard';
 
@@ -85,14 +92,28 @@ export function RegularLmsCertificateSection({
   const [signatureConfig, setSignatureConfig] = useState<RegularLmsSignatureSettings>(
     DEFAULT_REGULAR_LMS_SIGNATURE_SETTINGS
   );
+  const [templateConfig, setTemplateConfig] = useState<ResolvedRegularTemplateConfig>(
+    DEFAULT_REGULAR_TEMPLATE_BRANDING
+  );
 
   useEffect(() => {
     let active = true;
-    void loadRegularSignatureConfig().then((cfg) => {
-      if (active) setSignatureConfig(cfg);
-    });
+    const refresh = () => {
+      void loadRegularSignatureConfig().then((cfg) => {
+        if (active) setSignatureConfig(cfg);
+      });
+      const localAssets = getRegularStaticAssetConfig();
+      if (active) {
+        setTemplateConfig(resolveRegularTemplateConfig(localAssets));
+      }
+    };
+    refresh();
+    window.addEventListener(REGULAR_STATIC_ASSET_EVENT, refresh);
+    window.addEventListener('storage', refresh);
     return () => {
       active = false;
+      window.removeEventListener(REGULAR_STATIC_ASSET_EVENT, refresh);
+      window.removeEventListener('storage', refresh);
     };
   }, []);
 
@@ -143,21 +164,15 @@ export function RegularLmsCertificateSection({
   const getEligibility = useCallback(
     (cert?: WorkshopCertificateRecord | null): RegularCertificateEligibilityResult => {
       const isIssued = Boolean(cert && cloudSyncedCertificateIds.has(cert.certificateId));
-      const hasPassingAttempt = Boolean(
-        (cert && passingAttemptByLevel[cert.certificateLevel]) ||
-          (cert && isIssued && cert.status === 'valid')
-      );
-
-      return evaluateRegularCertificateEligibility({
-        siteSettings: siteSettingsStatus === 'loaded' ? siteSettings : null,
-        availabilityStatus: siteSettingsStatus,
+      // Previously issued valid Regular LMS certificates remain downloadable & verifiable
+      // even when new issuance is turned OFF by the administrator.
+      return evaluateRegularCertificateDownload({
         isVerifiedUser,
-        learnerEligible: Boolean(isVerifiedUser && hasPassingAttempt),
         isIssued,
         certificate: cert ?? null,
       });
     },
-    [siteSettings, siteSettingsStatus, isVerifiedUser, passingAttemptByLevel, cloudSyncedCertificateIds]
+    [isVerifiedUser, cloudSyncedCertificateIds]
   );
 
   const activeEligibility = useMemo(
@@ -224,6 +239,8 @@ export function RegularLmsCertificateSection({
         learnerName: nameCandidate,
         phoneNumber: phoneCheck.normalized,
         existingRegularCertificates: regularCertificates,
+        regularCertificateEnabled: isRegularToggleEnabled,
+        availabilityStatus: siteSettingsStatus,
       });
       onCertificateIssued(res.certificate);
       setNotice({
@@ -252,7 +269,14 @@ export function RegularLmsCertificateSection({
     setDownloadingFormat('png');
     setNotice(null);
     try {
-      const ok = await exportRegularCertificateAsPng(cert, undefined, eligibility, signatureConfig);
+      const ok = await exportRegularCertificateAsPng(
+        cert,
+        undefined,
+        eligibility,
+        signatureConfig,
+        undefined,
+        templateConfig
+      );
       setNotice(
         ok
           ? {
@@ -282,7 +306,14 @@ export function RegularLmsCertificateSection({
     setDownloadingFormat('pdf');
     setNotice(null);
     try {
-      const ok = await exportRegularCertificateAsPdf(cert, undefined, eligibility, signatureConfig);
+      const ok = await exportRegularCertificateAsPdf(
+        cert,
+        undefined,
+        eligibility,
+        signatureConfig,
+        undefined,
+        templateConfig
+      );
       setNotice(
         ok
           ? {
@@ -393,11 +424,11 @@ export function RegularLmsCertificateSection({
           <p>
             {isWardCertificateVisible
               ? isEnglish
-                ? 'The Ai Sikau Regular LMS Certificate is currently turned OFF by the administrator. Existing Ward Official Certificate settings are unaffected.'
-                : 'प्रशासकद्वारा Ai Sikau नियमित LMS प्रमाणपत्र हाल बन्द (OFF) गरिएको छ। वडा आधिकारिक प्रमाणपत्रका सेटिङहरू यथावत छन्।'
+                ? 'New Ai Sikau Regular LMS Certificate issuance is currently turned OFF by the administrator. Previously issued certificates remain downloadable and verifiable. Existing Ward Official Certificate settings are unaffected.'
+                : 'प्रशासकद्वारा नयाँ Ai Sikau नियमित LMS प्रमाणपत्र जारी हाल बन्द (OFF) गरिएको छ। पहिले जारी भएका प्रमाणपत्रहरू यथावत डाउनलोड र प्रमाणीकरण गर्न सकिन्छ। वडा आधिकारिक प्रमाणपत्रका सेटिङहरू यथावत छन्।'
               : isEnglish
-                ? 'The Ai Sikau Regular LMS Certificate is currently turned OFF by the administrator.'
-                : 'प्रशासकद्वारा Ai Sikau नियमित LMS प्रमाणपत्र हाल बन्द (OFF) गरिएको छ।'}
+                ? 'New Ai Sikau Regular LMS Certificate issuance is currently turned OFF by the administrator. Previously issued certificates remain downloadable and verifiable.'
+                : 'प्रशासकद्वारा नयाँ Ai Sikau नियमित LMS प्रमाणपत्र जारी हाल बन्द (OFF) गरिएको छ। पहिले जारी भएका प्रमाणपत्रहरू यथावत डाउनलोड र प्रमाणीकरण गर्न सकिन्छ।'}
           </p>
         </div>
       )}
@@ -418,6 +449,7 @@ export function RegularLmsCertificateSection({
               certificateType: 'AISIKAU_LMS',
             }}
             signatureConfig={signatureConfig}
+            templateConfig={templateConfig}
             isSamplePreview={true}
           />
         </div>
@@ -613,6 +645,7 @@ export function RegularLmsCertificateSection({
                 id="printable-regular-certificate"
                 certificate={activeCert}
                 signatureConfig={signatureConfig}
+                templateConfig={templateConfig}
                 isSamplePreview={!activeEligibility.allowed}
                 verificationUrl={buildCertificateVerificationUrl(activeCert.certificateId)}
               />

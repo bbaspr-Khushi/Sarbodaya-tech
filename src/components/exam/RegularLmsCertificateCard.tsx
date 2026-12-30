@@ -5,10 +5,7 @@ import {
   buildRegularCertificateBodyText,
   buildRegularCertificateVerifyDisplayText,
   formatRegularCertificateIssueDate,
-  REGULAR_CERT_CIRCUIT_ASSET,
   REGULAR_CERT_HEIGHT,
-  REGULAR_CERT_LOGO_ASSET,
-  REGULAR_CERT_MOUNTAIN_ASSET,
   REGULAR_CERT_WIDTH,
   RegularCertificateDisplayData,
 } from '../../lib/exam/regularCertificateExporter';
@@ -16,12 +13,17 @@ import {
   RegularLmsSignatureSettings,
   resolveDisplayableRegularSignature,
 } from '../../lib/exam/regularSignatureConfig';
+import {
+  RegularTemplateBrandingInput,
+  resolveRegularTemplateConfig,
+} from '../../lib/exam/staticCertificateAssets';
 import { CertificateQrCode } from '../CertificateQrCode';
 
 interface RegularLmsCertificateCardProps {
   id?: string;
   certificate: RegularCertificateDisplayData;
   signatureConfig?: Partial<RegularLmsSignatureSettings> | null;
+  templateConfig?: Partial<RegularTemplateBrandingInput> | null;
   approvedSignatureOrigins?: readonly string[];
   verificationUrl?: string;
   className?: string;
@@ -37,6 +39,7 @@ export function RegularLmsCertificateCard({
   id = 'printable-regular-certificate',
   certificate,
   signatureConfig,
+  templateConfig,
   approvedSignatureOrigins,
   verificationUrl,
   className = '',
@@ -74,6 +77,27 @@ export function RegularLmsCertificateCard({
   const issueDate = formatRegularCertificateIssueDate(certificate.issuedAt);
   const scaledHeight = Math.round(REGULAR_CERT_HEIGHT * scale);
   const resolvedSig = resolveDisplayableRegularSignature(signatureConfig, approvedSignatureOrigins);
+  const resolvedTemplate = resolveRegularTemplateConfig(templateConfig);
+  const [sigLoadFailed, setSigLoadFailed] = useState(false);
+  const [logoLoadFailed, setLogoLoadFailed] = useState(false);
+  const [mountainLoadFailed, setMountainLoadFailed] = useState(false);
+  const [circuitLoadFailed, setCircuitLoadFailed] = useState(false);
+
+  useEffect(() => {
+    setSigLoadFailed(false);
+  }, [resolvedSig.imageUrl]);
+
+  useEffect(() => {
+    setLogoLoadFailed(false);
+  }, [resolvedTemplate.logoImageUrl]);
+
+  useEffect(() => {
+    setMountainLoadFailed(false);
+  }, [resolvedTemplate.mountainBackdropUrl]);
+
+  useEffect(() => {
+    setCircuitLoadFailed(false);
+  }, [resolvedTemplate.circuitWatermarkUrl]);
 
   const nameLen = certificate.learnerName.trim().length;
   const learnerNameSizeClass =
@@ -138,61 +162,85 @@ export function RegularLmsCertificateCard({
         </svg>
 
         {/* Subtle Circuit Margin Traces */}
-        <img
-          src={REGULAR_CERT_CIRCUIT_ASSET}
-          alt=""
-          aria-hidden="true"
-          className="pointer-events-none absolute opacity-[0.13]"
-          style={{ left: '40px', top: '210px', width: '108px', height: '460px', objectFit: 'fill' }}
-        />
-        <img
-          src={REGULAR_CERT_CIRCUIT_ASSET}
-          alt=""
-          aria-hidden="true"
-          className="pointer-events-none absolute opacity-[0.13]"
-          style={{
-            right: '40px',
-            top: '210px',
-            width: '108px',
-            height: '460px',
-            objectFit: 'fill',
-            transform: 'scaleX(-1)',
-          }}
-        />
+        {resolvedTemplate.circuitWatermarkUrl && !circuitLoadFailed && (
+          <>
+            <img
+              src={resolvedTemplate.circuitWatermarkUrl}
+              alt=""
+              aria-hidden="true"
+              onError={() => setCircuitLoadFailed(true)}
+              className="pointer-events-none absolute opacity-[0.13]"
+              style={{ left: '40px', top: '210px', width: '108px', height: '460px', objectFit: 'fill' }}
+            />
+            <img
+              src={resolvedTemplate.circuitWatermarkUrl}
+              alt=""
+              aria-hidden="true"
+              onError={() => setCircuitLoadFailed(true)}
+              className="pointer-events-none absolute opacity-[0.13]"
+              style={{
+                right: '40px',
+                top: '210px',
+                width: '108px',
+                height: '460px',
+                objectFit: 'fill',
+                transform: 'scaleX(-1)',
+              }}
+            />
+          </>
+        )}
 
         {/* Subtle Himalayan Mountain Backdrop */}
-        <img
-          src={REGULAR_CERT_MOUNTAIN_ASSET}
-          alt=""
-          aria-hidden="true"
-          className="pointer-events-none absolute opacity-[0.24]"
-          style={{
-            left: '36px',
-            top: '480px',
-            width: '1328px',
-            height: '370px',
-            objectFit: 'fill',
-          }}
-        />
+        {resolvedTemplate.mountainBackdropUrl && !mountainLoadFailed && (
+          <img
+            src={resolvedTemplate.mountainBackdropUrl}
+            alt=""
+            aria-hidden="true"
+            onError={() => setMountainLoadFailed(true)}
+            className="pointer-events-none absolute opacity-[0.24]"
+            style={{
+              left: '36px',
+              top: '480px',
+              width: '1328px',
+              height: '370px',
+              objectFit: 'fill',
+            }}
+          />
+        )}
 
         {/* Official Sarbodaya Tech – Ai Sikau Logo */}
         <div
           className="absolute left-1/2 flex -translate-x-1/2 items-center justify-center"
           style={{ top: '56px', width: '420px', height: '122px' }}
         >
-          <img
-            src={REGULAR_CERT_LOGO_ASSET}
-            alt="Sarbodaya Tech – Ai Sikau Official Logo"
-            className="max-h-full max-w-full object-contain"
-          />
+          {resolvedTemplate.logoImageUrl && !logoLoadFailed ? (
+            <img
+              src={resolvedTemplate.logoImageUrl}
+              alt="Sarbodaya Tech – Ai Sikau Official Logo"
+              onError={() => setLogoLoadFailed(true)}
+              className="max-h-full max-w-full object-contain"
+            />
+          ) : (
+            <div
+              data-testid="regular-logo-fallback"
+              className="flex h-[82px] w-[300px] flex-col items-center justify-center rounded-lg border-2 border-dashed border-[#CBD5E1] bg-white/80 text-center"
+            >
+              <span className="text-[22px] font-extrabold tracking-[0.04em] text-[#0D1B3E]">
+                SARBODAYA TECH
+              </span>
+              <span className="text-[12px] font-semibold text-[#64748B]">
+                Ai Sikau LMS · Logo Unavailable
+              </span>
+            </div>
+          )}
         </div>
 
         {/* Brand Credential Ribbon */}
         <div
-          className="absolute left-1/2 flex -translate-x-1/2 items-center justify-center rounded-full border-[1.6px] border-[#D97706] bg-[#0D1B3E] text-[13.5px] font-bold tracking-[0.08em] text-[#FDE68A]"
+          className="absolute left-1/2 flex -translate-x-1/2 items-center justify-center rounded-full border-[1.6px] border-[#D97706] bg-[#0D1B3E] text-[13.5px] font-bold tracking-[0.08em] text-[#FDE68A] px-4 truncate"
           style={{ top: '192px', width: '460px', height: '34px' }}
         >
-          SARBODAYA TECH · AI SIKAU LMS CREDENTIAL
+          {resolvedTemplate.credentialRibbonText}
         </div>
 
         {/* Title Zone */}
@@ -209,7 +257,7 @@ export function RegularLmsCertificateCard({
           <div className="mt-2.5 flex items-center justify-center gap-5">
             <div className="h-[1.6px] w-[185px] bg-[#D97706]" />
             <p className="text-[17px] font-semibold text-[#475569]">
-              सफलताको प्रमाणपत्र · Ai Sikau Regular LMS Certificate
+              {resolvedTemplate.subtitleText}
             </p>
             <div className="h-[1.6px] w-[185px] bg-[#D97706]" />
           </div>
@@ -258,10 +306,11 @@ export function RegularLmsCertificateCard({
           style={{ left: '140px', top: '616px', width: '280px' }}
         >
           <div className="flex h-[84px] w-[228px] items-end justify-center">
-            {resolvedSig.imageUrl ? (
+            {resolvedSig.imageUrl && !sigLoadFailed ? (
               <img
                 src={resolvedSig.imageUrl}
                 alt={resolvedSig.signerName || resolvedSig.signerDesignation}
+                onError={() => setSigLoadFailed(true)}
                 className="max-h-full max-w-full object-contain object-bottom"
               />
             ) : (
@@ -387,7 +436,7 @@ export function RegularLmsCertificateCard({
 
         {/* Base Ribbon */}
         <div
-          className="absolute left-1/2 flex -translate-x-1/2 items-center justify-center rounded-full border-[1.4px] border-[#D97706] bg-[#0D1B3E] text-[15px] font-semibold italic text-white"
+          className="absolute left-1/2 flex -translate-x-1/2 items-center justify-center rounded-full border-[1.4px] border-[#D97706] bg-[#0D1B3E] text-[15px] font-semibold italic text-white px-5 truncate"
           style={{
             top: '898px',
             width: '580px',
@@ -395,7 +444,7 @@ export function RegularLmsCertificateCard({
             fontFamily: 'Georgia, "Times New Roman", serif',
           }}
         >
-          Learn AI. Understand AI. Apply AI. — www.sarbodaya.com.np
+          {resolvedTemplate.footerTagline}
         </div>
 
         {/* Sample Watermark when preview-only */}

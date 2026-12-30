@@ -37,7 +37,7 @@ export function FaqSection({
     >
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         <ScrollReveal className="max-w-2xl space-y-2 mb-8 sm:mb-12">
-          <p className="text-sm font-semibold text-[#2563EB]">{t('faq.kicker')}</p>
+          <p className="font-label-nepali text-sm sm:text-[15px] font-semibold text-[#2563EB]">{t('faq.kicker')}</p>
           <h2
             id="faq-heading"
             className="font-display text-2xl sm:text-4xl font-bold text-[#172033] leading-tight text-balance"

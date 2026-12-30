@@ -866,6 +866,174 @@
         "updatedBy",
         "updatedAt"
       ]
+    },
+    "InstitutionProfile": {
+      "title": "InstitutionProfile",
+      "description": "Private partner institution profile (Admin-only) storing agreement status, signatory details, contact PII, and local static asset paths.",
+      "type": "object",
+      "properties": {
+        "institutionId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "nameNe": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "nameEn": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "institutionType": { "type": "string", "enum": ["Municipality", "Ward", "School", "NGO", "Organization", "Other"] },
+        "logoUrl": { "type": "string", "maxLength": 500 },
+        "officialSealUrl": { "type": "string", "maxLength": 500 },
+        "signatoryName": { "type": "string", "maxLength": 120 },
+        "signatoryDesignation": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "signatureUrl": { "type": "string", "maxLength": 500 },
+        "secondSignatoryName": { "type": "string", "maxLength": 120 },
+        "secondSignatoryDesignation": { "type": "string", "maxLength": 120 },
+        "secondSignatureUrl": { "type": "string", "maxLength": 500 },
+        "address": { "type": "string", "minLength": 2, "maxLength": 240 },
+        "contactEmail": { "type": "string", "maxLength": 120 },
+        "contactPhone": { "type": "string", "maxLength": 30 },
+        "status": { "type": "string", "enum": ["active", "inactive"] },
+        "agreementStatus": { "type": "string", "enum": ["SIGNED", "PENDING", "NONE"] },
+        "agreementCompleted": { "type": "boolean" },
+        "agreementDate": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "institutionId", "nameNe", "nameEn", "institutionType",
+        "signatoryName", "signatoryDesignation", "address",
+        "contactEmail", "contactPhone", "status",
+        "agreementStatus", "agreementCompleted", "updatedAt"
+      ]
+    },
+    "PublicInstitutionCatalog": {
+      "title": "PublicInstitutionCatalog",
+      "description": "PII-free public projection of a partner institution excluding contactEmail, contactPhone, and private signatory names.",
+      "type": "object",
+      "properties": {
+        "institutionId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "nameNe": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "nameEn": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "institutionType": { "type": "string", "enum": ["Municipality", "Ward", "School", "NGO", "Organization", "Other"] },
+        "logoUrl": { "type": "string", "maxLength": 500 },
+        "officialSealUrl": { "type": "string", "maxLength": 500 },
+        "address": { "type": "string", "minLength": 2, "maxLength": 240 },
+        "status": { "type": "string", "enum": ["active", "inactive"] },
+        "agreementStatus": { "type": "string", "enum": ["SIGNED", "PENDING", "NONE"] },
+        "agreementCompleted": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "institutionId", "nameNe", "nameEn", "institutionType",
+        "address", "status", "agreementStatus", "agreementCompleted", "updatedAt"
+      ]
+    },
+    "InstitutionalProgram": {
+      "title": "InstitutionalProgram",
+      "description": "Partner institutional workshop/program lifecycle with pre-launch Draft lock, Nepal Time window timestamps, and archive/reopen audit fields.",
+      "type": "object",
+      "properties": {
+        "programId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "institutionId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "titleNe": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "titleEn": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "programType": { "type": "string", "enum": ["Workshop", "Training", "Project", "Course"] },
+        "description": { "type": "string", "minLength": 2, "maxLength": 1500 },
+        "startDate": { "type": "string", "maxLength": 40 },
+        "endDate": { "type": "string", "maxLength": 40 },
+        "venueOrMode": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "registrationOpenDate": { "type": "string", "maxLength": 40 },
+        "registrationOpenDateTs": { "type": "string", "format": "date-time" },
+        "registrationCloseDate": { "type": "string", "maxLength": 40 },
+        "registrationCloseDateTs": { "type": "string", "format": "date-time" },
+        "capacity": { "type": "integer", "minimum": 1, "maximum": 10000 },
+        "registrationStatus": { "type": "string", "enum": ["Open", "Closed"] },
+        "eligibilityRequirements": { "type": "string", "minLength": 2, "maxLength": 1000 },
+        "programStatus": { "type": "string", "enum": ["Draft", "Registration Open", "Active", "Completed", "Archived", "Disabled"] },
+        "isActivated": { "type": "boolean" },
+        "activatedAt": { "type": "string", "maxLength": 64 },
+        "activatedBy": { "type": "string", "maxLength": 128 },
+        "certificateWindowDays": { "type": "integer", "minimum": 1, "maximum": 365 },
+        "certificateWindowClosesAt": { "type": "string", "maxLength": 64 },
+        "certificateWindowClosesAtTs": { "type": "string", "format": "date-time" },
+        "archivedAt": { "type": "string", "maxLength": 64 },
+        "reopenReason": { "type": "string", "maxLength": 500 },
+        "reopenedAt": { "type": "string", "maxLength": 64 },
+        "reopenedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "programId", "institutionId", "titleNe", "titleEn", "programType",
+        "description", "startDate", "endDate", "venueOrMode",
+        "registrationOpenDate", "registrationCloseDate",
+        "registrationStatus", "eligibilityRequirements", "programStatus",
+        "isActivated", "updatedAt"
+      ]
+    },
+    "InstitutionalRegistration": {
+      "title": "InstitutionalRegistration",
+      "description": "Private participant registration record (Admin-only read/list) isolated from public access.",
+      "type": "object",
+      "properties": {
+        "registrationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "programId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "institutionId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "learnerNameNe": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "learnerNameEn": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "email": { "type": "string", "maxLength": 120 },
+        "contactNumber": { "type": "string", "minLength": 7, "maxLength": 20 },
+        "address": { "type": "string", "maxLength": 240 },
+        "additionalInfo": { "type": "string", "maxLength": 500 },
+        "registrationSource": { "type": "string", "enum": ["PUBLIC", "ADMIN"] },
+        "status": { "type": "string", "enum": ["PENDING", "APPROVED", "REJECTED", "PARTICIPATING", "COMPLETED", "CERTIFICATE_ELIGIBLE", "CERTIFICATE_ISSUED"] },
+        "attendancePresent": { "type": "boolean" },
+        "courseCompleted": { "type": "boolean" },
+        "registeredAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "registrationId", "programId", "institutionId",
+        "learnerNameNe", "learnerNameEn", "contactNumber",
+        "registrationSource", "status", "attendancePresent",
+        "courseCompleted", "registeredAt", "updatedAt"
+      ]
+    },
+    "InstitutionalCertificate": {
+      "title": "InstitutionalCertificate",
+      "description": "Immutable institutional certificate snapshot issued atomically with certificateVerifications and registration status lock.",
+      "type": "object",
+      "properties": {
+        "certificateId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "registrationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "programId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "institutionId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "learnerName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "programTitle": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "institutionName": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "institutionType": { "type": "string", "enum": ["Municipality", "Ward", "School", "NGO", "Organization", "Other"] },
+        "logoUrl": { "type": "string", "maxLength": 500 },
+        "officialSealUrl": { "type": "string", "maxLength": 500 },
+        "signatoryName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "signatoryDesignation": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "signatureUrl": { "type": "string", "maxLength": 500 },
+        "secondSignatoryName": { "type": "string", "maxLength": 120 },
+        "secondSignatoryDesignation": { "type": "string", "maxLength": 120 },
+        "secondSignatureUrl": { "type": "string", "maxLength": 500 },
+        "issuedAt": { "type": "string", "format": "date-time" },
+        "status": { "type": "string", "enum": ["valid", "revoked"] }
+      },
+      "required": [
+        "certificateId", "registrationId", "programId", "institutionId",
+        "learnerName", "programTitle", "institutionName", "institutionType",
+        "signatoryName", "signatoryDesignation", "issuedAt", "status"
+      ]
+    },
+    "InstitutionalGlobalState": {
+      "title": "InstitutionalGlobalState",
+      "description": "Singleton lock document enforcing at most one Active institutional program across all partners.",
+      "type": "object",
+      "properties": {
+        "activeProgramId": { "type": "string", "maxLength": 128 },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["activeProgramId", "updatedBy", "updatedAt"]
     }
   },
   "firestore": {
@@ -916,6 +1084,30 @@
     "/regularCertificateConfig/{configId}": {
       "schema": { "$ref": "#/entities/RegularCertificateSignatureConfig" },
       "description": "Admin-managed Regular LMS Certificate signature metadata (fixed doc 'signature'; no base64 images allowed)."
+    },
+    "/institutions/{institutionId}": {
+      "schema": { "$ref": "#/entities/InstitutionProfile" },
+      "description": "Admin-only partner institution profiles containing official contact info, signatory names, agreement status, and local static assets."
+    },
+    "/publicInstitutions/{institutionId}": {
+      "schema": { "$ref": "#/entities/PublicInstitutionCatalog" },
+      "description": "PII-free public partner institution catalog projection atomically synced with /institutions/{institutionId}."
+    },
+    "/institutionalPrograms/{programId}": {
+      "schema": { "$ref": "#/entities/InstitutionalProgram" },
+      "description": "Partner institutional program lifecycle docs with pre-launch Draft locks, Nepal Time window timestamps, and archive/reopen history."
+    },
+    "/institutionalRegistrations/{registrationId}": {
+      "schema": { "$ref": "#/entities/InstitutionalRegistration" },
+      "description": "Private participant applications and attendance records (Admin-only read/list)."
+    },
+    "/institutionalCertificates/{certificateId}": {
+      "schema": { "$ref": "#/entities/InstitutionalCertificate" },
+      "description": "Immutable institutional certificate snapshots issued atomically with certificateVerifications."
+    },
+    "/institutionalSettings/{docId}": {
+      "schema": { "$ref": "#/entities/InstitutionalGlobalState" },
+      "description": "Singleton lock document ('globalState') enforcing a single Active institutional program."
     }
   }
 }
